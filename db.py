@@ -31,14 +31,25 @@ SEED_PROGRAMMES = [
 
 def get_db_path():
     """Return the active SQLite database path."""
-    return os.environ.get("HNNOIX_DB_PATH", DEFAULT_DB_PATH)
+    if os.environ.get("HNNOIX_DB_PATH"):
+        return os.environ["HNNOIX_DB_PATH"]
+    # On Vercel serverless functions, the project directory is read-only; /tmp is writable
+    if os.environ.get("VERCEL"):
+        return "/tmp/hnnoix.db"
+    return DEFAULT_DB_PATH
 
 
 def get_connection():
     """Open a SQLite connection with dictionary-like row access."""
-    conn = sqlite3.connect(get_db_path())
+    conn = sqlite3.connect(get_db_path(), timeout=10)
     conn.row_factory = sqlite3.Row
     return conn
+
+
+def ensure_db():
+    """Initialize and seed the database if the SQLite file does not exist yet."""
+    if not os.path.exists(get_db_path()):
+        init_db()
 
 
 def init_db():

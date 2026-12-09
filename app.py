@@ -10,6 +10,7 @@ from datetime import date, datetime, timezone
 from flask import Flask, abort, redirect, render_template, request, url_for
 
 from db import (
+    ensure_db,
     generate_registration_id,
     get_connection,
     get_junior_fee_map,
@@ -18,6 +19,12 @@ from db import (
 )
 
 app = Flask(__name__)
+
+
+@app.before_request
+def check_db_exists():
+    """Ensure SQLite tables and seed data exist (handles fresh /tmp on serverless hosts)."""
+    ensure_db()
 
 # Valid statuses used across payment, confirmation, and admin views
 PAYMENT_STATUSES = ["Payment Pending", "Payment Failed", "Paid"]
