@@ -1,0 +1,16 @@
+<!-- Role-aware Admin Navigation Bar -->
+<nav class="admin-subnav" aria-label="Admin Sections">
+  {% if staff_user.role in ['Super Admin', 'Academy Admin', 'Admissions Coordinator'] %}
+  <a href="{{ url_for('admin.dashboard') }}">Registrations</a>
+  {% endif %}
+  {% if staff_user.role in ['Super Admin', 'Academy Admin', 'Management Viewer'] %}
+  <a href="{{ url_for('admin.overview') }}">Overview</a>
+  {% endif %}
+  {% if staff_user.role in ['Super Admin', 'Finance User'] %}
+  <a href="{{ url_for('admin.finance_dashboard') }}">Finance</a>
+  {% endif %}
+  {% if staff_user.role == 'Super Admin' %}
+  <a href="{{ url_for('admin.manage_staff') }}">Staff &amp; Roles</a>
+  <a href="{{ url_for('admin.audit_logs') }}">Audit Logs</a>
+  {% endif %}
+</nav>

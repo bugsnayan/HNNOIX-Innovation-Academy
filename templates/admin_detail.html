@@ -1,0 +1,128 @@
+{% extends "_admin_shell.html" %}
+{% block title %}{{ reg.registration_id }} – HNNOIX Admin{% endblock %}
+{% block admin_crumb %}{{ reg.registration_id }}{% endblock %}
+
+{% block admin_body %}
+<div class="breadcrumb"><a href="{{ url_for('admin.dashboard') }}">&larr; Back to Registrations</a></div>
+
+{% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+{% if message %}<div class="alert alert-success" role="status">{{ message }}</div>{% endif %}
+
+{% if duplicates %}
+<div class="alert alert-error" role="alert">
+  <strong>Possible Duplicate Detected:</strong> Matching email or mobile found in:
+  {% for dup in duplicates %}
+  <a href="{{ url_for('admin.registration_detail', registration_id=dup.registration_id) }}" class="mono">{{ dup.registration_id }}</a>{% if not loop.last %}, {% endif %}
+  {% endfor %}.
+  Records are never auto-merged; please review manually.
+</div>
+{% endif %}
+
+<section class="card-panel" style="margin-bottom: 18px;">
+  <div class="admin-header">
+    <div>
+      <h1 class="mono">{{ reg.registration_id }}</h1>
+      <p class="muted-text" style="margin: 0;">{{ reg.category_title }} &bull; {{ reg.programme }} &bull; Batch: <strong class="mono">{{ reg.batch_code or 'Unassigned' }}</strong></p>
+    </div>
+    <div class="split-actions">
+      <span class="status-pill status-{{ reg.payment_status | lower | replace(' ', '-') }}">{{ reg.payment_status }}</span>
+      <span class="status-pill status-{{ reg.enrolment_status | lower | replace(' ', '-') }}">{{ reg.enrolment_status }}</span>
+    </div>
+  </div>
+
+  <!-- Status Transition Form (Requires confirmation + reason) -->
+  <form
+    method="POST"
+    action="{{ url_for('admin.admin_update_status', registration_id=reg.registration_id) }}"
+    class="status-update-bar"
+    onsubmit="return confirm('Confirm enrolment status change? This action will be recorded in the audit log.');"
+  >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <input type="hidden" name="next" value="detail" />
+    <select name="enrolment_status" aria-label="New Enrolment Status">
+      {% for st in enrolment_statuses %}
+      <option value="{{ st }}" {% if reg.enrolment_status == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+    <input type="text" name="reason" placeholder="Mandatory reason for status change (min 3 chars)" required minlength="3" />
+    <button type="submit" class="btn btn-sm btn-primary">Update Status</button>
+  </form>
+</section>
+
+<div class="detail-two-col">
+  <!-- Submitted Profile & Consents -->
+  <section class="card-panel">
+    <h2>Submitted Application Data</h2>
+    <div class="summary-box">
+      <div class="summary-row"><span>Full Name</span><strong>{{ reg.full_name }}</strong></div>
+      <div class="summary-row"><span>Email</span><strong>{{ reg.email }}</strong></div>
+      <div class="summary-row"><span>Mobile</span><strong>{{ reg.mobile }}</strong></div>
+      <div class="summary-row"><span>Locked Total Fee</span><strong class="tabular">₹{{ "{:,}".format(reg.fee) }}</strong></div>
+      <div class="summary-row"><span>Consent Version &amp; Time</span><strong class="mono">{{ reg.consent_version }} &bull; {{ reg.consent_timestamp }}</strong></div>
+      {% for k, v in reg.parsed_form_data.items() %}
+      <div class="summary-row">
+        <span>{{ k | replace('_', ' ') | title }}</span>
+        <strong>{{ v | join(', ') if v is iterable and v is not string else v }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if documents %}
+    <h2 style="margin-top: 16px;">Uploaded Documents</h2>
+    <div class="summary-box">
+      {% for doc in documents %}
+      <div class="summary-row">
+        <span>{{ doc.doc_type }} ({{ doc.original_filename }})</span>
+        <a href="{{ url_for('admin.download_document', doc_id=doc.id) }}" class="btn btn-sm btn-secondary">Download</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if show_gateway and reg.payment_orders %}
+    <h2 style="margin-top: 16px;">Payment Gateway Orders</h2>
+    <div class="summary-box">
+      {% for po in reg.payment_orders %}
+      <div class="summary-row">
+        <span class="mono">{{ po.gateway_order_id }}</span>
+        <strong>{{ po.status }} &bull; ₹{{ "{:,}".format(po.amount_paise // 100) }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Internal Notes & Audit Timeline -->
+  <div style="display: grid; gap: 18px; align-content: start;">
+    <section class="card-panel">
+      <h2>Internal Staff Notes</h2>
+      <form method="POST" action="{{ url_for('admin.add_registration_note', registration_id=reg.registration_id) }}" class="inline-action-row" style="margin-bottom: 12px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="text" name="note" placeholder="Add internal verification note..." required />
+        <button type="submit" class="btn btn-sm btn-primary">Add Note</button>
+      </form>
+      {% for n in notes %}
+      <div class="note-item">
+        <div class="muted-text" style="font-size: 0.78rem;">{{ n.author_email }} ({{ n.author_role }}) &bull; {{ n.created_at }}</div>
+        <p style="margin: 4px 0 0;">{{ n.note }}</p>
+      </div>
+      {% else %}
+      <p class="muted-text">No internal notes yet.</p>
+      {% endfor %}
+    </section>
+
+    <section class="card-panel">
+      <h2>Status &amp; Audit History</h2>
+      {% for a in audits %}
+      <div class="note-item">
+        <div class="mono" style="font-size: 0.8rem;"><strong>{{ a.action }}</strong> &bull; {{ a.created_at }}</div>
+        <div class="muted-text" style="font-size: 0.8rem;">By {{ a.actor_email }} ({{ a.actor_role }})</div>
+        {% if a.reason %}<div style="font-size: 0.85rem;">Reason: {{ a.reason }}</div>{% endif %}
+      </div>
+      {% else %}
+      <p class="muted-text">No audit events recorded for this ID yet.</p>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

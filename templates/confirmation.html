@@ -1,9 +1,8 @@
 {% extends "base.html" %}
 
-{% block title %}Registration Confirmation – HNNOIX Innovation Academy{% endblock %}
+{% block title %}Registration Confirmation – {{ org_name }}{% endblock %}
 
 {% block content %}
-<!-- Step 7: Confirmation Page -->
 <section class="card-panel narrow-panel">
   <div class="confirmation-header">
     <span class="badge">Registration Recorded</span>
@@ -31,8 +30,22 @@
       <strong>{{ registration.programme }}</strong>
     </div>
     <div class="summary-row">
-      <span>Fee</span>
-      <strong>₹{{ "{:,}".format(registration.fee) }}</strong>
+      <span>Base Fee</span>
+      <strong class="tabular">₹{{ "{:,}".format(registration.base_fee) }}</strong>
+    </div>
+    {% if registration.discount_amount %}
+    <div class="summary-row">
+      <span>Discount ({{ registration.coupon_code }})</span>
+      <strong class="tabular">-₹{{ "{:,}".format(registration.discount_amount) }}</strong>
+    </div>
+    {% endif %}
+    <div class="summary-row">
+      <span>GST ({{ registration.gst_rate | int }}% {{ registration.gst_treatment }})</span>
+      <strong class="tabular">₹{{ "{:,}".format(registration.gst_amount) }}</strong>
+    </div>
+    <div class="summary-row summary-total">
+      <span>Total Fee</span>
+      <strong class="tabular">₹{{ "{:,}".format(registration.fee) }}</strong>
     </div>
     <div class="summary-row">
       <span>Payment Status</span>
@@ -48,13 +61,27 @@
     </div>
   </div>
 
+  <div class="panel-box" style="margin-bottom: 18px;">
+    <h2 style="font-size: 1rem;">Next Steps</h2>
+    <ol class="clean-list" style="margin: 8px 0 0; padding-left: 18px;">
+      {% if registration.payment_status != 'Paid' %}
+      <li>Complete your fee payment using your Registration ID <strong class="mono">{{ registration.registration_id }}</strong>.</li>
+      {% else %}
+      <li>Your payment is confirmed (Receipt <strong class="mono">{{ registration.receipt_number or ('RCPT-' + registration.registration_id) }}</strong>).</li>
+      {% endif %}
+      <li>Our admissions team verifies category eligibility and cohort allocation.</li>
+      <li>Track live status or download your receipt anytime via <a href="{{ url_for('public.track_registration_page', registration_id=registration.registration_id) }}">Track My Registration</a>.</li>
+    </ol>
+  </div>
+
   <div class="form-actions split-actions">
     {% if registration.payment_status != 'Paid' %}
-    <a href="{{ url_for('payment', registration_id=registration.registration_id) }}" class="btn btn-primary">
+    <a href="{{ url_for('public.payment', registration_id=registration.registration_id) }}" class="btn btn-primary">
       {% if registration.payment_status == 'Payment Failed' %}Retry Payment{% else %}Complete Payment{% endif %}
     </a>
     {% endif %}
-    <a href="{{ url_for('index') }}" class="btn btn-secondary">Back to Home</a>
+    <a href="{{ url_for('public.track_registration_page', registration_id=registration.registration_id) }}" class="btn btn-secondary">Track Registration</a>
+    <a href="{{ url_for('public.index') }}" class="btn btn-secondary">Back to Home</a>
   </div>
 </section>
 {% endblock %}

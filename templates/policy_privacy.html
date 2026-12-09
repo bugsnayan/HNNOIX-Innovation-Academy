@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy – {{ org_name }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('public.index') }}">&larr; Back to Home</a></div>
+<article class="card-panel policy-doc">
+  <span class="badge">Policy Version v1.0</span>
+  <h1>Privacy Policy</h1>
+  <p class="lead-text">{{ org_name }} collects registration details solely to evaluate admissions, administer programme cohorts, issue fee receipts, and maintain statutory records.</p>
+  <h2>1. Protection of Minor Applicant Data</h2>
+  <p>For Junior Inventor applicants (Classes 6–12), parent/guardian mobile verification and explicit parental consent (v1.0) are mandatory. Minor personal details are masked from Finance users, every administrative view is recorded in an immutable audit log, and no student personal data is included in outgoing email bodies.</p>
+  <h2>2. Payment Security</h2>
+  <p>All online payments are processed via Razorpay Hosted Checkout. {{ org_name }} never collects or stores card numbers, CVVs, or UPI credentials.</p>
+  <h2>3. Contact &amp; Data Requests</h2>
+  <p>For data corrections or deletion requests, contact <a href="mailto:{{ support_email }}">{{ support_email }}</a> or call {{ support_phone }}.</p>
+</article>
+{% endblock %}

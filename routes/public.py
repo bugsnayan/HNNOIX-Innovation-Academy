@@ -1,0 +1,814 @@
+"""
+Public registration, OTP verification, coupons, save-and-resume drafts,
+Razorpay payment checkout, webhook, tracking, policy pages, and reminders.
+Preserves all existing routes:
+  /, /register/junior, /register/college, /register/faculty, /register/professional
+"""
+
+import json
+import secrets
+from datetime import datetime, timezone
+from flask import (
+    Blueprint,
+    abort,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session as flask_session,
+    url_for,
+)
+
+from config import Config
+from db import (
+    generate_registration_id,
+    get_junior_fee_map,
+    get_programme_config,
+    get_session,
+)
+from models import (
+    Coupon,
+    PaymentOrder,
+    Programme,
+    Registration,
+    RegistrationDocument,
+    RegistrationDraft,
+)
+from schemas.registration import (
+    BATCH_MODES,
+    GUARDIAN_RELATIONSHIPS,
+    INDUSTRY_SECTORS,
+    REFERRAL_SOURCES,
+    TECH_INTERESTS,
+    validate_registration_payload,
+)
+from services.captcha_service import get_captcha_token_from_request, verify_captcha
+from services.email_service import send_registration_email
+from services.fee_service import calculate_fee_summary
+from services.otp_service import is_otp_verified, send_otp, verify_otp
+from services.payment_service import (
+    create_razorpay_order,
+    mark_order_paid_from_verification,
+    process_webhook_event,
+    verify_checkout_hmac,
+)
+from services.rate_limit import check_rate_limit
+from services.reminder_service import dispatch_payment_reminders
+from services.storage_service import validate_and_save_document
+
+public_bp = Blueprint("public", __name__)
+
+CATEGORIES = {
+    "junior": {
+        "key": "junior",
+        "title": "Junior Inventor",
+        "description": "School students in Classes 6–12 building early engineering literacy.",
+        "programme": "Junior Inventor Initiative",
+        "duration": "3 months",
+        "eligibility": "Students enrolled in Classes 6–12 (ages 9–20)",
+    },
+    "college": {
+        "key": "college",
+        "title": "College Student",
+        "description": "Undergraduate and postgraduate students across engineering, science, and design.",
+        "programme": "Certified Inventor Fellowship",
+        "duration": "3 months",
+        "eligibility": "Enrolled UG/PG students (Years 1–5)",
+    },
+    "faculty": {
+        "key": "faculty",
+        "title": "Faculty / Researcher",
+        "description": "Academic faculty members, laboratory leads, and research scholars.",
+        "programme": "Certified Inventor Fellowship",
+        "duration": "3 months",
+        "eligibility": "Academic faculty & full-time researchers",
+    },
+    "professional": {
+        "key": "professional",
+        "title": "Industry Professional",
+        "description": "Practising engineers, architects, and product specialists.",
+        "programme": "Certified Inventor Fellowship",
+        "duration": "3 months",
+        "eligibility": "Working professionals & domain practitioners",
+    },
+}
+
+
+# ---------------------------------------------------------------------------
+# Home & Institutional Policy Pages
+# ---------------------------------------------------------------------------
+
+@public_bp.route("/")
+def index():
+    """Home / Category Selection page with programme overview, comparison, trust block, and FAQs."""
+    session = get_session()
+    try:
+        rows = (
+            session.query(Programme)
+            .filter(Programme.is_active.is_(True))
+            .order_by(Programme.id)
+            .all()
+        )
+    finally:
+        session.close()
+
+    fee_labels = {}
+    junior_fees = []
+    for row in rows:
+        if row.category == "junior":
+            junior_fees.append(f"Class {row.class_group}: ₹{row.fee:,}")
+        else:
+            fee_labels[row.category] = f"₹{row.fee:,}"
+    fee_labels["junior"] = " / ".join(junior_fees)
+
+    return render_template(
+        "index.html",
+        categories=CATEGORIES,
+        fee_labels=fee_labels,
+        gst_rate=int(Config.GST_RATE_PERCENT) if Config.GST_RATE_PERCENT.is_integer() else Config.GST_RATE_PERCENT,
+        gst_treatment=Config.GST_TREATMENT,
+    )
+
+
+@public_bp.route("/privacy")
+def privacy_policy():
+    return render_template("policy_privacy.html")
+
+
+@public_bp.route("/terms")
+def terms_page():
+    return render_template("policy_terms.html")
+
+
+@public_bp.route("/refund-policy")
+def refund_policy_page():
+    return render_template("policy_refund.html")
+
+
+# ---------------------------------------------------------------------------
+# Multi-Step Registration Form + Save/Resume + OTP + Coupons
+# ---------------------------------------------------------------------------
+
+@public_bp.route("/register/<category>", methods=["GET", "POST"])
+def register(category):
+    """Multi-step category registration form with server-side validation, drafts, and fee snapshot."""
+    if category not in CATEGORIES:
+        abort(404)
+
+    category_info = CATEGORIES[category]
+    junior_fee_map = get_junior_fee_map() if category == "junior" else {}
+    programme_config = None if category == "junior" else get_programme_config(category)
+
+    template_ctx = {
+        "category": category,
+        "category_info": category_info,
+        "programme_config": programme_config,
+        "junior_fee_map": junior_fee_map,
+        "tech_interests": TECH_INTERESTS,
+        "guardian_relationships": GUARDIAN_RELATIONSHIPS,
+        "batch_modes": BATCH_MODES,
+        "referral_sources": REFERRAL_SOURCES,
+        "industry_sectors": INDUSTRY_SECTORS,
+        "gst_rate": Config.GST_RATE_PERCENT,
+        "gst_treatment": Config.GST_TREATMENT,
+        "college_id_required": Config.COLLEGE_ID_UPLOAD_REQUIRED,
+        "parent_otp_required": Config.PARENT_OTP_REQUIRED,
+        "captcha_enabled": Config.CAPTCHA_ENABLED,
+        "captcha_provider": Config.CAPTCHA_PROVIDER,
+        "captcha_site_key": Config.CAPTCHA_SITE_KEY,
+    }
+
+    if request.method == "GET":
+        default_values = {"country": "India"} if category == "junior" else {}
+        draft_token = (request.args.get("draft") or "").strip()
+        initial_step = 1
+        if draft_token:
+            session = get_session()
+            try:
+                draft = session.get(RegistrationDraft, draft_token)
+                if draft and draft.category == category:
+                    loaded = json.loads(draft.draft_data)
+                    default_values.update(loaded)
+                    initial_step = max(1, min(3, draft.current_step))
+            finally:
+                session.close()
+
+        return render_template(
+            "register.html",
+            values=default_values,
+            errors={},
+            draft_token=draft_token,
+            initial_step=initial_step,
+            **template_ctx,
+        )
+
+    # 1. Rate limiting
+    allowed, _ = check_rate_limit(
+        "register", Config.RATE_LIMIT_REGISTRATIONS_PER_HOUR, 3600
+    )
+    if not allowed:
+        return (
+            render_template(
+                "register.html",
+                values=request.form.to_dict(flat=True),
+                errors={"_form": "Too many registration attempts. Please try again later."},
+                draft_token="",
+                initial_step=1,
+                **template_ctx,
+            ),
+            429,
+        )
+
+    # 2. CAPTCHA verification
+    captcha_ok, captcha_err = verify_captcha(get_captcha_token_from_request())
+    if not captcha_ok:
+        return (
+            render_template(
+                "register.html",
+                values=request.form.to_dict(flat=True),
+                errors={"_form": captcha_err},
+                draft_token="",
+                initial_step=3,
+                **template_ctx,
+            ),
+            400,
+        )
+
+    # 3. Server-side Pydantic validation
+    record, values, errors = validate_registration_payload(category, request.form)
+
+    session = get_session()
+    try:
+        # 4. Junior parent mobile OTP verification check (when enabled)
+        if category == "junior" and Config.PARENT_OTP_REQUIRED and "parent_mobile" not in errors:
+            parent_mobile = values.get("parent_mobile", "")
+            if not is_otp_verified(session, purpose="parent_mobile", identifier=parent_mobile):
+                errors["parent_mobile"] = "Please verify parent/guardian mobile number via OTP."
+
+        # 5. College ID card upload validation
+        doc_meta = None
+        if category == "college":
+            id_file = request.files.get("id_card_file")
+            if Config.COLLEGE_ID_UPLOAD_REQUIRED and (not id_file or not id_file.filename):
+                errors["id_card_file"] = "College ID card upload is required."
+            elif id_file and id_file.filename:
+                doc_meta, doc_err = validate_and_save_document(
+                    id_file, registration_id="PENDING", doc_type="college_id_card"
+                )
+                if doc_err:
+                    errors["id_card_file"] = doc_err
+
+        # 6. Validate coupon if supplied
+        selected_programme = get_programme_config(category, record["student_class"] if record else None)
+        fee_summary = None
+        if selected_programme and not errors:
+            fee_summary = calculate_fee_summary(
+                session,
+                base_fee=selected_programme["fee"],
+                category=category,
+                coupon_code=values.get("coupon_code"),
+            )
+            if fee_summary["coupon_error"]:
+                errors["coupon_code"] = fee_summary["coupon_error"]
+
+        if errors:
+            return (
+                render_template(
+                    "register.html",
+                    values=values,
+                    errors=errors,
+                    draft_token=(request.form.get("draft_token") or ""),
+                    initial_step=1,
+                    **template_ctx,
+                ),
+                400,
+            )
+
+        if not selected_programme:
+            abort(500, description="Programme configuration not found in database.")
+
+        record["form_data"]["duration"] = selected_programme["duration"]
+        record["form_data"]["fee_breakdown"] = fee_summary
+        now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        consent_version = "v1.0"
+
+        registration_id = generate_registration_id(session, category)
+
+        # Increment coupon usage if applied
+        if fee_summary["coupon_code"]:
+            coupon = (
+                session.query(Coupon)
+                .filter(Coupon.code == fee_summary["coupon_code"])
+                .first()
+            )
+            if coupon:
+                coupon.used_count += 1
+
+        reg = Registration(
+            registration_id=registration_id,
+            category=category,
+            programme=selected_programme["programme"],
+            fee=fee_summary["total_payable"],
+            base_fee=fee_summary["base_fee"],
+            discount_amount=fee_summary["discount_amount"],
+            coupon_code=fee_summary["coupon_code"],
+            gst_rate=fee_summary["gst_rate"],
+            gst_amount=fee_summary["gst_amount"],
+            gst_treatment=fee_summary["gst_treatment"],
+            refund_policy_accepted=True,
+            full_name=record["full_name"],
+            dob=record["dob"],
+            age=record["age"],
+            email=record["email"],
+            mobile=record["mobile"],
+            form_data=json.dumps(record["form_data"]),
+            consent_version=consent_version,
+            consent_timestamp=now_utc,
+            payment_status="Payment Pending",
+            enrolment_status="Submitted",
+            created_at=now_utc,
+        )
+        session.add(reg)
+
+        if doc_meta:
+            session.add(
+                RegistrationDocument(
+                    registration_id=registration_id,
+                    doc_type=doc_meta["doc_type"],
+                    original_filename=doc_meta["original_filename"],
+                    stored_path=doc_meta["stored_path"],
+                    mime_type=doc_meta["mime_type"],
+                    size_bytes=doc_meta["size_bytes"],
+                )
+            )
+
+        # Remove draft if submitted from saved draft
+        draft_token = (request.form.get("draft_token") or "").strip()
+        if draft_token:
+            draft = session.get(RegistrationDraft, draft_token)
+            if draft:
+                session.delete(draft)
+
+        # Send privacy-safe confirmation email
+        send_registration_email(session, reg, template_name="registration_received")
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        session.close()
+
+    return redirect(url_for("public.payment", registration_id=registration_id))
+
+
+@public_bp.route("/api/otp/send", methods=["POST"])
+def send_mobile_otp():
+    """Send 6-digit OTP to verify Junior parent/guardian mobile."""
+    allowed, _ = check_rate_limit("otp_send", Config.RATE_LIMIT_OTP_PER_HOUR, 3600)
+    if not allowed:
+        return jsonify({"error": "Too many OTP requests. Please wait before trying again."}), 429
+
+    data = request.get_json(silent=True) or {}
+    mobile = (data.get("mobile") or "").strip()
+    if len(mobile) != 10 or not mobile.isdigit() or mobile[0] not in "6789":
+        return jsonify({"error": "Enter a valid 10-digit Indian mobile number."}), 400
+
+    session = get_session()
+    try:
+        res = send_otp(
+            session,
+            purpose="parent_mobile",
+            identifier=mobile,
+            target_contact=mobile,
+        )
+        return jsonify(res), 200
+    finally:
+        session.close()
+
+
+@public_bp.route("/api/otp/verify", methods=["POST"])
+def verify_mobile_otp():
+    """Verify 6-digit OTP for Junior parent/guardian mobile."""
+    data = request.get_json(silent=True) or {}
+    mobile = (data.get("mobile") or "").strip()
+    code = (data.get("code") or "").strip()
+    session = get_session()
+    try:
+        ok, msg = verify_otp(
+            session, purpose="parent_mobile", identifier=mobile, code=code
+        )
+        return jsonify({"verified": ok, "message": msg}), (200 if ok else 400)
+    finally:
+        session.close()
+
+
+@public_bp.route("/api/coupons/validate", methods=["POST"])
+def validate_coupon_api():
+    """Compute live fee breakdown with coupon discount and GST."""
+    data = request.get_json(silent=True) or {}
+    category = (data.get("category") or "").strip()
+    student_class = data.get("student_class")
+    coupon_code = (data.get("coupon_code") or "").strip()
+
+    if category not in CATEGORIES:
+        return jsonify({"error": "Invalid category."}), 400
+
+    prog = get_programme_config(category, student_class)
+    if not prog:
+        return jsonify({"error": "Programme fee not found."}), 404
+
+    session = get_session()
+    try:
+        summary = calculate_fee_summary(
+            session,
+            base_fee=prog["fee"],
+            category=category,
+            coupon_code=coupon_code,
+        )
+        status_code = 400 if summary["coupon_error"] else 200
+        return jsonify(summary), status_code
+    finally:
+        session.close()
+
+
+@public_bp.route("/api/drafts/save", methods=["POST"])
+def save_draft_api():
+    """Save multi-step registration progress on the server and return a resume link."""
+    data = request.get_json(silent=True) or {}
+    category = (data.get("category") or "").strip()
+    if category not in CATEGORIES:
+        return jsonify({"error": "Invalid category."}), 400
+
+    draft_token = (data.get("draft_token") or "").strip() or secrets.token_urlsafe(16)
+    current_step = int(data.get("current_step") or 1)
+    draft_fields = data.get("fields") or {}
+
+    session = get_session()
+    try:
+        draft = session.get(RegistrationDraft, draft_token)
+        if draft:
+            draft.current_step = current_step
+            draft.draft_data = json.dumps(draft_fields)
+        else:
+            session.add(
+                RegistrationDraft(
+                    draft_token=draft_token,
+                    category=category,
+                    current_step=current_step,
+                    draft_data=json.dumps(draft_fields),
+                )
+            )
+        session.commit()
+    finally:
+        session.close()
+
+    resume_url = url_for(
+        "public.register", category=category, draft=draft_token, _external=True
+    )
+    return jsonify({"draft_token": draft_token, "resume_url": resume_url}), 200
+
+
+# ---------------------------------------------------------------------------
+# Payment & Confirmation
+# ---------------------------------------------------------------------------
+
+@public_bp.route("/payment/<registration_id>", methods=["GET"])
+def payment(registration_id):
+    """Payment checkout page (Paid status set ONLY via signed webhook or HMAC verify)."""
+    session = get_session()
+    try:
+        reg = (
+            session.query(Registration)
+            .filter(Registration.registration_id == registration_id)
+            .first()
+        )
+        if not reg:
+            abort(404)
+
+        latest_order = (
+            session.query(PaymentOrder)
+            .filter(PaymentOrder.registration_id == registration_id)
+            .order_by(PaymentOrder.id.desc())
+            .first()
+        )
+        registration = {
+            "registration_id": reg.registration_id,
+            "full_name": reg.full_name,
+            "category": reg.category,
+            "programme": reg.programme,
+            "fee": reg.fee,
+            "base_fee": reg.base_fee or reg.fee,
+            "discount_amount": reg.discount_amount or 0,
+            "coupon_code": reg.coupon_code,
+            "gst_rate": reg.gst_rate,
+            "gst_amount": reg.gst_amount or 0,
+            "gst_treatment": reg.gst_treatment or "inclusive",
+            "email": reg.email,
+            "mobile": reg.mobile,
+            "payment_status": reg.payment_status,
+            "enrolment_status": reg.enrolment_status,
+            "latest_order_id": latest_order.gateway_order_id if latest_order else None,
+        }
+    finally:
+        session.close()
+
+    category_title = CATEGORIES.get(registration["category"], {}).get(
+        "title", registration["category"]
+    )
+    gateway_configured = bool(Config.RAZORPAY_KEY_ID and Config.RAZORPAY_KEY_SECRET)
+    return render_template(
+        "payment.html",
+        registration=registration,
+        category_title=category_title,
+        gateway_configured=gateway_configured,
+        razorpay_key_id=Config.RAZORPAY_KEY_ID,
+    )
+
+
+@public_bp.route("/api/payments/create-order", methods=["POST"])
+def create_payment_order_api():
+    """Create a Razorpay order server-side (rate-limited, bot-protected)."""
+    allowed, _ = check_rate_limit(
+        "payment_order", Config.RATE_LIMIT_PAYMENT_ORDERS_PER_HOUR, 3600
+    )
+    if not allowed:
+        return jsonify({"error": "Too many payment order requests. Try again later."}), 429
+
+    captcha_ok, captcha_err = verify_captcha(get_captcha_token_from_request())
+    if not captcha_ok:
+        return jsonify({"error": captcha_err}), 400
+
+    data = request.get_json(silent=True) or request.form
+    registration_id = (data.get("registration_id") or "").strip()
+    if not registration_id:
+        return jsonify({"error": "registration_id is required."}), 400
+
+    session = get_session()
+    try:
+        reg = (
+            session.query(Registration)
+            .filter(Registration.registration_id == registration_id)
+            .first()
+        )
+        if not reg:
+            return jsonify({"error": "Registration not found."}), 404
+        if reg.payment_status == "Paid":
+            return jsonify({"error": "Registration is already Paid."}), 400
+
+        order_data, err = create_razorpay_order(session, reg)
+        if err:
+            return jsonify({"error": err}), 400
+        return jsonify(order_data), 201
+    finally:
+        session.close()
+
+
+@public_bp.route("/api/payments/verify", methods=["POST"])
+def verify_payment_api():
+    """Verify Razorpay Checkout callback using server-side HMAC-SHA256 signature."""
+    data = request.get_json(silent=True) or request.form
+    order_id = (data.get("razorpay_order_id") or "").strip()
+    payment_id = (data.get("razorpay_payment_id") or "").strip()
+    signature = (data.get("razorpay_signature") or "").strip()
+
+    if not verify_checkout_hmac(order_id, payment_id, signature):
+        return jsonify({"error": "Invalid Razorpay payment signature."}), 400
+
+    session = get_session()
+    try:
+        ok, msg = mark_order_paid_from_verification(
+            session,
+            order_id=order_id,
+            payment_id=payment_id,
+            source="razorpay-checkout-verify",
+        )
+        if not ok:
+            session.rollback()
+            return jsonify({"error": msg}), 400
+        session.commit()
+        return jsonify({"status": "Paid", "message": msg}), 200
+    finally:
+        session.close()
+
+
+@public_bp.route("/api/webhooks/razorpay", methods=["POST"])
+def razorpay_webhook():
+    """Signed, idempotent Razorpay webhook receiver."""
+    raw_body = request.get_data()
+    signature = request.headers.get("X-Razorpay-Signature", "")
+    event_id_header = request.headers.get("X-Razorpay-Event-Id")
+
+    session = get_session()
+    try:
+        status_code, payload = process_webhook_event(
+            session,
+            raw_body=raw_body,
+            signature=signature,
+            event_id_header=event_id_header,
+        )
+        return jsonify(payload), status_code
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        session.close()
+
+
+@public_bp.route("/confirmation/<registration_id>")
+def confirmation(registration_id):
+    """Registration Confirmation page with next steps and receipt link."""
+    session = get_session()
+    try:
+        reg = (
+            session.query(Registration)
+            .filter(Registration.registration_id == registration_id)
+            .first()
+        )
+        if not reg:
+            abort(404)
+        registration = {
+            "registration_id": reg.registration_id,
+            "full_name": reg.full_name,
+            "category": reg.category,
+            "programme": reg.programme,
+            "fee": reg.fee,
+            "base_fee": reg.base_fee or reg.fee,
+            "discount_amount": reg.discount_amount or 0,
+            "coupon_code": reg.coupon_code,
+            "gst_rate": reg.gst_rate,
+            "gst_amount": reg.gst_amount or 0,
+            "gst_treatment": reg.gst_treatment or "inclusive",
+            "receipt_number": reg.receipt_number,
+            "payment_status": reg.payment_status,
+            "enrolment_status": reg.enrolment_status,
+        }
+    finally:
+        session.close()
+
+    category_title = CATEGORIES.get(registration["category"], {}).get(
+        "title", registration["category"]
+    )
+    return render_template(
+        "confirmation.html",
+        registration=registration,
+        category_title=category_title,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Track My Registration (ID + OTP) & Receipt Download
+# ---------------------------------------------------------------------------
+
+@public_bp.route("/track")
+def track_registration_page():
+    """Public 'Track my registration' portal using Registration ID + OTP."""
+    reg_id = (request.args.get("registration_id") or "").strip().upper()
+    tracked_reg = None
+
+    if reg_id and flask_session.get("tracked_registration_id") == reg_id:
+        session = get_session()
+        try:
+            reg = (
+                session.query(Registration)
+                .filter(Registration.registration_id == reg_id)
+                .first()
+            )
+            if reg:
+                tracked_reg = {
+                    "registration_id": reg.registration_id,
+                    "full_name": reg.full_name,
+                    "category_title": CATEGORIES.get(reg.category, {}).get("title", reg.category),
+                    "programme": reg.programme,
+                    "fee": reg.fee,
+                    "payment_status": reg.payment_status,
+                    "enrolment_status": reg.enrolment_status,
+                    "receipt_number": reg.receipt_number,
+                    "created_at": reg.created_at,
+                }
+        finally:
+            session.close()
+
+    return render_template(
+        "track.html",
+        prefill_id=reg_id,
+        tracked_reg=tracked_reg,
+    )
+
+
+@public_bp.route("/api/track/send-otp", methods=["POST"])
+def track_send_otp():
+    """Send OTP to registered mobile/email for a given Registration ID."""
+    allowed, _ = check_rate_limit("track_otp", Config.RATE_LIMIT_OTP_PER_HOUR, 3600)
+    if not allowed:
+        return jsonify({"error": "Too many OTP requests. Please try again later."}), 429
+
+    data = request.get_json(silent=True) or {}
+    reg_id = (data.get("registration_id") or "").strip().upper()
+    if not reg_id:
+        return jsonify({"error": "Registration ID is required."}), 400
+
+    session = get_session()
+    try:
+        reg = (
+            session.query(Registration)
+            .filter(Registration.registration_id == reg_id)
+            .first()
+        )
+        if not reg:
+            return jsonify({"error": "Registration ID not found."}), 404
+
+        res = send_otp(
+            session,
+            purpose="track_registration",
+            identifier=reg_id,
+            target_contact=reg.mobile,
+        )
+        masked_mobile = f"******{reg.mobile[-4:]}" if len(reg.mobile) >= 4 else "registered contact"
+        res["masked_contact"] = masked_mobile
+        return jsonify(res), 200
+    finally:
+        session.close()
+
+
+@public_bp.route("/api/track/verify", methods=["POST"])
+def track_verify_otp():
+    """Verify OTP and unlock status + receipt download for that Registration ID in session."""
+    data = request.get_json(silent=True) or {}
+    reg_id = (data.get("registration_id") or "").strip().upper()
+    code = (data.get("code") or "").strip()
+
+    session = get_session()
+    try:
+        ok, msg = verify_otp(
+            session, purpose="track_registration", identifier=reg_id, code=code
+        )
+        if not ok:
+            return jsonify({"verified": False, "error": msg}), 400
+
+        flask_session["tracked_registration_id"] = reg_id
+        return jsonify({"verified": True, "registration_id": reg_id}), 200
+    finally:
+        session.close()
+
+
+@public_bp.route("/track/receipt/<registration_id>")
+def download_receipt(registration_id):
+    """Printable/downloadable payment receipt (requires verified /track OTP session)."""
+    reg_id = registration_id.strip().upper()
+    if flask_session.get("tracked_registration_id") != reg_id:
+        return redirect(url_for("public.track_registration_page", registration_id=reg_id))
+
+    session = get_session()
+    try:
+        reg = (
+            session.query(Registration)
+            .filter(Registration.registration_id == reg_id)
+            .first()
+        )
+        if not reg or reg.payment_status != "Paid":
+            abort(404)
+        receipt_data = {
+            "registration_id": reg.registration_id,
+            "receipt_number": reg.receipt_number or f"RCPT-{reg.registration_id}",
+            "full_name": reg.full_name,
+            "category_title": CATEGORIES.get(reg.category, {}).get("title", reg.category),
+            "programme": reg.programme,
+            "base_fee": reg.base_fee or reg.fee,
+            "discount_amount": reg.discount_amount or 0,
+            "coupon_code": reg.coupon_code,
+            "gst_rate": reg.gst_rate,
+            "gst_amount": reg.gst_amount or 0,
+            "gst_treatment": reg.gst_treatment or "inclusive",
+            "fee": reg.fee,
+            "payment_status": reg.payment_status,
+            "created_at": reg.created_at,
+        }
+    finally:
+        session.close()
+
+    return render_template("receipt.html", receipt=receipt_data)
+
+
+# ---------------------------------------------------------------------------
+# Automated Payment Reminder Cron Endpoint
+# ---------------------------------------------------------------------------
+
+@public_bp.route("/api/cron/payment-reminders", methods=["POST"])
+def cron_payment_reminders():
+    """Trigger configured 1h / 24h / 72h payment reminders (secured via CRON_SECRET)."""
+    auth_header = request.headers.get("Authorization", "")
+    cron_header = request.headers.get("X-Cron-Secret", "")
+    token = (
+        auth_header[len("Bearer ") :].strip()
+        if auth_header.startswith("Bearer ")
+        else cron_header.strip()
+    )
+    if not Config.CRON_SECRET or token != Config.CRON_SECRET:
+        return jsonify({"error": "Unauthorized cron trigger."}), 401
+
+    session = get_session()
+    try:
+        sent = dispatch_payment_reminders(session)
+        return jsonify({"dispatched": len(sent), "items": sent}), 200
+    finally:
+        session.close()

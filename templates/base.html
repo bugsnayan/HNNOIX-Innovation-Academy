@@ -3,36 +3,63 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}HNNOIX Innovation Academy – Inventor Registration{% endblock %}</title>
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <title>{% block title %}{{ org_name }} – Inventor Registration{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --color-primary: {{ brand_primary_hex }};
+      --color-accent: {{ brand_accent_hex }};
+    }
+  </style>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 </head>
 <body>
-  <!-- Top HNNOIX Header -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
   <header class="site-header">
     <div class="container header-inner">
-      <a href="{{ url_for('index') }}" class="brand">
-        <span class="brand-mark">HNX</span>
+      <a href="{{ url_for('public.index') }}" class="brand">
+        <span class="brand-mark" aria-hidden="true">HNX</span>
         <div>
-          <span class="brand-title">HNNOIX Innovation Academy</span>
-          <span class="brand-subtitle">Inventor Registration Portal</span>
+          <span class="brand-title">{{ org_name }}</span>
+          <span class="brand-subtitle">Inventor Registration Portal &bull; HDBI Module 2</span>
         </div>
       </a>
-      <nav class="nav-links">
-        <a href="{{ url_for('index') }}">Home</a>
-        <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{{ url_for('public.index') }}">Programmes</a>
+        <a href="{{ url_for('public.track_registration_page') }}">Track Registration</a>
+        <a href="{{ url_for('admin.dashboard') }}">Staff Portal</a>
+        {% if staff_user is defined and staff_user %}
+        <form method="POST" action="{{ url_for('admin.logout') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="nav-logout-btn">Sign Out ({{ staff_user.role }})</button>
+        </form>
+        {% endif %}
       </nav>
     </div>
   </header>
 
-  <!-- Main Page Content -->
-  <main class="container main-content">
+  <main id="main-content" class="container main-content">
     {% block content %}{% endblock %}
   </main>
 
-  <!-- Simple Footer -->
   <footer class="site-footer">
-    <div class="container">
-      <p>HNNOIX Innovation Academy &bull; Inventor Registration Prototype</p>
+    <div class="container footer-inner">
+      <div>
+        <strong>{{ org_name }}</strong> &bull; {{ org_address }}
+      </div>
+      <div class="footer-links">
+        <a href="{{ url_for('public.privacy_policy') }}">Privacy Policy</a>
+        <a href="{{ url_for('public.terms_page') }}">Terms</a>
+        <a href="{{ url_for('public.refund_policy_page') }}">Refund Policy</a>
+        <a href="{{ url_for('public.track_registration_page') }}">Track Application</a>
+      </div>
     </div>
   </footer>
 

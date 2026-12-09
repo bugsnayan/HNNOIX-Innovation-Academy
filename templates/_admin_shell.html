@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Phase 3 Admin App Shell: Sidebar + Top Bar + Breadcrumbs + Content -->
+<div class="admin-shell">
+  <aside class="admin-sidebar" aria-label="Admin Navigation">
+    <div class="sidebar-section-label">Operations</div>
+    <nav class="sidebar-nav">
+      {% if staff_user.role in ['Super Admin', 'Academy Admin', 'Management Viewer'] %}
+      <a href="{{ url_for('admin.overview') }}" class="{% if active_nav == 'overview' %}is-active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        <span>Overview</span>
+      </a>
+      {% endif %}
+
+      {% if staff_user.role in ['Super Admin', 'Academy Admin', 'Admissions Coordinator'] %}
+      <a href="{{ url_for('admin.dashboard') }}" class="{% if active_nav == 'registrations' %}is-active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Registrations</span>
+      </a>
+      {% endif %}
+
+      {% if staff_user.role in ['Super Admin', 'Finance User'] %}
+      <a href="{{ url_for('admin.finance_dashboard') }}" class="{% if active_nav == 'finance' %}is-active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span>Finance</span>
+      </a>
+      {% endif %}
+
+      {% if staff_user.role in ['Super Admin', 'Academy Admin'] %}
+      <a href="{{ url_for('admin.manage_batches') }}" class="{% if active_nav == 'batches' %}is-active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Batches &amp; Cohorts</span>
+      </a>
+      <a href="{{ url_for('admin.manage_programmes') }}" class="{% if active_nav == 'programmes' %}is-active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Programmes &amp; Fees</span>
+      </a>
+      <a href="{{ url_for('admin.communications') }}" class="{% if active_nav == 'communications' %}is-active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        <span>Communications</span>
+      </a>
+      {% endif %}
+
+      {% if staff_user.role == 'Super Admin' %}
+      <div class="sidebar-section-label" style="margin-top: 12px;">Governance</div>
+      <a href="{{ url_for('admin.manage_staff') }}" class="{% if active_nav == 'staff' %}is-active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Staff &amp; Roles</span>
+      </a>
+      <a href="{{ url_for('admin.audit_logs') }}" class="{% if active_nav == 'audit' %}is-active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Audit Logs</span>
+      </a>
+      {% endif %}
+    </nav>
+  </aside>
+
+  <div class="admin-workspace">
+    <!-- Top Utility Bar -->
+    <div class="admin-topbar">
+      <div class="topbar-crumbs">
+        <span>Admin</span> / <strong>{% block admin_crumb %}Console{% endblock %}</strong>
+      </div>
+      <div class="topbar-right">
+        {% if staff_user.role in ['Super Admin', 'Academy Admin', 'Admissions Coordinator'] %}
+        <form method="GET" action="{{ url_for('admin.dashboard') }}" class="topbar-search">
+          <input type="text" name="q" placeholder="Quick search ID, name, mobile..." aria-label="Quick search registrations" />
+        </form>
+        {% endif %}
+        <div class="user-chip">
+          <span>{{ staff_user.email }}</span>
+          <span class="badge">{{ staff_user.role }}</span>
+        </div>
+      </div>
+    </div>
+
+    {% block admin_body %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

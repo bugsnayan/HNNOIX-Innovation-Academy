@@ -1,0 +1,50 @@
+{% extends "_admin_shell.html" %}
+{% block title %}Communications – HNNOIX Admin{% endblock %}
+{% block admin_crumb %}Communications{% endblock %}
+
+{% block admin_body %}
+<section class="admin-header" style="margin-bottom: 14px;">
+  <div>
+    <h1>Communications &amp; Email Log</h1>
+    <p class="muted-text" style="margin: 0;">Manage privacy-safe email templates and inspect delivery status.</p>
+  </div>
+</section>
+
+{% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
+
+<section class="card-panel" style="margin-bottom: 18px;">
+  <h2>Email Templates</h2>
+  {% for t in templates %}
+  <form method="POST" action="{{ url_for('admin.communications') }}" class="summary-box">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <input type="hidden" name="template_id" value="{{ t.id }}" />
+    <div class="form-group"><label class="mono">{{ t.template_key }} – Subject</label><input type="text" name="subject_template" value="{{ t.subject_template }}" required /></div>
+    <div class="form-group"><label>Intro Text (No student PII permitted)</label><input type="text" name="body_intro" value="{{ t.body_intro }}" required /></div>
+    <button type="submit" class="btn btn-sm btn-primary">Save Template</button>
+  </form>
+  {% endfor %}
+</section>
+
+<section class="card-panel table-card">
+  <div style="padding: 14px 16px; border-bottom: 1px solid var(--color-border);"><h2 style="margin: 0;">Sent Message Log</h2></div>
+  <div class="table-responsive">
+    <table class="admin-table dense-table">
+      <thead><tr><th>Timestamp</th><th>Registration ID</th><th>Recipient</th><th>Template</th><th>Subject</th><th>Provider / Status</th></tr></thead>
+      <tbody>
+        {% for m in email_logs %}
+        <tr>
+          <td class="mono">{{ m.created_at }}</td>
+          <td class="mono">{{ m.registration_id }}</td>
+          <td>{{ m.recipient_email }}</td>
+          <td class="mono">{{ m.template_name }}</td>
+          <td>{{ m.subject }}</td>
+          <td class="mono">{{ m.provider }} / {{ m.status }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-state">No emails dispatched yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

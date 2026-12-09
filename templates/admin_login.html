@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Sign In – HNNOIX Innovation Academy{% endblock %}
+
+{% block content %}
+<section class="card-panel narrow-panel">
+  <h1>Staff Sign In</h1>
+  <p class="muted-text">Authorized HNNOIX staff accounts only. Public registrants do not log in here.</p>
+
+  {% if error %}
+  <div class="alert alert-error" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('admin.login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="form-group">
+      <label for="email">Staff Email</label>
+      <input type="email" id="email" name="email" required autocomplete="username" />
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required autocomplete="current-password" />
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary btn-lg">Sign In</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "_admin_shell.html" %}
+{% block title %}Overview – HNNOIX Admin{% endblock %}
+{% block admin_crumb %}Overview{% endblock %}
+
+{% block admin_body %}
+<section class="admin-header" style="margin-bottom: 14px;">
+  <div>
+    <h1>Academy Overview</h1>
+    <p class="muted-text" style="margin: 0;">Live aggregate metrics derived from registration records &bull; <strong>As of {{ metrics.as_of }}</strong></p>
+  </div>
+  <form method="GET" action="{{ url_for('admin.overview') }}" class="inline-waiver-form">
+    <input type="date" name="date_from" value="{{ metrics.date_from }}" aria-label="From date" />
+    <input type="date" name="date_to" value="{{ metrics.date_to }}" aria-label="To date" />
+    <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+    <a href="{{ url_for('admin.overview') }}" class="btn btn-sm btn-secondary">Reset</a>
+  </form>
+</section>
+
+<section class="kpi-grid">
+  <div class="card-panel kpi-card"><span class="banner-label">Total Registrations</span><strong class="kpi-value">{{ metrics.total_registrations }}</strong></div>
+  <div class="card-panel kpi-card"><span class="banner-label">Paid</span><strong class="kpi-value">{{ metrics.paid }}</strong></div>
+  <div class="card-panel kpi-card"><span class="banner-label">Pending / Failed</span><strong class="kpi-value">{{ metrics.pending_payment }} / {{ metrics.failed_payment }}</strong></div>
+  <div class="card-panel kpi-card"><span class="banner-label">Confirmed / Waitlisted</span><strong class="kpi-value">{{ metrics.confirmed }} / {{ metrics.waitlisted }}</strong></div>
+  <div class="card-panel kpi-card"><span class="banner-label">Revenue Collected</span><strong class="kpi-value">₹{{ "{:,}".format(metrics.revenue_collected) }}</strong></div>
+  <div class="card-panel kpi-card"><span class="banner-label">Conversion (Started &rarr; Paid)</span><strong class="kpi-value">{{ metrics.conversion_rate }}%</strong></div>
+</section>
+
+<div class="charts-grid" style="margin-top: 18px;">
+  <section class="card-panel">
+    <h2>Registrations by Category</h2>
+    <div class="bar-chart">
+      {% for row in metrics.charts.by_category %}
+      <div class="bar-row">
+        <span class="bar-label">{{ row.label }}</span>
+        <div class="bar-track"><div class="bar-fill" style="width: {{ row.pct }}%;"></div></div>
+        <strong class="bar-val tabular">{{ row.count }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card-panel">
+    <h2>Payment Status Breakdown</h2>
+    <div class="bar-chart">
+      {% for row in metrics.charts.payment_status %}
+      <div class="bar-row">
+        <span class="bar-label">{{ row.label }}</span>
+        <div class="bar-track"><div class="bar-fill bar-accent" style="width: {{ row.pct }}%;"></div></div>
+        <strong class="bar-val tabular">{{ row.count }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card-panel">
+    <h2>Registrations Over Time</h2>
+    <div class="bar-chart">
+      {% for row in metrics.charts.over_time %}
+      <div class="bar-row">
+        <span class="bar-label mono">{{ row.label }}</span>
+        <div class="bar-track"><div class="bar-fill" style="width: {{ row.pct }}%;"></div></div>
+        <strong class="bar-val tabular">{{ row.count }}</strong>
+      </div>
+      {% else %}
+      <p class="muted-text">No records in selected date range.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card-panel">
+    <h2>By State &amp; Lead Source</h2>
+    <div class="bar-chart">
+      {% for row in metrics.charts.by_state %}
+      <div class="bar-row">
+        <span class="bar-label">{{ row.label }}</span>
+        <div class="bar-track"><div class="bar-fill" style="width: {{ row.pct }}%;"></div></div>
+        <strong class="bar-val tabular">{{ row.count }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+    <h3 style="margin-top: 14px;">Lead Source</h3>
+    <div class="bar-chart">
+      {% for row in metrics.charts.lead_source %}
+      <div class="bar-row">
+        <span class="bar-label">{{ row.label }}</span>
+        <div class="bar-track"><div class="bar-fill bar-accent" style="width: {{ row.pct }}%;"></div></div>
+        <strong class="bar-val tabular">{{ row.count }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

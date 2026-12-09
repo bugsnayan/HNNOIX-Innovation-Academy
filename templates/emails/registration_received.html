@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<body style="font-family: Arial, sans-serif; color: #0F172A; line-height: 1.5; max-width: 580px; margin: 0 auto; padding: 24px;">
+  <div style="border-bottom: 2px solid #0B2545; padding-bottom: 12px; margin-bottom: 20px;">
+    <strong style="font-size: 18px; color: #0B2545;">{{ org_name }}</strong>
+  </div>
+  <h2 style="margin: 0 0 12px; font-size: 18px; color: #0B2545;">Registration Received</h2>
+  <p>Your registration for <strong>{{ programme }}</strong> has been recorded.</p>
+  <table style="width: 100%; border-collapse: collapse; margin: 16px 0; background: #F8FAFC;">
+    <tr><td style="padding: 8px 12px; border: 1px solid #E2E8F0;">Registration ID</td><td style="padding: 8px 12px; border: 1px solid #E2E8F0;"><strong>{{ registration_id }}</strong></td></tr>
+    <tr><td style="padding: 8px 12px; border: 1px solid #E2E8F0;">Amount Payable</td><td style="padding: 8px 12px; border: 1px solid #E2E8F0;"><strong>₹{{ "{:,}".format(fee) }}</strong></td></tr>
+    <tr><td style="padding: 8px 12px; border: 1px solid #E2E8F0;">Payment Status</td><td style="padding: 8px 12px; border: 1px solid #E2E8F0;">{{ payment_status }}</td></tr>
+  </table>
+  <p>For your privacy, applicant personal details are omitted from email messages. Use your Registration ID and OTP to view your status or complete payment:</p>
+  <p>
+    <a href="{{ payment_url }}" style="display: inline-block; background: #0B2545; color: #FFFFFF; padding: 10px 16px; text-decoration: none; border-radius: 4px;">Complete Payment</a>
+    &nbsp;
+    <a href="{{ track_url }}" style="color: #0B2545;">Track Registration</a>
+  </p>
+  <hr style="border: none; border-top: 1px solid #E2E8F0; margin: 24px 0 12px;" />
+  <p style="font-size: 12px; color: #475569;">Support: {{ support_email }} | {{ support_phone }}</p>
+</body>
+</html>

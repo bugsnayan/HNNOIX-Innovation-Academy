@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Authentication Required – HNNOIX Innovation Academy{% endblock %}
+
+{% block content %}
+<section class="card-panel narrow-panel">
+  <h1>Authentication Required</h1>
+  <p class="muted-text">Please sign in with an authorized staff account to access the admin console.</p>
+  <div class="form-actions">
+    <a href="{{ url_for('admin.login') }}" class="btn btn-primary">Go to Staff Sign In</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Refund Policy – {{ org_name }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('public.index') }}">&larr; Back to Home</a></div>
+<article class="card-panel policy-doc">
+  <span class="badge">Configurable Policy Placeholder v1.0</span>
+  <h1>Fee &amp; Refund Policy</h1>
+  <p class="lead-text">Applicants must review and acknowledge this policy prior to initiating fee payment.</p>
+  <h2>1. Pre-Cohort Withdrawal</h2>
+  <p>Cancellation requests submitted at least 7 calendar days prior to the cohort start date are eligible for a full refund minus standard payment gateway processing charges.</p>
+  <h2>2. In-Cohort Withdrawal</h2>
+  <p>Requests submitted within 7 days before the cohort start date or during Week 1 are eligible for a 50% refund. No refunds are issued after Week 1 of the 3-month programme.</p>
+  <h2>3. Rejection / Cancellation by Academy</h2>
+  <p>If an application cannot be confirmed due to eligibility mismatch or cohort cancellation by {{ org_name }}, 100% of the paid fee will be refunded to the original payment method.</p>
+  <p class="muted-text">To request a refund, write to <a href="mailto:{{ support_email }}">{{ support_email }}</a> with your Registration ID.</p>
+</article>
+{% endblock %}

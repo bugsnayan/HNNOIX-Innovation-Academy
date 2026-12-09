@@ -1,0 +1,80 @@
+{% extends "_admin_shell.html" %}
+{% block title %}Batches &amp; Cohorts – HNNOIX Admin{% endblock %}
+{% block admin_crumb %}Batches &amp; Cohorts{% endblock %}
+
+{% block admin_body %}
+<section class="admin-header" style="margin-bottom: 14px;">
+  <div>
+    <h1>Batches &amp; Cohorts</h1>
+    <p class="muted-text" style="margin: 0;">Manage cohort capacities, waitlist promotion, and exportable rosters.</p>
+  </div>
+</section>
+
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+{% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
+
+<section class="card-panel" style="margin-bottom: 18px;">
+  <h2>Create New Batch</h2>
+  <form method="POST" action="{{ url_for('admin.manage_batches') }}" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="form-group"><label for="code">Batch Code</label><input type="text" id="code" name="code" placeholder="HNX-2026-Q2-01" required /></div>
+    <div class="form-group"><label for="name">Batch Name</label><input type="text" id="name" name="name" placeholder="Fellowship Cohort Q2 2026" required /></div>
+    <div class="form-group">
+      <label for="programme">Programme</label>
+      <select id="programme" name="programme">
+        <option value="Junior Inventor Initiative">Junior Inventor Initiative</option>
+        <option value="Certified Inventor Fellowship">Certified Inventor Fellowship</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="category">Category Scope</label>
+      <select id="category" name="category">
+        <option value="all">All</option>
+        {% for key, cat in categories.items() %}
+        <option value="{{ key }}">{{ cat.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="mode">Delivery Mode</label>
+      <select id="mode" name="mode">
+        {% for bm in batch_modes %}
+        <option value="{{ bm }}">{{ bm }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group"><label for="capacity">Capacity</label><input type="number" id="capacity" name="capacity" value="30" min="1" required /></div>
+    <div class="form-group"><label for="start_date">Start Date</label><input type="date" id="start_date" name="start_date" required /></div>
+    <div class="form-group"><label for="end_date">End Date</label><input type="date" id="end_date" name="end_date" required /></div>
+    <div class="form-group full-width">
+      <label class="checkbox-item"><input type="checkbox" name="auto_promote_waitlist" /><span>Auto-promote waitlisted Paid/waived participants when a Confirmed seat opens</span></label>
+    </div>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Create Batch</button></div>
+  </form>
+</section>
+
+<div class="three-col-grid">
+  {% for item in batch_cards %}
+  {% set b = item.batch %}
+  <section class="card-panel">
+    <span class="badge mono">{{ b.code }}</span>
+    <h2 style="margin-top: 8px;">{{ b.name }}</h2>
+    <p class="muted-text">{{ b.programme }} &bull; {{ b.mode }}</p>
+    <div class="summary-box">
+      <div class="summary-row"><span>Dates</span><strong class="mono">{{ b.start_date }} to {{ b.end_date }}</strong></div>
+      <div class="summary-row"><span>Seats Confirmed</span><strong>{{ item.confirmed_count }} / {{ b.capacity }}</strong></div>
+      <div class="summary-row"><span>Waitlisted</span><strong>{{ item.waitlisted_count }}</strong></div>
+      <div class="summary-row"><span>Auto-Promote</span><strong>{{ 'Enabled' if b.auto_promote_waitlist else 'Manual Approval' }}</strong></div>
+    </div>
+    <div class="split-actions">
+      <form method="POST" action="{{ url_for('admin.promote_batch_waitlist', batch_id=b.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="btn btn-sm btn-primary">Promote Next Waitlisted</button>
+      </form>
+      <a href="{{ url_for('admin.export_batch_roster', batch_id=b.id, format='csv') }}" class="btn btn-sm btn-secondary">Roster CSV</a>
+      <a href="{{ url_for('admin.export_batch_roster', batch_id=b.id, format='xlsx') }}" class="btn btn-sm btn-secondary">Roster XLSX</a>
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

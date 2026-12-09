@@ -1,34 +1,210 @@
 {% extends "base.html" %}
 
-{% block title %}Select Category – HNNOIX Innovation Academy{% endblock %}
+{% block title %}Inventor Registration – {{ org_name }}{% endblock %}
 
 {% block content %}
-<!-- Step 1: Category Selection -->
-<section class="page-intro">
-  <h1>Inventor Registration</h1>
-  <p>Choose your applicant category below to begin your registration with HNNOIX Innovation Academy.</p>
+<!-- Institutional Overview -->
+<section class="hero-band">
+  <div class="hero-copy">
+    <p class="eyebrow">Academic Cohort Admissions &bull; 3-Month Structured Programme</p>
+    <h1>Inventor Registration Portal</h1>
+    <p class="lead-text">
+      Apply to the <strong>Junior Inventor Initiative</strong> (Classes 6–12) or the
+      <strong>Certified Inventor Fellowship</strong> (College, Faculty, and Industry tracks).
+      Participants complete guided technical problem-solving, hardware/software prototyping,
+      and documented design reviews across 12 structured weeks.
+    </p>
+  </div>
+  <div class="hero-meta-panel">
+    <div class="meta-stat">
+      <span class="meta-label">Cohort Duration</span>
+      <strong>3 Months (12 Weeks)</strong>
+    </div>
+    <div class="meta-stat">
+      <span class="meta-label">Fee Range</span>
+      <strong>₹9,000 – ₹30,000</strong>
+    </div>
+    <div class="meta-stat">
+      <span class="meta-label">Tax Rule (Configurable)</span>
+      <strong>{{ gst_rate }}% GST ({{ gst_treatment | title }})</strong>
+    </div>
+    <div class="meta-stat">
+      <span class="meta-label">Already Registered?</span>
+      <a href="{{ url_for('public.track_registration_page') }}" class="text-link">Track status &amp; download receipt &rarr;</a>
+    </div>
+  </div>
 </section>
 
-<section class="category-grid" aria-label="Registration Categories">
-  {% for key, cat in categories.items() %}
-  <a href="{{ url_for('register', category=key) }}" class="category-card">
-    <div class="card-top">
-      <span class="badge">{{ cat.programme }}</span>
-      <h2>{{ cat.title }}</h2>
-      <p class="card-desc">{{ cat.description }}</p>
-    </div>
-    <div class="card-meta">
-      <div class="meta-row">
-        <span>Duration</span>
-        <strong>{{ cat.duration }}</strong>
+<!-- Category Selection (Preserves 4 direct category routes) -->
+<section class="section-block" aria-labelledby="categories-heading">
+  <div class="section-head">
+    <h2 id="categories-heading">1. Select Your Registration Category</h2>
+    <p class="muted-text">Choose the track matching your current academic or professional status.</p>
+  </div>
+
+  <div class="category-grid">
+    {% for key, cat in categories.items() %}
+    <a href="{{ url_for('public.register', category=key) }}" class="category-card">
+      <div class="card-top">
+        <span class="badge">{{ cat.programme }}</span>
+        <h3>{{ cat.title }}</h3>
+        <p class="card-desc">{{ cat.description }}</p>
       </div>
-      <div class="meta-row">
-        <span>Programme Fee</span>
-        <strong>{{ fee_labels.get(key, '') }}</strong>
+      <div class="card-meta">
+        <div class="meta-row">
+          <span>Eligibility</span>
+          <strong>{{ cat.eligibility }}</strong>
+        </div>
+        <div class="meta-row">
+          <span>Duration</span>
+          <strong>{{ cat.duration }}</strong>
+        </div>
+        <div class="meta-row">
+          <span>Base Fee</span>
+          <strong class="tabular">{{ fee_labels.get(key, '') }}</strong>
+        </div>
+        <span class="btn btn-primary card-cta">Begin {{ cat.title }} Application &rarr;</span>
       </div>
-      <span class="btn btn-primary card-cta">Select &amp; Register &rarr;</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 3-Month Programme Structure & Deliverables -->
+<section class="section-block" aria-labelledby="structure-heading">
+  <div class="section-head">
+    <h2 id="structure-heading">2. Three-Month Structure &amp; What Participants Receive</h2>
+    <p class="muted-text">Structured weekly cadence without speculative outcome guarantees.</p>
+  </div>
+
+  <div class="three-col-grid">
+    <div class="panel-box">
+      <span class="step-tag">Month 1 &bull; Weeks 1–4</span>
+      <h3>Foundations &amp; Problem Framing</h3>
+      <p>Domain workshops across AI, Telecom, IoT, Embedded Computing, and Cybersecurity; problem statement scoping and architecture selection.</p>
     </div>
-  </a>
-  {% endfor %}
+    <div class="panel-box">
+      <span class="step-tag">Month 2 &bull; Weeks 5–8</span>
+      <h3>Prototype Engineering</h3>
+      <p>Guided technical build sprints, mentor design reviews, circuit/software integration, and structured test plans.</p>
+    </div>
+    <div class="panel-box">
+      <span class="step-tag">Month 3 &bull; Weeks 9–12</span>
+      <h3>Validation &amp; Documentation</h3>
+      <p>System validation, technical specification write-up, demonstration review, and Certificate of Completion for qualifying participants.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Category & Fee Comparison Table -->
+<section class="section-block" aria-labelledby="comparison-heading">
+  <div class="section-head">
+    <h2 id="comparison-heading">3. Track &amp; Fee Comparison</h2>
+  </div>
+  <div class="card-panel table-card">
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Programme</th>
+            <th>Eligibility</th>
+            <th>Duration</th>
+            <th>Programme Fee</th>
+            <th>Verification Requirement</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Junior Inventor</strong></td>
+            <td>Junior Inventor Initiative</td>
+            <td>School Students (Class 6–12)</td>
+            <td>3 months</td>
+            <td class="tabular">Class 6–8: ₹9,000<br />Class 9–12: ₹12,000</td>
+            <td>Parent/guardian mobile OTP &amp; consent</td>
+          </tr>
+          <tr>
+            <td><strong>College Student</strong></td>
+            <td>Certified Inventor Fellowship</td>
+            <td>UG / PG Students (Years 1–5)</td>
+            <td>3 months</td>
+            <td class="tabular">₹18,000</td>
+            <td>College enrolment number &amp; ID upload</td>
+          </tr>
+          <tr>
+            <td><strong>Faculty / Researcher</strong></td>
+            <td>Certified Inventor Fellowship</td>
+            <td>Faculty &amp; Research Scholars</td>
+            <td>3 months</td>
+            <td class="tabular">₹24,000</td>
+            <td>Employee ID or institutional email</td>
+          </tr>
+          <tr>
+            <td><strong>Industry Professional</strong></td>
+            <td>Certified Inventor Fellowship</td>
+            <td>Working Professionals</td>
+            <td>3 months</td>
+            <td class="tabular">₹30,000</td>
+            <td>Organisation details (optional GST invoicing)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Institutional Trust & Security Section -->
+<section class="section-block trust-grid" aria-labelledby="trust-heading">
+  <div class="panel-box">
+    <h2 id="trust-heading">Institutional Contact &amp; Governance</h2>
+    <p><strong>{{ org_name }}</strong><br />{{ org_address }}</p>
+    <p class="muted-text">
+      Admissions Support: <a href="mailto:{{ support_email }}">{{ support_email }}</a> &bull;
+      Phone: {{ support_phone }}
+    </p>
+    <div class="inline-links">
+      <a href="{{ url_for('public.privacy_policy') }}">Privacy Policy</a>
+      <a href="{{ url_for('public.terms_page') }}">Terms of Participation</a>
+      <a href="{{ url_for('public.refund_policy_page') }}">Refund Policy</a>
+    </div>
+  </div>
+
+  <div class="panel-box">
+    <h2>Payment Security &amp; Minor Data Protection</h2>
+    <ul class="clean-list">
+      <li>Payments are processed exclusively via Razorpay Hosted Checkout; {{ org_name }} never stores card or UPI credentials.</li>
+      <li>Fee rates and applied discounts are locked onto each registration at submission time.</li>
+      <li>Junior participant profiles require parental mobile OTP verification and are restricted from unauthorised staff views.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="section-block" aria-labelledby="faq-heading">
+  <div class="section-head">
+    <h2 id="faq-heading">4. Frequently Asked Questions</h2>
+  </div>
+  <div class="faq-list">
+    <details class="faq-item">
+      <summary>Who is eligible to apply for each category?</summary>
+      <p>Junior Inventor covers school students in Classes 6–12 (ages 9–20). College Student covers enrolled UG/PG students (Years 1–5). Faculty / Researcher covers academic teaching and research staff, and Industry Professional covers working engineers and domain practitioners.</p>
+    </details>
+    <details class="faq-item">
+      <summary>How are fees and GST calculated?</summary>
+      <p>Base fees are set per category in the academy fee schedule (₹9,000 to ₹30,000). Applicable discounts/coupons and {{ gst_rate }}% GST ({{ gst_treatment }}) are itemised in the Review step before payment.</p>
+    </details>
+    <details class="faq-item">
+      <summary>What is the refund policy?</summary>
+      <p>Full refunds (minus gateway processing fees) are available up to 7 calendar days prior to cohort start, and 50% refunds during Week 1. Read the full <a href="{{ url_for('public.refund_policy_page') }}">Refund Policy</a>.</p>
+    </details>
+    <details class="faq-item">
+      <summary>What is the weekly schedule?</summary>
+      <p>Cohorts run for 3 months (12 weeks) in Weekday Evening, Weekend, or Hybrid modes. You can select your preferred mode in Step 2 of the registration form.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Do participants receive a certificate? Are patents or awards guaranteed?</summary>
+      <p>Participants who satisfy attendance and technical review requirements receive a Certificate of Completion. {{ org_name }} provides structured engineering mentorship and reviews, and does not promise awards, patent grants, or employment outcomes.</p>
+    </details>
+  </div>
 </section>
 {% endblock %}

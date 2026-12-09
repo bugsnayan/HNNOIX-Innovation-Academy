@@ -1,0 +1,48 @@
+{% extends "_admin_shell.html" %}
+{% block title %}Audit Logs – HNNOIX Admin{% endblock %}
+{% block admin_crumb %}Audit Logs{% endblock %}
+
+{% block admin_body %}
+<section class="admin-header" style="margin-bottom: 12px;">
+  <div>
+    <h1>Immutable Audit Log</h1>
+    <p class="muted-text" style="margin: 0;">Super Admin only &bull; Filterable by actor, action, record ID, and date.</p>
+  </div>
+</section>
+
+<form method="GET" action="{{ url_for('admin.audit_logs') }}" class="card-panel filter-bar">
+  <div class="filter-group"><label for="actor">Actor Email</label><input type="text" id="actor" name="actor" value="{{ filters.actor }}" placeholder="e.g. superadmin" /></div>
+  <div class="filter-group"><label for="action">Action</label><input type="text" id="action" name="action" value="{{ filters.action }}" placeholder="e.g. status_change" /></div>
+  <div class="filter-group"><label for="record_id">Record ID</label><input type="text" id="record_id" name="record_id" value="{{ filters.record_id }}" placeholder="HNX-JR-0001" /></div>
+  <div class="filter-group"><label for="date_from">From</label><input type="date" id="date_from" name="date_from" value="{{ filters.date_from }}" /></div>
+  <div class="filter-group"><label for="date_to">To</label><input type="date" id="date_to" name="date_to" value="{{ filters.date_to }}" /></div>
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+    <a href="{{ url_for('admin.audit_logs') }}" class="btn btn-sm btn-secondary">Reset</a>
+  </div>
+</form>
+
+<section class="card-panel table-card">
+  <div class="table-responsive">
+    <table class="admin-table dense-table sticky-table">
+      <thead>
+        <tr><th>Timestamp</th><th>Actor</th><th>Role</th><th>Action</th><th>Record ID</th><th>Old Value</th><th>New Value</th><th>Reason</th></tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td class="mono">{{ log.created_at }}</td>
+          <td>{{ log.actor_email }}</td>
+          <td>{{ log.actor_role }}</td>
+          <td class="mono">{{ log.action }}</td>
+          <td class="mono">{{ log.record_id or '—' }}</td>
+          <td class="mono">{{ log.old_value or '—' }}</td>
+          <td class="mono">{{ log.new_value or '—' }}</td>
+          <td>{{ log.reason or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

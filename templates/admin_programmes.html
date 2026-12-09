@@ -1,0 +1,90 @@
+{% extends "_admin_shell.html" %}
+{% block title %}Programme &amp; Fee Config – HNNOIX Admin{% endblock %}
+{% block admin_crumb %}Programmes &amp; Fees{% endblock %}
+
+{% block admin_body %}
+<section class="admin-header" style="margin-bottom: 14px;">
+  <div>
+    <h1>Programme &amp; Fee Configuration</h1>
+    <p class="muted-text" style="margin: 0;">Fee updates create a new active version; historical registrations retain their locked pricing.</p>
+  </div>
+</section>
+
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+{% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
+
+<section class="card-panel table-card" style="margin-bottom: 18px;">
+  <div style="padding: 14px 16px; border-bottom: 1px solid var(--color-border);"><h2 style="margin: 0;">Active Versioned Price Table</h2></div>
+  <div class="table-responsive">
+    <table class="admin-table dense-table">
+      <thead>
+        <tr><th>Programme</th><th>Category</th><th>Class Group</th><th>Version</th><th>Current Fee (INR)</th><th>Update Price &amp; Effective Date</th></tr>
+      </thead>
+      <tbody>
+        {% for p in active_programmes %}
+        <tr>
+          <td>{{ p.programme }}</td>
+          <td>{{ p.category }}</td>
+          <td class="mono">{{ p.class_group }}</td>
+          <td class="mono">v{{ p.version }}</td>
+          <td class="tabular"><strong>₹{{ "{:,}".format(p.fee) }}</strong></td>
+          <td>
+            <form method="POST" action="{{ url_for('admin.manage_programmes') }}" class="inline-waiver-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="action" value="update_fee" />
+              <input type="hidden" name="programme_id" value="{{ p.id }}" />
+              <input type="number" name="fee" value="{{ p.fee }}" min="0" required aria-label="New Fee" />
+              <input type="number" name="gst_rate" value="{{ p.gst_rate | int }}" min="0" max="28" aria-label="GST %" />
+              <select name="gst_treatment" aria-label="Tax Treatment">
+                <option value="inclusive" {% if p.gst_treatment == 'inclusive' %}selected{% endif %}>Inclusive</option>
+                <option value="exclusive" {% if p.gst_treatment == 'exclusive' %}selected{% endif %}>Exclusive</option>
+              </select>
+              <input type="date" name="effective_from" value="{{ p.effective_from or '' }}" aria-label="Effective Date" />
+              <button type="submit" class="btn btn-sm btn-primary">Save Version</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="detail-two-col">
+  <section class="card-panel">
+    <h2>Discount Coupons</h2>
+    <form method="POST" action="{{ url_for('admin.manage_programmes') }}" class="inline-waiver-form" style="margin-bottom: 12px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="action" value="create_coupon" />
+      <input type="text" name="code" placeholder="CODE" required />
+      <select name="discount_type"><option value="flat">Flat ₹</option><option value="percent">Percent %</option></select>
+      <input type="number" name="discount_value" placeholder="Value" min="1" required />
+      <select name="applicable_category">
+        <option value="all">All</option>
+        {% for k, c in categories.items() %}<option value="{{ k }}">{{ c.title }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn btn-sm btn-primary">Add Coupon</button>
+    </form>
+    <div class="summary-box">
+      {% for cp in coupons %}
+      <div class="summary-row">
+        <span class="mono"><strong>{{ cp.code }}</strong> ({{ cp.applicable_category }})</span>
+        <span>{{ cp.discount_value }}{{ '%' if cp.discount_type == 'percent' else ' INR' }} &bull; Used {{ cp.used_count }}x</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card-panel">
+    <h2>Versioned Refund Policy Text (v{{ refund_policy.version if refund_policy else 1 }})</h2>
+    <form method="POST" action="{{ url_for('admin.manage_programmes') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="action" value="update_refund_policy" />
+      <div class="form-group">
+        <textarea name="refund_policy_text" rows="5" style="width: 100%; padding: 9px; border: 1px solid var(--color-border-strong); border-radius: 4px;">{{ refund_policy.value if refund_policy else '' }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-sm btn-primary">Publish New Policy Version</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

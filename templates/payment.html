@@ -1,13 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}Mock Payment – HNNOIX Innovation Academy{% endblock %}
+{% block title %}Complete Payment – {{ org_name }}{% endblock %}
 
 {% block content %}
-<!-- Step 6: Mock Payment Page (No real payment gateway or card/UPI collection) -->
 <section class="card-panel narrow-panel">
   <h1>Complete Registration Payment</h1>
   <p class="muted-text">
-    Prototype mock payment screen. No card, UPI, or bank details are collected here.
+    Payments are processed via Razorpay Hosted Checkout and confirmed exclusively by signed server-side verification / webhook.
   </p>
 
   <div class="summary-box">
@@ -28,6 +27,20 @@
       <strong>{{ registration.programme }}</strong>
     </div>
     <div class="summary-row">
+      <span>Base Fee</span>
+      <strong class="tabular">₹{{ "{:,}".format(registration.base_fee) }}</strong>
+    </div>
+    {% if registration.discount_amount %}
+    <div class="summary-row">
+      <span>Discount ({{ registration.coupon_code }})</span>
+      <strong class="tabular">-₹{{ "{:,}".format(registration.discount_amount) }}</strong>
+    </div>
+    {% endif %}
+    <div class="summary-row">
+      <span>GST ({{ registration.gst_rate | int }}% {{ registration.gst_treatment }})</span>
+      <strong class="tabular">₹{{ "{:,}".format(registration.gst_amount) }}</strong>
+    </div>
+    <div class="summary-row">
       <span>Payment Status</span>
       <span class="status-pill status-{{ registration.payment_status | lower | replace(' ', '-') }}">
         {{ registration.payment_status }}
@@ -35,43 +48,137 @@
     </div>
     <div class="summary-row summary-total">
       <span>Amount Payable</span>
-      <strong>₹{{ "{:,}".format(registration.fee) }}</strong>
+      <strong class="tabular">₹{{ "{:,}".format(registration.fee) }}</strong>
     </div>
   </div>
 
   {% if registration.payment_status == 'Paid' %}
   <div class="alert alert-success">
-    Payment has been completed for this registration.
+    Payment has been verified and completed for this registration.
   </div>
-  <div class="form-actions">
-    <a href="{{ url_for('confirmation', registration_id=registration.registration_id) }}" class="btn btn-primary">
+  <div class="form-actions split-actions">
+    <a href="{{ url_for('public.confirmation', registration_id=registration.registration_id) }}" class="btn btn-primary">
       View Confirmation Page
     </a>
-  </div>
-
-  {% elif registration.payment_status == 'Payment Failed' %}
-  <div class="alert alert-error">
-    Payment Failed. Please click "Retry Payment" to try again.
-  </div>
-  <form method="POST" action="{{ url_for('payment', registration_id=registration.registration_id) }}" class="payment-actions">
-    <button type="submit" name="action" value="retry" class="btn btn-primary">
-      Retry Payment
-    </button>
-    <a href="{{ url_for('confirmation', registration_id=registration.registration_id) }}" class="btn btn-secondary">
-      Go to Confirmation
+    <a href="{{ url_for('public.track_registration_page', registration_id=registration.registration_id) }}" class="btn btn-secondary">
+      Download Receipt
     </a>
-  </form>
-
+  </div>
   {% else %}
-  <!-- In production, payment must be confirmed by a signed gateway webhook, not by a browser button. -->
-  <form method="POST" action="{{ url_for('payment', registration_id=registration.registration_id) }}" class="payment-actions">
-    <button type="submit" name="action" value="success" class="btn btn-success">
-      Simulate Payment Success
+  <div id="payment-feedback" class="alert" hidden></div>
+
+  {% if not gateway_configured %}
+  <div class="alert alert-error">
+    Payment gateway keys (<code>RAZORPAY_KEY_ID</code> / <code>RAZORPAY_KEY_SECRET</code>) are not configured in this environment. Payment cannot be initiated until test/live gateway keys are provided.
+  </div>
+  <div class="form-actions split-actions">
+    <a href="{{ url_for('public.confirmation', registration_id=registration.registration_id) }}" class="btn btn-secondary">
+      View Registration Summary
+    </a>
+    <a href="{{ url_for('public.track_registration_page', registration_id=registration.registration_id) }}" class="btn btn-secondary">
+      Track Status Later
+    </a>
+  </div>
+  {% else %}
+  <div class="form-actions split-actions">
+    <button
+      type="button"
+      id="razorpay-pay-btn"
+      class="btn btn-primary"
+      data-registration-id="{{ registration.registration_id }}"
+    >
+      {% if registration.payment_status == 'Payment Failed' %}Retry Payment with Razorpay{% else %}Pay ₹{{ "{:,}".format(registration.fee) }} with Razorpay{% endif %}
     </button>
-    <button type="submit" name="action" value="failure" class="btn btn-danger">
-      Simulate Payment Failure
-    </button>
-  </form>
+    <a href="{{ url_for('public.confirmation', registration_id=registration.registration_id) }}" class="btn btn-secondary">
+      View Registration Status
+    </a>
+  </div>
+  {% endif %}
   {% endif %}
 </section>
+{% endblock %}
+
+{% block scripts %}
+{% if gateway_configured and registration.payment_status != 'Paid' %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  (function () {
+    const payBtn = document.getElementById("razorpay-pay-btn");
+    const feedback = document.getElementById("payment-feedback");
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+    if (!payBtn) return;
+
+    function showMessage(text, isError) {
+      feedback.textContent = text;
+      feedback.className = "alert " + (isError ? "alert-error" : "alert-success");
+      feedback.hidden = false;
+    }
+
+    payBtn.addEventListener("click", async function () {
+      payBtn.disabled = true;
+      try {
+        const orderRes = await fetch("/api/payments/create-order", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrfToken
+          },
+          body: JSON.stringify({ registration_id: payBtn.dataset.registrationId })
+        });
+        const orderData = await orderRes.json();
+        if (!orderRes.ok) {
+          showMessage(orderData.error || "Failed to initialize payment order.", true);
+          payBtn.disabled = false;
+          return;
+        }
+
+        const rzp = new Razorpay({
+          key: orderData.key_id,
+          amount: orderData.amount_paise,
+          currency: orderData.currency,
+          name: "HNNOIX Innovation Academy",
+          description: "Registration " + orderData.registration_id,
+          order_id: orderData.order_id,
+          prefill: {
+            name: orderData.name,
+            email: orderData.email,
+            contact: orderData.mobile
+          },
+          handler: async function (response) {
+            const verifyRes = await fetch("/api/payments/verify", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrfToken
+              },
+              body: JSON.stringify({
+                registration_id: orderData.registration_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature
+              })
+            });
+            const verifyData = await verifyRes.json();
+            if (verifyRes.ok) {
+              window.location.href = "/confirmation/" + encodeURIComponent(orderData.registration_id);
+            } else {
+              showMessage(verifyData.error || "Payment verification failed.", true);
+              payBtn.disabled = false;
+            }
+          },
+          modal: {
+            ondismiss: function () {
+              payBtn.disabled = false;
+            }
+          }
+        });
+        rzp.open();
+      } catch (err) {
+        showMessage("Network error while creating payment order.", true);
+        payBtn.disabled = false;
+      }
+    });
+  })();
+</script>
+{% endif %}
 {% endblock %}

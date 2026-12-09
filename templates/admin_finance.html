@@ -1,0 +1,135 @@
+{% extends "_admin_shell.html" %}
+{% block title %}Finance – HNNOIX Admin{% endblock %}
+{% block admin_crumb %}Finance{% endblock %}
+
+{% block admin_body %}
+<section class="admin-header" style="margin-bottom: 14px;">
+  <div>
+    <h1>Finance, Reconciliation &amp; Refunds</h1>
+    <p class="muted-text" style="margin: 0;">As of {{ summary.as_of }} &bull; Minor personal profiles are redacted for Finance users.</p>
+  </div>
+  <div class="split-actions">
+    <a href="{{ url_for('admin.export_data', scope='finance', format='csv') }}" class="btn btn-sm btn-secondary">Export Finance CSV</a>
+    <a href="{{ url_for('admin.export_data', scope='finance', format='xlsx') }}" class="btn btn-sm btn-secondary">Export Finance XLSX</a>
+  </div>
+</section>
+
+{% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+{% if message %}<div class="alert alert-success" role="status">{{ message }}</div>{% endif %}
+
+<section class="kpi-grid" style="margin-bottom: 18px;">
+  <div class="card-panel kpi-card"><span class="banner-label">Gross Collected</span><strong class="kpi-value">₹{{ "{:,}".format(summary.gross_collected) }}</strong></div>
+  <div class="card-panel kpi-card"><span class="banner-label">Outstanding</span><strong class="kpi-value">₹{{ "{:,}".format(summary.outstanding) }}</strong></div>
+  <div class="card-panel kpi-card"><span class="banner-label">Refunded</span><strong class="kpi-value">₹{{ "{:,}".format(summary.refunded_total) }}</strong></div>
+  <div class="card-panel kpi-card"><span class="banner-label">Net Revenue</span><strong class="kpi-value">₹{{ "{:,}".format(summary.net_revenue) }}</strong></div>
+</section>
+
+<section class="card-panel table-card" style="margin-bottom: 18px;">
+  <div class="table-responsive">
+    <table class="admin-table dense-table sticky-table">
+      <thead>
+        <tr>
+          <th>Registration ID</th>
+          <th>Applicant</th>
+          <th>Fee</th>
+          <th>Payment Status</th>
+          <th>Receipt No</th>
+          <th>Gateway Order &amp; Reconciliation</th>
+          <th>Waiver / Refund Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for reg in registrations %}
+        <tr>
+          <td class="mono"><strong>{{ reg.registration_id }}</strong></td>
+          <td>{{ reg.full_name }}</td>
+          <td class="tabular">₹{{ "{:,}".format(reg.fee) }}</td>
+          <td><span class="status-pill status-{{ reg.payment_status | lower | replace(' ', '-') }}">{{ reg.payment_status }}</span></td>
+          <td class="mono">{{ reg.receipt_number or '—' }}</td>
+          <td>
+            {% if reg.payment_orders %}
+              {% set po = reg.payment_orders[0] %}
+              <div class="mono" style="font-size: 0.78rem;">{{ po.gateway_order_id }}</div>
+              <form method="POST" action="{{ url_for('admin.reconcile_order', order_id=po.id) }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-sm btn-secondary">{{ 'Settled (Undo)' if po.reconciled else 'Mark Reconciled' }}</button>
+              </form>
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td>
+            {% if reg.payment_status != 'Paid' and not reg.waiver and reg.payment_status not in ['Refund Initiated', 'Refunded', 'Partially Refunded'] %}
+            <form method="POST" action="{{ url_for('admin.record_waiver', registration_id=reg.registration_id) }}" class="inline-waiver-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <select name="waiver_type" aria-label="Waiver Type"><option value="Scholarship">Scholarship</option><option value="Waiver">Waiver</option></select>
+              <input type="text" name="reference_code" placeholder="Ref" />
+              <input type="text" name="reason" placeholder="Reason (min 5 chars)" required minlength="5" />
+              <button type="submit" class="btn btn-sm btn-primary">Approve Waiver</button>
+            </form>
+            {% elif reg.payment_status == 'Paid' %}
+            <form method="POST" action="{{ url_for('admin.create_refund_request', registration_id=reg.registration_id) }}" class="inline-waiver-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <select name="refund_type" aria-label="Refund Type"><option value="Full">Full</option><option value="Partial">Partial</option></select>
+              <input type="number" name="amount" placeholder="Partial ₹" min="1" max="{{ reg.fee }}" />
+              <input type="text" name="reason" placeholder="Refund reason" required minlength="5" />
+              <button type="submit" class="btn btn-sm btn-danger">Initiate Refund</button>
+            </form>
+            {% elif reg.waiver %}
+              <span class="muted-text">{{ reg.waiver.waiver_type }} ({{ reg.waiver.reference_code or 'Approved' }})</span>
+            {% else %}
+              <span class="muted-text">{{ reg.payment_status }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card-panel table-card">
+  <div style="padding: 14px 16px; border-bottom: 1px solid var(--color-border);">
+    <h2 style="margin: 0;">Refund Approval Queue</h2>
+  </div>
+  <div class="table-responsive">
+    <table class="admin-table dense-table">
+      <thead>
+        <tr><th>ID</th><th>Registration</th><th>Type</th><th>Amount</th><th>Reason</th><th>Status</th><th>Decision</th></tr>
+      </thead>
+      <tbody>
+        {% for rf in refunds %}
+        <tr>
+          <td class="mono">#{{ rf.id }}</td>
+          <td class="mono">{{ rf.registration_id }}</td>
+          <td>{{ rf.refund_type }}</td>
+          <td class="tabular">₹{{ "{:,}".format(rf.amount) }}</td>
+          <td>{{ rf.reason }}</td>
+          <td>{{ rf.status }}</td>
+          <td>
+            {% if rf.status == 'Requested' %}
+            <div class="split-actions">
+              <form method="POST" action="{{ url_for('admin.decide_refund', refund_id=rf.id) }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="decision" value="approve" />
+                <button type="submit" class="btn btn-sm btn-primary">Approve &amp; Process</button>
+              </form>
+              <form method="POST" action="{{ url_for('admin.decide_refund', refund_id=rf.id) }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="decision" value="reject" />
+                <button type="submit" class="btn btn-sm btn-secondary">Reject</button>
+              </form>
+            </div>
+            {% else %}
+              <span class="mono">{{ rf.gateway_refund_id or rf.approved_by_email or '—' }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-state">No refund requests recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

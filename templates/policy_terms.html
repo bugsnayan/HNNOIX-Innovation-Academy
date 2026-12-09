@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Terms of Participation – {{ org_name }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('public.index') }}">&larr; Back to Home</a></div>
+<article class="card-panel policy-doc">
+  <span class="badge">Terms Version v1.0</span>
+  <h1>Terms of Participation</h1>
+  <p class="lead-text">These terms govern participation in the 3-month Junior Inventor Initiative and Certified Inventor Fellowship offered by {{ org_name }}.</p>
+  <h2>1. Accuracy of Information</h2>
+  <p>Applicants (and parents/guardians for minors) confirm that all submitted academic, institutional, and identity details are accurate. Enrolment confirmation is subject to document/eligibility verification and fee settlement (or a documented scholarship/waiver).</p>
+  <h2>2. Programme Scope &amp; Outcomes</h2>
+  <p>The 3-month cohort provides structured engineering mentorship, guided project milestones, and a Certificate of Completion upon meeting attendance and project review requirements. {{ org_name }} does not guarantee awards, patents, commercial licensing, or placement outcomes.</p>
+  <h2>3. Code of Conduct</h2>
+  <p>Participants must uphold academic integrity, laboratory safety protocols, and respectful collaboration across all sessions.</p>
+</article>
+{% endblock %}

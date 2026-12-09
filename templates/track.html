@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Track My Registration – {{ org_name }}{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <h1>Track My Registration</h1>
+  <p>Enter your Registration ID and verify via one-time passcode (OTP) to check live status, retry pending payments, or download your fee receipt.</p>
+</section>
+
+<div class="track-layout">
+  <section class="card-panel">
+    <h2>Verify Identity</h2>
+    <div id="track-alert" class="alert" hidden></div>
+
+    <div class="form-group">
+      <label for="track_reg_id">Registration ID</label>
+      <input type="text" id="track_reg_id" placeholder="e.g. HNX-JR-0001" value="{{ prefill_id }}" />
+    </div>
+
+    <div class="form-actions split-actions">
+      <button type="button" id="track-send-otp-btn" class="btn btn-secondary">Send OTP</button>
+    </div>
+
+    <div id="track-otp-box" style="margin-top: 16px;" {% if not prefill_id %}hidden{% endif %}>
+      <div class="form-group">
+        <label for="track_otp_code">6-Digit OTP</label>
+        <input type="text" id="track_otp_code" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" />
+      </div>
+      <button type="button" id="track-verify-otp-btn" class="btn btn-primary">Verify &amp; View Status</button>
+    </div>
+  </section>
+
+  {% if tracked_reg %}
+  <section class="card-panel">
+    <div class="admin-header">
+      <div>
+        <span class="badge">Verified</span>
+        <h2 class="mono" style="margin-top: 6px;">{{ tracked_reg.registration_id }}</h2>
+      </div>
+      <span class="status-pill status-{{ tracked_reg.payment_status | lower | replace(' ', '-') }}">
+        {{ tracked_reg.payment_status }}
+      </span>
+    </div>
+
+    <div class="summary-box">
+      <div class="summary-row"><span>Applicant</span><strong>{{ tracked_reg.full_name }}</strong></div>
+      <div class="summary-row"><span>Category</span><strong>{{ tracked_reg.category_title }}</strong></div>
+      <div class="summary-row"><span>Programme</span><strong>{{ tracked_reg.programme }}</strong></div>
+      <div class="summary-row"><span>Total Fee</span><strong>₹{{ "{:,}".format(tracked_reg.fee) }}</strong></div>
+      <div class="summary-row"><span>Enrolment Status</span><strong>{{ tracked_reg.enrolment_status }}</strong></div>
+      <div class="summary-row"><span>Submitted On</span><strong>{{ tracked_reg.created_at }}</strong></div>
+    </div>
+
+    <div class="form-actions split-actions">
+      {% if tracked_reg.payment_status == 'Paid' %}
+      <a href="{{ url_for('public.download_receipt', registration_id=tracked_reg.registration_id) }}" class="btn btn-primary">
+        View / Download Receipt
+      </a>
+      {% else %}
+      <a href="{{ url_for('public.payment', registration_id=tracked_reg.registration_id) }}" class="btn btn-primary">
+        Retry / Complete Payment
+      </a>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+    const regInput = document.getElementById("track_reg_id");
+    const sendBtn = document.getElementById("track-send-otp-btn");
+    const verifyBtn = document.getElementById("track-verify-otp-btn");
+    const otpBox = document.getElementById("track-otp-box");
+    const otpInput = document.getElementById("track_otp_code");
+    const alertEl = document.getElementById("track-alert");
+
+    function showMsg(msg, isError) {
+      alertEl.textContent = msg;
+      alertEl.className = "alert " + (isError ? "alert-error" : "alert-success");
+      alertEl.hidden = false;
+    }
+
+    sendBtn.addEventListener("click", async () => {
+      const regId = regInput.value.trim().toUpperCase();
+      if (!regId) {
+        showMsg("Please enter your Registration ID.", true);
+        return;
+      }
+      const res = await fetch("/api/track/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
+        body: JSON.stringify({ registration_id: regId })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showMsg(data.error || "Unable to send OTP.", true);
+        return;
+      }
+      otpBox.hidden = false;
+      const sandboxNote = data.sandbox_code ? " (Sandbox OTP: " + data.sandbox_code + ")" : "";
+      showMsg("OTP sent to " + data.masked_contact + "." + sandboxNote, false);
+    });
+
+    verifyBtn.addEventListener("click", async () => {
+      const regId = regInput.value.trim().toUpperCase();
+      const code = otpInput.value.trim();
+      const res = await fetch("/api/track/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
+        body: JSON.stringify({ registration_id: regId, code: code })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showMsg(data.error || "OTP verification failed.", true);
+        return;
+      }
+      window.location.href = "/track?registration_id=" + encodeURIComponent(regId);
+    });
+  })();
+</script>
+{% endblock %}

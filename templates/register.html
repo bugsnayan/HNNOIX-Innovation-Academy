@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 
-{% block title %}{{ category_info.title }} Registration – HNNOIX Innovation Academy{% endblock %}
+{% block title %}{{ category_info.title }} Registration – {{ org_name }}{% endblock %}
 
 {% block content %}
-<!-- Back Navigation & Page Heading -->
 <div class="breadcrumb">
-  <a href="{{ url_for('index') }}">&larr; Back to Categories</a>
+  <a href="{{ url_for('public.index') }}">&larr; Back to Categories</a>
 </div>
 
 <section class="form-header">
+  <p class="eyebrow">{{ category_info.programme }} &bull; {{ category_info.duration }}</p>
   <h1>{{ category_info.title }} Registration</h1>
-  <p>{{ category_info.description }}</p>
+  <p class="muted-text">{{ category_info.description }}</p>
 
-  <!-- Programme & Fee Summary (read from database programmes table) -->
-  <div class="programme-banner">
+  <!-- Live Fee Summary Banner -->
+  <div class="programme-banner" aria-live="polite">
     <div>
       <span class="banner-label">Programme</span>
       <strong>{{ category_info.programme }}</strong>
@@ -23,8 +23,8 @@
       <strong>{{ category_info.duration }}</strong>
     </div>
     <div>
-      <span class="banner-label">Fee</span>
-      <strong id="fee-display">
+      <span class="banner-label">Base Fee</span>
+      <strong id="fee-display" class="tabular">
         {% if category == 'junior' %}
           {% if values.get('student_class') in ['6', '7', '8'] %}
             ₹{{ "{:,}".format(junior_fee_map['6-8']['fee']) }}
@@ -38,400 +38,606 @@
         {% endif %}
       </strong>
     </div>
+    <div>
+      <span class="banner-label">GST ({{ gst_rate | int }}% {{ gst_treatment }})</span>
+      <strong id="gst-banner-display" class="tabular">Calculated at review</strong>
+    </div>
   </div>
 </section>
 
-<!-- Category-Specific Registration Form -->
+<!-- 4-Step Progress Indicator -->
+<ol class="wizard-steps" aria-label="Registration Steps">
+  <li class="wizard-step is-active" data-step-indicator="1">
+    <span class="step-num">1</span>
+    <span class="step-label">Details</span>
+  </li>
+  <li class="wizard-step" data-step-indicator="2">
+    <span class="step-num">2</span>
+    <span class="step-label">Interests &amp; Preferences</span>
+  </li>
+  <li class="wizard-step" data-step-indicator="3">
+    <span class="step-num">3</span>
+    <span class="step-label">Review</span>
+  </li>
+  <li class="wizard-step" data-step-indicator="4">
+    <span class="step-num">4</span>
+    <span class="step-label">Payment</span>
+  </li>
+</ol>
+
 <form
   id="registration-form"
   method="POST"
-  action="{{ url_for('register', category=category) }}"
+  enctype="multipart/form-data"
+  action="{{ url_for('public.register', category=category) }}"
   class="card-panel registration-form"
   data-category="{{ category }}"
+  data-initial-step="{{ initial_step }}"
+  data-has-errors="{{ 'true' if errors else 'false' }}"
+  data-gst-rate="{{ gst_rate }}"
+  data-gst-treatment="{{ gst_treatment }}"
+  data-parent-otp-required="{{ 'true' if parent_otp_required else 'false' }}"
+  data-college-id-required="{{ 'true' if college_id_required else 'false' }}"
   {% if category == 'junior' %}
   data-junior-fees='{{ junior_fee_map | tojson }}'
+  {% else %}
+  data-base-fee="{{ programme_config['fee'] }}"
   {% endif %}
   novalidate
 >
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+  <input type="hidden" id="draft_token" name="draft_token" value="{{ draft_token }}" />
+
   {% if errors %}
   <div class="alert alert-error" role="alert">
-    Please correct the highlighted fields below before submitting.
+    {{ errors.get('_form') or 'Please correct the highlighted fields below before submitting.' }}
   </div>
   {% endif %}
 
-  {% if category == 'junior' %}
-  <!-- ==================== A) JUNIOR INVENTOR FORM ==================== -->
-  <div class="form-grid">
-    <div class="form-group">
-      <label for="student_full_name">Student Full Name <span class="req">*</span></label>
-      <input type="text" id="student_full_name" name="student_full_name" value="{{ values.get('student_full_name', '') }}" required />
-      <div class="field-error" data-error-for="student_full_name">{{ errors.get('student_full_name', '') }}</div>
+  <div id="draft-status-banner" class="alert alert-success" hidden></div>
+
+  <!-- ==================== STEP 1: APPLICANT DETAILS ==================== -->
+  <div class="wizard-panel" data-step-panel="1">
+    <h2 class="step-heading">Step 1: Applicant Details</h2>
+
+    {% if category == 'junior' %}
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="student_full_name">Student Full Name <span class="req">*</span></label>
+        <input type="text" id="student_full_name" name="student_full_name" value="{{ values.get('student_full_name', '') }}" required />
+        <div class="field-error" data-error-for="student_full_name">{{ errors.get('student_full_name', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="dob">Date of Birth <span class="req">*</span></label>
+        <input type="date" id="dob" name="dob" value="{{ values.get('dob', '') }}" required />
+        <div class="helper-text" id="age-display">Age is calculated automatically from DOB.</div>
+        <div class="field-error" data-error-for="dob">{{ errors.get('dob', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="student_class">Class <span class="req">*</span></label>
+        <select id="student_class" name="student_class" required>
+          <option value="">-- Select Class --</option>
+          {% for cls in ['6', '7', '8', '9', '10', '11', '12'] %}
+          <option value="{{ cls }}" {% if values.get('student_class') == cls %}selected{% endif %}>Class {{ cls }}</option>
+          {% endfor %}
+        </select>
+        <div class="field-error" data-error-for="student_class">{{ errors.get('student_class', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="school_name">School Name <span class="req">*</span></label>
+        <input type="text" id="school_name" name="school_name" value="{{ values.get('school_name', '') }}" required />
+        <div class="field-error" data-error-for="school_name">{{ errors.get('school_name', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="city">City <span class="req">*</span></label>
+        <input type="text" id="city" name="city" value="{{ values.get('city', '') }}" required />
+        <div class="field-error" data-error-for="city">{{ errors.get('city', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="state">State <span class="req">*</span></label>
+        <input type="text" id="state" name="state" value="{{ values.get('state', '') }}" required />
+        <div class="field-error" data-error-for="state">{{ errors.get('state', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="country">Country <span class="req">*</span></label>
+        <input type="text" id="country" name="country" value="{{ values.get('country', 'India') }}" required />
+        <div class="field-error" data-error-for="country">{{ errors.get('country', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="student_email">Student Email (Optional)</label>
+        <input type="email" id="student_email" name="student_email" value="{{ values.get('student_email', '') }}" />
+        <div class="field-error" data-error-for="student_email">{{ errors.get('student_email', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="parent_name">Parent/Guardian Name <span class="req">*</span></label>
+        <input type="text" id="parent_name" name="parent_name" value="{{ values.get('parent_name', '') }}" required />
+        <div class="field-error" data-error-for="parent_name">{{ errors.get('parent_name', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="guardian_relationship">Relationship to Student <span class="req">*</span></label>
+        <select id="guardian_relationship" name="guardian_relationship" required>
+          <option value="">-- Select Relationship --</option>
+          {% for rel in guardian_relationships %}
+          <option value="{{ rel }}" {% if values.get('guardian_relationship') == rel %}selected{% endif %}>{{ rel }}</option>
+          {% endfor %}
+        </select>
+        <div class="field-error" data-error-for="guardian_relationship">{{ errors.get('guardian_relationship', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="parent_email">Parent/Guardian Email <span class="req">*</span></label>
+        <input type="email" id="parent_email" name="parent_email" value="{{ values.get('parent_email', '') }}" required />
+        <div class="field-error" data-error-for="parent_email">{{ errors.get('parent_email', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="emergency_contact">Emergency Contact (10-digit Indian mobile) <span class="req">*</span></label>
+        <input type="tel" id="emergency_contact" name="emergency_contact" maxlength="10" value="{{ values.get('emergency_contact', '') }}" required />
+        <div class="field-error" data-error-for="emergency_contact">{{ errors.get('emergency_contact', '') }}</div>
+      </div>
+
+      <div class="form-group full-width">
+        <label for="parent_mobile">Parent/Guardian Mobile (10 digits &amp; OTP Verification) <span class="req">*</span></label>
+        <div class="inline-action-row">
+          <input type="tel" id="parent_mobile" name="parent_mobile" maxlength="10" value="{{ values.get('parent_mobile', '') }}" required />
+          {% if parent_otp_required %}
+          <button type="button" id="send-parent-otp-btn" class="btn btn-secondary">Send OTP</button>
+          {% endif %}
+        </div>
+        {% if parent_otp_required %}
+        <div id="parent-otp-verify-row" class="inline-action-row" style="margin-top: 8px;" hidden>
+          <input type="text" id="parent_otp_code" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" />
+          <button type="button" id="verify-parent-otp-btn" class="btn btn-primary">Verify OTP</button>
+        </div>
+        <div id="parent-otp-status" class="helper-text"></div>
+        {% endif %}
+        <div class="field-error" data-error-for="parent_mobile">{{ errors.get('parent_mobile', '') }}</div>
+      </div>
     </div>
 
-    <div class="form-group">
-      <label for="dob">Date of Birth <span class="req">*</span></label>
-      <input type="date" id="dob" name="dob" value="{{ values.get('dob', '') }}" required />
-      <div class="helper-text" id="age-display">Age will be calculated automatically.</div>
-      <div class="field-error" data-error-for="dob">{{ errors.get('dob', '') }}</div>
+    {% elif category == 'college' %}
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="full_name">Full Name <span class="req">*</span></label>
+        <input type="text" id="full_name" name="full_name" value="{{ values.get('full_name', '') }}" required />
+        <div class="field-error" data-error-for="full_name">{{ errors.get('full_name', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="dob">Date of Birth <span class="req">*</span></label>
+        <input type="date" id="dob" name="dob" value="{{ values.get('dob', '') }}" required />
+        <div class="helper-text" id="age-display">Age is calculated automatically.</div>
+        <div class="field-error" data-error-for="dob">{{ errors.get('dob', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="college_name">College / University Name <span class="req">*</span></label>
+        <input type="text" id="college_name" name="college_name" value="{{ values.get('college_name', '') }}" required />
+        <div class="field-error" data-error-for="college_name">{{ errors.get('college_name', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="enrolment_number">College Enrolment / ID Number <span class="req">*</span></label>
+        <input type="text" id="enrolment_number" name="enrolment_number" value="{{ values.get('enrolment_number', '') }}" required />
+        <div class="field-error" data-error-for="enrolment_number">{{ errors.get('enrolment_number', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="course">Course (e.g. B.Tech) <span class="req">*</span></label>
+        <input type="text" id="course" name="course" value="{{ values.get('course', '') }}" required />
+        <div class="field-error" data-error-for="course">{{ errors.get('course', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="branch">Branch <span class="req">*</span></label>
+        <input type="text" id="branch" name="branch" value="{{ values.get('branch', '') }}" required />
+        <div class="field-error" data-error-for="branch">{{ errors.get('branch', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="year">Current Year <span class="req">*</span></label>
+        <select id="year" name="year" required>
+          <option value="">-- Select Year --</option>
+          {% for yr in ['1', '2', '3', '4', '5'] %}
+          <option value="{{ yr }}" {% if values.get('year') == yr %}selected{% endif %}>Year {{ yr }}</option>
+          {% endfor %}
+        </select>
+        <div class="field-error" data-error-for="year">{{ errors.get('year', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="expected_graduation_year">Expected Graduation Year <span class="req">*</span></label>
+        <select id="expected_graduation_year" name="expected_graduation_year" required>
+          <option value="">-- Select Year --</option>
+          {% for gy in ['2026', '2027', '2028', '2029', '2030', '2031', '2032'] %}
+          <option value="{{ gy }}" {% if values.get('expected_graduation_year') == gy %}selected{% endif %}>{{ gy }}</option>
+          {% endfor %}
+        </select>
+        <div class="field-error" data-error-for="expected_graduation_year">{{ errors.get('expected_graduation_year', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="city">City <span class="req">*</span></label>
+        <input type="text" id="city" name="city" value="{{ values.get('city', '') }}" required />
+        <div class="field-error" data-error-for="city">{{ errors.get('city', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="state">State <span class="req">*</span></label>
+        <input type="text" id="state" name="state" value="{{ values.get('state', '') }}" required />
+        <div class="field-error" data-error-for="state">{{ errors.get('state', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email <span class="req">*</span></label>
+        <input type="email" id="email" name="email" value="{{ values.get('email', '') }}" required />
+        <div class="field-error" data-error-for="email">{{ errors.get('email', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="mobile">Mobile (10 digits) <span class="req">*</span></label>
+        <input type="tel" id="mobile" name="mobile" maxlength="10" value="{{ values.get('mobile', '') }}" required />
+        <div class="field-error" data-error-for="mobile">{{ errors.get('mobile', '') }}</div>
+      </div>
+
+      <div class="form-group full-width">
+        <label for="id_card_file">
+          College ID Card Upload (PDF/JPG/PNG, max 5 MB)
+          {% if college_id_required %}<span class="req">*</span>{% else %}(Optional){% endif %}
+        </label>
+        <input type="file" id="id_card_file" name="id_card_file" accept=".pdf,.jpg,.jpeg,.png" />
+        <div class="field-error" data-error-for="id_card_file">{{ errors.get('id_card_file', '') }}</div>
+      </div>
     </div>
 
-    <div class="form-group">
-      <label for="student_class">Class <span class="req">*</span></label>
-      <select id="student_class" name="student_class" required>
-        <option value="">-- Select Class --</option>
-        {% for cls in ['6', '7', '8', '9', '10', '11', '12'] %}
-        <option value="{{ cls }}" {% if values.get('student_class') == cls %}selected{% endif %}>Class {{ cls }}</option>
-        {% endfor %}
-      </select>
-      <div class="field-error" data-error-for="student_class">{{ errors.get('student_class', '') }}</div>
+    {% elif category == 'faculty' %}
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="full_name">Full Name <span class="req">*</span></label>
+        <input type="text" id="full_name" name="full_name" value="{{ values.get('full_name', '') }}" required />
+        <div class="field-error" data-error-for="full_name">{{ errors.get('full_name', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="institution">Institution <span class="req">*</span></label>
+        <input type="text" id="institution" name="institution" value="{{ values.get('institution', '') }}" required />
+        <div class="field-error" data-error-for="institution">{{ errors.get('institution', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="department">Department <span class="req">*</span></label>
+        <input type="text" id="department" name="department" value="{{ values.get('department', '') }}" required />
+        <div class="field-error" data-error-for="department">{{ errors.get('department', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="designation">Designation <span class="req">*</span></label>
+        <input type="text" id="designation" name="designation" value="{{ values.get('designation', '') }}" required />
+        <div class="field-error" data-error-for="designation">{{ errors.get('designation', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="qualification">Qualification <span class="req">*</span></label>
+        <input type="text" id="qualification" name="qualification" value="{{ values.get('qualification', '') }}" required />
+        <div class="field-error" data-error-for="qualification">{{ errors.get('qualification', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="years_of_experience">Years of Experience <span class="req">*</span></label>
+        <input type="number" id="years_of_experience" name="years_of_experience" min="0" step="1" value="{{ values.get('years_of_experience', '') }}" required />
+        <div class="field-error" data-error-for="years_of_experience">{{ errors.get('years_of_experience', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="employee_id">Employee ID (required if using personal email)</label>
+        <input type="text" id="employee_id" name="employee_id" value="{{ values.get('employee_id', '') }}" />
+        <div class="field-error" data-error-for="employee_id">{{ errors.get('employee_id', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="orcid_or_publications">ORCID / Publications Link (Optional)</label>
+        <input type="text" id="orcid_or_publications" name="orcid_or_publications" placeholder="https://orcid.org/0000-..." value="{{ values.get('orcid_or_publications', '') }}" />
+        <div class="field-error" data-error-for="orcid_or_publications">{{ errors.get('orcid_or_publications', '') }}</div>
+      </div>
+
+      <div class="form-group full-width">
+        <label for="research_areas">Research Areas <span class="req">*</span></label>
+        <input type="text" id="research_areas" name="research_areas" value="{{ values.get('research_areas', '') }}" required />
+        <div class="field-error" data-error-for="research_areas">{{ errors.get('research_areas', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Institutional or Personal Email <span class="req">*</span></label>
+        <input type="email" id="email" name="email" value="{{ values.get('email', '') }}" required />
+        <div class="field-error" data-error-for="email">{{ errors.get('email', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="mobile">Mobile (10 digits) <span class="req">*</span></label>
+        <input type="tel" id="mobile" name="mobile" maxlength="10" value="{{ values.get('mobile', '') }}" required />
+        <div class="field-error" data-error-for="mobile">{{ errors.get('mobile', '') }}</div>
+      </div>
     </div>
 
-    <div class="form-group">
-      <label for="school_name">School Name <span class="req">*</span></label>
-      <input type="text" id="school_name" name="school_name" value="{{ values.get('school_name', '') }}" required />
-      <div class="field-error" data-error-for="school_name">{{ errors.get('school_name', '') }}</div>
-    </div>
+    {% elif category == 'professional' %}
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="full_name">Full Name <span class="req">*</span></label>
+        <input type="text" id="full_name" name="full_name" value="{{ values.get('full_name', '') }}" required />
+        <div class="field-error" data-error-for="full_name">{{ errors.get('full_name', '') }}</div>
+      </div>
 
-    <div class="form-group">
-      <label for="city">City <span class="req">*</span></label>
-      <input type="text" id="city" name="city" value="{{ values.get('city', '') }}" required />
-      <div class="field-error" data-error-for="city">{{ errors.get('city', '') }}</div>
-    </div>
+      <div class="form-group">
+        <label for="organisation">Organisation <span class="req">*</span></label>
+        <input type="text" id="organisation" name="organisation" value="{{ values.get('organisation', '') }}" required />
+        <div class="field-error" data-error-for="organisation">{{ errors.get('organisation', '') }}</div>
+      </div>
 
-    <div class="form-group">
-      <label for="state">State <span class="req">*</span></label>
-      <input type="text" id="state" name="state" value="{{ values.get('state', '') }}" required />
-      <div class="field-error" data-error-for="state">{{ errors.get('state', '') }}</div>
-    </div>
+      <div class="form-group">
+        <label for="designation">Designation <span class="req">*</span></label>
+        <input type="text" id="designation" name="designation" value="{{ values.get('designation', '') }}" required />
+        <div class="field-error" data-error-for="designation">{{ errors.get('designation', '') }}</div>
+      </div>
 
-    <div class="form-group">
-      <label for="country">Country <span class="req">*</span></label>
-      <input type="text" id="country" name="country" value="{{ values.get('country', 'India') }}" required />
-      <div class="field-error" data-error-for="country">{{ errors.get('country', '') }}</div>
-    </div>
+      <div class="form-group">
+        <label for="industry_sector">Industry Sector <span class="req">*</span></label>
+        <select id="industry_sector" name="industry_sector" required>
+          <option value="">-- Select Industry Sector --</option>
+          {% for sec in industry_sectors %}
+          <option value="{{ sec }}" {% if values.get('industry_sector') == sec %}selected{% endif %}>{{ sec }}</option>
+          {% endfor %}
+        </select>
+        <div class="field-error" data-error-for="industry_sector">{{ errors.get('industry_sector', '') }}</div>
+      </div>
 
-    <div class="form-group">
-      <label for="parent_name">Parent/Guardian Name <span class="req">*</span></label>
-      <input type="text" id="parent_name" name="parent_name" value="{{ values.get('parent_name', '') }}" required />
-      <div class="field-error" data-error-for="parent_name">{{ errors.get('parent_name', '') }}</div>
-    </div>
+      <div class="form-group">
+        <label for="years_of_experience">Years of Experience <span class="req">*</span></label>
+        <input type="number" id="years_of_experience" name="years_of_experience" min="0" step="1" value="{{ values.get('years_of_experience', '') }}" required />
+        <div class="field-error" data-error-for="years_of_experience">{{ errors.get('years_of_experience', '') }}</div>
+      </div>
 
-    <div class="form-group">
-      <label for="parent_email">Parent/Guardian Email <span class="req">*</span></label>
-      <input type="email" id="parent_email" name="parent_email" value="{{ values.get('parent_email', '') }}" required />
-      <div class="field-error" data-error-for="parent_email">{{ errors.get('parent_email', '') }}</div>
-    </div>
+      <div class="form-group">
+        <label for="linkedin_url">LinkedIn Profile URL (Optional)</label>
+        <input type="url" id="linkedin_url" name="linkedin_url" placeholder="https://www.linkedin.com/in/..." value="{{ values.get('linkedin_url', '') }}" />
+        <div class="field-error" data-error-for="linkedin_url">{{ errors.get('linkedin_url', '') }}</div>
+      </div>
 
-    <div class="form-group">
-      <label for="parent_mobile">Parent/Guardian Mobile (10 digits) <span class="req">*</span></label>
-      <input type="tel" id="parent_mobile" name="parent_mobile" maxlength="10" value="{{ values.get('parent_mobile', '') }}" required />
-      <div class="field-error" data-error-for="parent_mobile">{{ errors.get('parent_mobile', '') }}</div>
-    </div>
+      <div class="form-group full-width">
+        <label for="domain_expertise">Domain Expertise <span class="req">*</span></label>
+        <input type="text" id="domain_expertise" name="domain_expertise" value="{{ values.get('domain_expertise', '') }}" required />
+        <div class="field-error" data-error-for="domain_expertise">{{ errors.get('domain_expertise', '') }}</div>
+      </div>
 
-    <div class="form-group">
-      <label for="student_email">Student Email (Optional)</label>
-      <input type="email" id="student_email" name="student_email" value="{{ values.get('student_email', '') }}" />
-      <div class="field-error" data-error-for="student_email">{{ errors.get('student_email', '') }}</div>
+      <div class="form-group">
+        <label for="email">Work or Personal Email <span class="req">*</span></label>
+        <input type="email" id="email" name="email" value="{{ values.get('email', '') }}" required />
+        <div class="field-error" data-error-for="email">{{ errors.get('email', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="mobile">Mobile (10 digits) <span class="req">*</span></label>
+        <input type="tel" id="mobile" name="mobile" maxlength="10" value="{{ values.get('mobile', '') }}" required />
+        <div class="field-error" data-error-for="mobile">{{ errors.get('mobile', '') }}</div>
+      </div>
+
+      <!-- Employer Sponsorship Toggle -->
+      <div class="form-group full-width">
+        <label class="checkbox-item">
+          <input type="checkbox" id="employer_sponsoring" name="employer_sponsoring" {% if values.get('employer_sponsoring') %}checked{% endif %} />
+          <span><strong>Employer Sponsoring?</strong> Enable if your organisation is paying and requires a GST invoice.</span>
+        </label>
+      </div>
+
+      <div id="sponsor-fields-box" class="form-grid full-width" {% if not values.get('employer_sponsoring') %}hidden{% endif %}>
+        <div class="form-group">
+          <label for="sponsor_company_name">Sponsoring Company Name <span class="req">*</span></label>
+          <input type="text" id="sponsor_company_name" name="sponsor_company_name" value="{{ values.get('sponsor_company_name', '') }}" />
+          <div class="field-error" data-error-for="sponsor_company_name">{{ errors.get('sponsor_company_name', '') }}</div>
+        </div>
+        <div class="form-group">
+          <label for="sponsor_gstin">Company GSTIN (15 chars) <span class="req">*</span></label>
+          <input type="text" id="sponsor_gstin" name="sponsor_gstin" maxlength="15" value="{{ values.get('sponsor_gstin', '') }}" />
+          <div class="field-error" data-error-for="sponsor_gstin">{{ errors.get('sponsor_gstin', '') }}</div>
+        </div>
+        <div class="form-group full-width">
+          <label for="sponsor_billing_contact">Billing Contact Name &amp; Email/Phone <span class="req">*</span></label>
+          <input type="text" id="sponsor_billing_contact" name="sponsor_billing_contact" value="{{ values.get('sponsor_billing_contact', '') }}" />
+          <div class="field-error" data-error-for="sponsor_billing_contact">{{ errors.get('sponsor_billing_contact', '') }}</div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="wizard-actions">
+      <button type="button" class="btn btn-secondary save-draft-btn">Save &amp; Get Resume Link</button>
+      <button type="button" class="btn btn-primary next-step-btn" data-next="2">Continue to Interests &rarr;</button>
     </div>
   </div>
 
-  <!-- Technology Interests Multi-Select -->
-  <div class="form-group full-width">
-    <label>Technology Interests</label>
-    <div class="checkbox-grid">
-      {% for interest in tech_interests %}
-      <label class="checkbox-item">
-        <input
-          type="checkbox"
-          name="technology_interests"
-          value="{{ interest }}"
-          {% if interest in values.get('technology_interests', []) %}checked{% endif %}
-        />
-        <span>{{ interest }}</span>
-      </label>
-      {% endfor %}
-    </div>
-  </div>
-
-  <!-- Required Consent & Acknowledgements -->
-  <div class="consent-box">
-    <div class="form-group">
-      <label class="checkbox-item">
-        <input type="checkbox" id="parent_consent" name="parent_consent" {% if values.get('parent_consent') %}checked{% endif %} required />
-        <span>I confirm Parent/Guardian consent for the student to participate in the Junior Inventor Initiative (Consent v1.0). <span class="req">*</span></span>
-      </label>
-      <div class="field-error" data-error-for="parent_consent">{{ errors.get('parent_consent', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label class="checkbox-item">
-        <input type="checkbox" id="terms_accepted" name="terms_accepted" {% if values.get('terms_accepted') %}checked{% endif %} required />
-        <span>I acknowledge and accept the HNNOIX Terms and Privacy Policy (v1.0). <span class="req">*</span></span>
-      </label>
-      <div class="field-error" data-error-for="terms_accepted">{{ errors.get('terms_accepted', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label class="checkbox-item">
-        <input type="checkbox" id="declaration_accepted" name="declaration_accepted" {% if values.get('declaration_accepted') %}checked{% endif %} required />
-        <span>I declare that all information provided in this form is accurate and true. <span class="req">*</span></span>
-      </label>
-      <div class="field-error" data-error-for="declaration_accepted">{{ errors.get('declaration_accepted', '') }}</div>
-    </div>
-  </div>
-
-  {% elif category == 'college' %}
-  <!-- ==================== B) COLLEGE STUDENT FORM ==================== -->
-  <div class="form-grid">
-    <div class="form-group">
-      <label for="full_name">Full Name <span class="req">*</span></label>
-      <input type="text" id="full_name" name="full_name" value="{{ values.get('full_name', '') }}" required />
-      <div class="field-error" data-error-for="full_name">{{ errors.get('full_name', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="dob">Date of Birth <span class="req">*</span></label>
-      <input type="date" id="dob" name="dob" value="{{ values.get('dob', '') }}" required />
-      <div class="helper-text" id="age-display">Age will be calculated automatically.</div>
-      <div class="field-error" data-error-for="dob">{{ errors.get('dob', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="college_name">College / University Name <span class="req">*</span></label>
-      <input type="text" id="college_name" name="college_name" value="{{ values.get('college_name', '') }}" required />
-      <div class="field-error" data-error-for="college_name">{{ errors.get('college_name', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="course">Course (e.g. B.Tech) <span class="req">*</span></label>
-      <input type="text" id="course" name="course" value="{{ values.get('course', '') }}" required />
-      <div class="field-error" data-error-for="course">{{ errors.get('course', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="branch">Branch <span class="req">*</span></label>
-      <input type="text" id="branch" name="branch" value="{{ values.get('branch', '') }}" required />
-      <div class="field-error" data-error-for="branch">{{ errors.get('branch', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="year">Year <span class="req">*</span></label>
-      <select id="year" name="year" required>
-        <option value="">-- Select Year --</option>
-        {% for yr in ['1', '2', '3', '4', '5'] %}
-        <option value="{{ yr }}" {% if values.get('year') == yr %}selected{% endif %}>Year {{ yr }}</option>
-        {% endfor %}
-      </select>
-      <div class="field-error" data-error-for="year">{{ errors.get('year', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="city">City <span class="req">*</span></label>
-      <input type="text" id="city" name="city" value="{{ values.get('city', '') }}" required />
-      <div class="field-error" data-error-for="city">{{ errors.get('city', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="state">State <span class="req">*</span></label>
-      <input type="text" id="state" name="state" value="{{ values.get('state', '') }}" required />
-      <div class="field-error" data-error-for="state">{{ errors.get('state', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="email">Email <span class="req">*</span></label>
-      <input type="email" id="email" name="email" value="{{ values.get('email', '') }}" required />
-      <div class="field-error" data-error-for="email">{{ errors.get('email', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="mobile">Mobile (10 digits) <span class="req">*</span></label>
-      <input type="tel" id="mobile" name="mobile" maxlength="10" value="{{ values.get('mobile', '') }}" required />
-      <div class="field-error" data-error-for="mobile">{{ errors.get('mobile', '') }}</div>
-    </div>
-  </div>
-
-  <div class="form-group full-width">
-    <label>Technology Interests</label>
-    <div class="checkbox-grid">
-      {% for interest in tech_interests %}
-      <label class="checkbox-item">
-        <input
-          type="checkbox"
-          name="technology_interests"
-          value="{{ interest }}"
-          {% if interest in values.get('technology_interests', []) %}checked{% endif %}
-        />
-        <span>{{ interest }}</span>
-      </label>
-      {% endfor %}
-    </div>
-  </div>
-
-  <div class="consent-box">
-    <div class="form-group">
-      <label class="checkbox-item">
-        <input type="checkbox" id="terms_accepted" name="terms_accepted" {% if values.get('terms_accepted') %}checked{% endif %} required />
-        <span>I acknowledge and accept the HNNOIX Terms and Privacy Policy (v1.0). <span class="req">*</span></span>
-      </label>
-      <div class="field-error" data-error-for="terms_accepted">{{ errors.get('terms_accepted', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label class="checkbox-item">
-        <input type="checkbox" id="declaration_accepted" name="declaration_accepted" {% if values.get('declaration_accepted') %}checked{% endif %} required />
-        <span>I declare that all information provided in this form is accurate and true. <span class="req">*</span></span>
-      </label>
-      <div class="field-error" data-error-for="declaration_accepted">{{ errors.get('declaration_accepted', '') }}</div>
-    </div>
-  </div>
-
-  {% elif category == 'faculty' %}
-  <!-- ==================== C) FACULTY / RESEARCHER FORM ==================== -->
-  <div class="form-grid">
-    <div class="form-group">
-      <label for="full_name">Full Name <span class="req">*</span></label>
-      <input type="text" id="full_name" name="full_name" value="{{ values.get('full_name', '') }}" required />
-      <div class="field-error" data-error-for="full_name">{{ errors.get('full_name', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="institution">Institution <span class="req">*</span></label>
-      <input type="text" id="institution" name="institution" value="{{ values.get('institution', '') }}" required />
-      <div class="field-error" data-error-for="institution">{{ errors.get('institution', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="department">Department <span class="req">*</span></label>
-      <input type="text" id="department" name="department" value="{{ values.get('department', '') }}" required />
-      <div class="field-error" data-error-for="department">{{ errors.get('department', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="designation">Designation <span class="req">*</span></label>
-      <input type="text" id="designation" name="designation" value="{{ values.get('designation', '') }}" required />
-      <div class="field-error" data-error-for="designation">{{ errors.get('designation', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="qualification">Qualification <span class="req">*</span></label>
-      <input type="text" id="qualification" name="qualification" value="{{ values.get('qualification', '') }}" required />
-      <div class="field-error" data-error-for="qualification">{{ errors.get('qualification', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="years_of_experience">Years of Experience <span class="req">*</span></label>
-      <input type="number" id="years_of_experience" name="years_of_experience" min="0" step="1" value="{{ values.get('years_of_experience', '') }}" required />
-      <div class="field-error" data-error-for="years_of_experience">{{ errors.get('years_of_experience', '') }}</div>
-    </div>
+  <!-- ==================== STEP 2: INTERESTS & PREFERENCES ==================== -->
+  <div class="wizard-panel" data-step-panel="2" hidden>
+    <h2 class="step-heading">Step 2: Technology Interests &amp; Cohort Preferences</h2>
 
     <div class="form-group full-width">
-      <label for="research_areas">Research Areas <span class="req">*</span></label>
-      <input type="text" id="research_areas" name="research_areas" value="{{ values.get('research_areas', '') }}" required />
-      <div class="field-error" data-error-for="research_areas">{{ errors.get('research_areas', '') }}</div>
+      <label>Technology Interests (Select all that apply)</label>
+      <div class="checkbox-grid">
+        {% for interest in tech_interests %}
+        <label class="checkbox-item">
+          <input
+            type="checkbox"
+            name="technology_interests"
+            value="{{ interest }}"
+            {% if interest in values.get('technology_interests', []) %}checked{% endif %}
+          />
+          <span>{{ interest }}</span>
+        </label>
+        {% endfor %}
+      </div>
     </div>
 
-    <div class="form-group">
-      <label for="email">Email <span class="req">*</span></label>
-      <input type="email" id="email" name="email" value="{{ values.get('email', '') }}" required />
-      <div class="field-error" data-error-for="email">{{ errors.get('email', '') }}</div>
+    <div class="form-grid" style="margin-top: 14px;">
+      <div class="form-group">
+        <label for="whatsapp_number">WhatsApp Number (10 digits) <span class="req">*</span></label>
+        <div class="inline-action-row">
+          <input type="tel" id="whatsapp_number" name="whatsapp_number" maxlength="10" value="{{ values.get('whatsapp_number', '') }}" required />
+          <button type="button" id="copy-mobile-whatsapp-btn" class="btn btn-secondary btn-sm">Same as Mobile</button>
+        </div>
+        <div class="field-error" data-error-for="whatsapp_number">{{ errors.get('whatsapp_number', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="preferred_batch_mode">Preferred Batch / Mode <span class="req">*</span></label>
+        <select id="preferred_batch_mode" name="preferred_batch_mode" required>
+          <option value="">-- Select Batch Mode --</option>
+          {% for bm in batch_modes %}
+          <option value="{{ bm }}" {% if values.get('preferred_batch_mode') == bm %}selected{% endif %}>{{ bm }}</option>
+          {% endfor %}
+        </select>
+        <div class="field-error" data-error-for="preferred_batch_mode">{{ errors.get('preferred_batch_mode', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="referral_source">How did you hear about us? <span class="req">*</span></label>
+        <select id="referral_source" name="referral_source" required>
+          <option value="">-- Select Source --</option>
+          {% for src in referral_sources %}
+          <option value="{{ src }}" {% if values.get('referral_source') == src %}selected{% endif %}>{{ src }}</option>
+          {% endfor %}
+        </select>
+        <div class="field-error" data-error-for="referral_source">{{ errors.get('referral_source', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="coupon_code">Referral / Coupon Code (Optional)</label>
+        <div class="inline-action-row">
+          <input type="text" id="coupon_code" name="coupon_code" placeholder="e.g. HNX10" value="{{ values.get('coupon_code', '') }}" />
+          <button type="button" id="apply-coupon-btn" class="btn btn-secondary btn-sm">Apply</button>
+        </div>
+        <div id="coupon-feedback" class="helper-text"></div>
+        <div class="field-error" data-error-for="coupon_code">{{ errors.get('coupon_code', '') }}</div>
+      </div>
     </div>
 
-    <div class="form-group">
-      <label for="mobile">Mobile (10 digits) <span class="req">*</span></label>
-      <input type="tel" id="mobile" name="mobile" maxlength="10" value="{{ values.get('mobile', '') }}" required />
-      <div class="field-error" data-error-for="mobile">{{ errors.get('mobile', '') }}</div>
-    </div>
-  </div>
-
-  <div class="consent-box">
-    <div class="form-group">
-      <label class="checkbox-item">
-        <input type="checkbox" id="terms_accepted" name="terms_accepted" {% if values.get('terms_accepted') %}checked{% endif %} required />
-        <span>I acknowledge and accept the HNNOIX Terms and Privacy Policy (v1.0). <span class="req">*</span></span>
-      </label>
-      <div class="field-error" data-error-for="terms_accepted">{{ errors.get('terms_accepted', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label class="checkbox-item">
-        <input type="checkbox" id="declaration_accepted" name="declaration_accepted" {% if values.get('declaration_accepted') %}checked{% endif %} required />
-        <span>I declare that all information provided in this form is accurate and true. <span class="req">*</span></span>
-      </label>
-      <div class="field-error" data-error-for="declaration_accepted">{{ errors.get('declaration_accepted', '') }}</div>
-    </div>
-  </div>
-
-  {% elif category == 'professional' %}
-  <!-- ==================== D) INDUSTRY PROFESSIONAL FORM ==================== -->
-  <div class="form-grid">
-    <div class="form-group">
-      <label for="full_name">Full Name <span class="req">*</span></label>
-      <input type="text" id="full_name" name="full_name" value="{{ values.get('full_name', '') }}" required />
-      <div class="field-error" data-error-for="full_name">{{ errors.get('full_name', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="organisation">Organisation <span class="req">*</span></label>
-      <input type="text" id="organisation" name="organisation" value="{{ values.get('organisation', '') }}" required />
-      <div class="field-error" data-error-for="organisation">{{ errors.get('organisation', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="designation">Designation <span class="req">*</span></label>
-      <input type="text" id="designation" name="designation" value="{{ values.get('designation', '') }}" required />
-      <div class="field-error" data-error-for="designation">{{ errors.get('designation', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="years_of_experience">Years of Experience <span class="req">*</span></label>
-      <input type="number" id="years_of_experience" name="years_of_experience" min="0" step="1" value="{{ values.get('years_of_experience', '') }}" required />
-      <div class="field-error" data-error-for="years_of_experience">{{ errors.get('years_of_experience', '') }}</div>
-    </div>
-
-    <div class="form-group full-width">
-      <label for="domain_expertise">Domain Expertise <span class="req">*</span></label>
-      <input type="text" id="domain_expertise" name="domain_expertise" value="{{ values.get('domain_expertise', '') }}" required />
-      <div class="field-error" data-error-for="domain_expertise">{{ errors.get('domain_expertise', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="email">Email <span class="req">*</span></label>
-      <input type="email" id="email" name="email" value="{{ values.get('email', '') }}" required />
-      <div class="field-error" data-error-for="email">{{ errors.get('email', '') }}</div>
-    </div>
-
-    <div class="form-group">
-      <label for="mobile">Mobile (10 digits) <span class="req">*</span></label>
-      <input type="tel" id="mobile" name="mobile" maxlength="10" value="{{ values.get('mobile', '') }}" required />
-      <div class="field-error" data-error-for="mobile">{{ errors.get('mobile', '') }}</div>
+    <div class="wizard-actions">
+      <button type="button" class="btn btn-secondary prev-step-btn" data-prev="1">&larr; Back</button>
+      <div class="split-actions">
+        <button type="button" class="btn btn-secondary save-draft-btn">Save &amp; Get Resume Link</button>
+        <button type="button" class="btn btn-primary next-step-btn" data-next="3">Review Application &rarr;</button>
+      </div>
     </div>
   </div>
 
-  <div class="consent-box">
-    <div class="form-group">
-      <label class="checkbox-item">
-        <input type="checkbox" id="terms_accepted" name="terms_accepted" {% if values.get('terms_accepted') %}checked{% endif %} required />
-        <span>I acknowledge and accept the HNNOIX Terms and Privacy Policy (v1.0). <span class="req">*</span></span>
-      </label>
-      <div class="field-error" data-error-for="terms_accepted">{{ errors.get('terms_accepted', '') }}</div>
+  <!-- ==================== STEP 3: REVIEW & FEE SUMMARY ==================== -->
+  <div class="wizard-panel" data-step-panel="3" hidden>
+    <h2 class="step-heading">Step 3: Review Application &amp; Fee Summary</h2>
+    <p class="muted-text">Verify all details below before proceeding to payment.</p>
+
+    <div class="review-section">
+      <div class="review-head">
+        <h3>Applicant Details</h3>
+        <button type="button" class="btn btn-sm btn-secondary jump-step-btn" data-jump="1">Edit Details</button>
+      </div>
+      <div id="review-step1-body" class="summary-box"></div>
     </div>
 
-    <div class="form-group">
-      <label class="checkbox-item">
-        <input type="checkbox" id="declaration_accepted" name="declaration_accepted" {% if values.get('declaration_accepted') %}checked{% endif %} required />
-        <span>I declare that all information provided in this form is accurate and true. <span class="req">*</span></span>
-      </label>
-      <div class="field-error" data-error-for="declaration_accepted">{{ errors.get('declaration_accepted', '') }}</div>
+    <div class="review-section">
+      <div class="review-head">
+        <h3>Interests &amp; Preferences</h3>
+        <button type="button" class="btn btn-sm btn-secondary jump-step-btn" data-jump="2">Edit Preferences</button>
+      </div>
+      <div id="review-step2-body" class="summary-box"></div>
     </div>
-  </div>
-  {% endif %}
 
-  <div class="form-actions">
-    <button type="submit" class="btn btn-primary btn-lg">Submit &amp; Proceed to Payment</button>
+    <!-- Fee Summary Panel -->
+    <div class="review-section">
+      <h3>Fee Summary</h3>
+      <div class="summary-box">
+        <div class="summary-row"><span>Base Programme Fee</span><strong id="summary-base-fee" class="tabular">—</strong></div>
+        <div class="summary-row"><span>Discount / Coupon</span><strong id="summary-discount" class="tabular">₹0</strong></div>
+        <div class="summary-row"><span>GST ({{ gst_rate | int }}% {{ gst_treatment }})</span><strong id="summary-gst" class="tabular">—</strong></div>
+        <div class="summary-row summary-total"><span>Total Payable</span><strong id="summary-total" class="tabular">—</strong></div>
+      </div>
+    </div>
+
+    <!-- Refund Policy Summary & Consents -->
+    <div class="panel-box" style="margin-bottom: 14px;">
+      <h3 style="font-size: 1rem; margin-bottom: 6px;">Refund Policy Summary</h3>
+      <p class="muted-text" style="margin: 0; font-size: 0.9rem;">
+        Full refund (less gateway charges) up to 7 days before cohort start; 50% refund up to Week 1; no refunds after Week 1.
+        <a href="{{ url_for('public.refund_policy_page') }}" target="_blank" rel="noopener">Read full Refund Policy</a>.
+      </p>
+    </div>
+
+    <div class="consent-box">
+      {% if category == 'junior' %}
+      <div class="form-group">
+        <label class="checkbox-item">
+          <input type="checkbox" id="parent_consent" name="parent_consent" {% if values.get('parent_consent') %}checked{% endif %} required />
+          <span>I confirm Parent/Guardian consent for the student to participate in the Junior Inventor Initiative (Consent v1.0). <span class="req">*</span></span>
+        </label>
+        <div class="field-error" data-error-for="parent_consent">{{ errors.get('parent_consent', '') }}</div>
+      </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label class="checkbox-item">
+          <input type="checkbox" id="terms_accepted" name="terms_accepted" {% if values.get('terms_accepted') %}checked{% endif %} required />
+          <span>I acknowledge and accept the <a href="{{ url_for('public.terms_page') }}" target="_blank" rel="noopener">Terms</a> and <a href="{{ url_for('public.privacy_policy') }}" target="_blank" rel="noopener">Privacy Policy</a> (v1.0). <span class="req">*</span></span>
+        </label>
+        <div class="field-error" data-error-for="terms_accepted">{{ errors.get('terms_accepted', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-item">
+          <input type="checkbox" id="refund_policy_accepted" name="refund_policy_accepted" {% if values.get('refund_policy_accepted') %}checked{% endif %} required />
+          <span>I have read and acknowledge the <a href="{{ url_for('public.refund_policy_page') }}" target="_blank" rel="noopener">Refund Policy</a> prior to payment. <span class="req">*</span></span>
+        </label>
+        <div class="field-error" data-error-for="refund_policy_accepted">{{ errors.get('refund_policy_accepted', '') }}</div>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-item">
+          <input type="checkbox" id="declaration_accepted" name="declaration_accepted" {% if values.get('declaration_accepted') %}checked{% endif %} required />
+          <span>I declare that all information provided in this application is accurate and complete. <span class="req">*</span></span>
+        </label>
+        <div class="field-error" data-error-for="declaration_accepted">{{ errors.get('declaration_accepted', '') }}</div>
+      </div>
+    </div>
+
+    {% if captcha_enabled and captcha_site_key %}
+    <div class="form-group" style="margin-top: 14px;">
+      {% if captcha_provider == 'hcaptcha' %}
+      <div class="h-captcha" data-sitekey="{{ captcha_site_key }}"></div>
+      {% else %}
+      <div class="cf-turnstile" data-sitekey="{{ captcha_site_key }}"></div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="wizard-actions">
+      <button type="button" class="btn btn-secondary prev-step-btn" data-prev="2">&larr; Back</button>
+      <button type="submit" class="btn btn-primary">Confirm &amp; Proceed to Payment &rarr;</button>
+    </div>
   </div>
 </form>
 {% endblock %}
 
 {% block scripts %}
+{% if captcha_enabled and captcha_site_key %}
+  {% if captcha_provider == 'hcaptcha' %}
+  <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
+  {% else %}
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  {% endif %}
+{% endif %}
 <script src="{{ url_for('static', filename='js/form.js') }}"></script>
 {% endblock %}

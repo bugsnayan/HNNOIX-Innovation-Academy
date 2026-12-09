@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Two-Factor Verification – HNNOIX Innovation Academy{% endblock %}
+
+{% block content %}
+<section class="card-panel narrow-panel">
+  {% if mode == 'setup' %}
+  <h1>Enroll TOTP MFA</h1>
+  <p class="muted-text">
+    Privileged role ({{ staff.role }}) requires Two-Factor Authentication. Add this secret key to your authenticator app (Google Authenticator, Authy, 1Password), then enter the 6-digit code below.
+  </p>
+  <div class="summary-box">
+    <div class="summary-row">
+      <span>Account</span>
+      <strong>{{ staff.email }}</strong>
+    </div>
+    <div class="summary-row">
+      <span>TOTP Secret</span>
+      <strong class="mono">{{ totp_secret }}</strong>
+    </div>
+  </div>
+  {% else %}
+  <h1>Two-Factor Verification</h1>
+  <p class="muted-text">Enter the 6-digit code from your authenticator app for {{ staff.email }}.</p>
+  {% endif %}
+
+  {% if error %}
+  <div class="alert alert-error" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('admin.mfa_setup' if mode == 'setup' else 'admin.mfa_verify') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="form-group">
+      <label for="code">6-Digit Authenticator Code</label>
+      <input type="text" id="code" name="code" maxlength="6" pattern="\d{6}" inputmode="numeric" required autofocus />
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary btn-lg">Verify &amp; Continue</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
