@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Registration Confirmation – HNNOIX Innovation Academy{% endblock %}
+
+{% block content %}
+<!-- Step 7: Confirmation Page -->
+<section class="card-panel narrow-panel">
+  <div class="confirmation-header">
+    <span class="badge">Registration Recorded</span>
+    <h1>Registration Summary</h1>
+    <p class="confirmation-message">
+      Your registration is received and will be reviewed by our team.
+    </p>
+  </div>
+
+  <div class="summary-box">
+    <div class="summary-row">
+      <span>Registration ID</span>
+      <strong class="mono">{{ registration.registration_id }}</strong>
+    </div>
+    <div class="summary-row">
+      <span>Name</span>
+      <strong>{{ registration.full_name }}</strong>
+    </div>
+    <div class="summary-row">
+      <span>Category</span>
+      <strong>{{ category_title }}</strong>
+    </div>
+    <div class="summary-row">
+      <span>Programme</span>
+      <strong>{{ registration.programme }}</strong>
+    </div>
+    <div class="summary-row">
+      <span>Fee</span>
+      <strong>₹{{ "{:,}".format(registration.fee) }}</strong>
+    </div>
+    <div class="summary-row">
+      <span>Payment Status</span>
+      <span class="status-pill status-{{ registration.payment_status | lower | replace(' ', '-') }}">
+        {{ registration.payment_status }}
+      </span>
+    </div>
+    <div class="summary-row">
+      <span>Enrolment Status</span>
+      <span class="status-pill status-{{ registration.enrolment_status | lower | replace(' ', '-') }}">
+        {{ registration.enrolment_status }}
+      </span>
+    </div>
+  </div>
+
+  <div class="form-actions split-actions">
+    {% if registration.payment_status != 'Paid' %}
+    <a href="{{ url_for('payment', registration_id=registration.registration_id) }}" class="btn btn-primary">
+      {% if registration.payment_status == 'Payment Failed' %}Retry Payment{% else %}Complete Payment{% endif %}
+    </a>
+    {% endif %}
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">Back to Home</a>
+  </div>
+</section>
+{% endblock %}

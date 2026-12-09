@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard – HNNOIX Innovation Academy{% endblock %}
+
+{% block content %}
+<!-- Step 8: Simple Admin Page (No login for prototype) -->
+<section class="page-intro admin-header">
+  <div>
+    <h1>Registrations Admin</h1>
+    <p>Filter, search, view details, and update enrolment status for submitted registrations.</p>
+  </div>
+  <span class="badge">{{ registrations | length }} Record(s)</span>
+</section>
+
+<!-- Filters and Search Bar -->
+<form method="GET" action="{{ url_for('admin_dashboard') }}" class="card-panel filter-bar">
+  <div class="filter-group">
+    <label for="filter-q">Search Name / ID</label>
+    <input
+      type="text"
+      id="filter-q"
+      name="q"
+      placeholder="e.g. Aarav or HNX-JR-0001"
+      value="{{ filters.q }}"
+    />
+  </div>
+
+  <div class="filter-group">
+    <label for="filter-category">Category</label>
+    <select id="filter-category" name="category">
+      <option value="">All Categories</option>
+      {% for key, cat in categories.items() %}
+      <option value="{{ key }}" {% if filters.category == key %}selected{% endif %}>{{ cat.title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <label for="filter-payment">Payment Status</label>
+    <select id="filter-payment" name="payment_status">
+      <option value="">All Payment Statuses</option>
+      {% for st in payment_statuses %}
+      <option value="{{ st }}" {% if filters.payment_status == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <label for="filter-enrolment">Enrolment Status</label>
+    <select id="filter-enrolment" name="enrolment_status">
+      <option value="">All Enrolment Statuses</option>
+      {% for st in enrolment_statuses %}
+      <option value="{{ st }}" {% if filters.enrolment_status == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-primary">Apply</button>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Reset</a>
+  </div>
+</form>
+
+<!-- Registrations Table -->
+<section class="card-panel table-card">
+  {% if registrations %}
+  <div class="table-responsive">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Registration ID</th>
+          <th>Name</th>
+          <th>Category</th>
+          <th>Programme</th>
+          <th>Fee</th>
+          <th>Payment Status</th>
+          <th>Enrolment Status</th>
+          <th>Created Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for reg in registrations %}
+        <tr>
+          <td class="mono"><strong>{{ reg.registration_id }}</strong></td>
+          <td>{{ reg.full_name }}</td>
+          <td>{{ reg.category_title }}</td>
+          <td>{{ reg.programme }}</td>
+          <td>₹{{ "{:,}".format(reg.fee) }}</td>
+          <td>
+            <span class="status-pill status-{{ reg.payment_status | lower | replace(' ', '-') }}">
+              {{ reg.payment_status }}
+            </span>
+          </td>
+          <td>
+            <!-- Dropdown updates enrolment status in SQLite -->
+            <form method="POST" action="{{ url_for('admin_update_status', registration_id=reg.registration_id) }}" class="inline-status-form">
+              <input type="hidden" name="filter_category" value="{{ filters.category }}" />
+              <input type="hidden" name="filter_payment_status" value="{{ filters.payment_status }}" />
+              <input type="hidden" name="filter_enrolment_status" value="{{ filters.enrolment_status }}" />
+              <input type="hidden" name="filter_q" value="{{ filters.q }}" />
+              <select name="enrolment_status" aria-label="Enrolment Status for {{ reg.registration_id }}" onchange="this.form.submit()">
+                {% for st in enrolment_statuses %}
+                <option value="{{ st }}" {% if reg.enrolment_status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+              </select>
+            </form>
+          </td>
+          <td>{{ reg.created_at }}</td>
+          <td>
+            <button
+              type="button"
+              class="btn btn-sm btn-secondary view-details-btn"
+              data-reg='{{ reg | tojson }}'
+            >
+              View
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty-state">No registrations match your current filters.</p>
+  {% endif %}
+</section>
+
+<!-- Registration Full Details Modal -->
+<div id="details-modal" class="modal-backdrop" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="modal-title">Registration Details</h2>
+        <p id="modal-reg-id" class="mono muted-text"></p>
+      </div>
+      <button type="button" id="close-modal-btn" class="btn btn-sm btn-secondary" aria-label="Close">Close</button>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Simple modal handler for the Admin "View" button
+  (function () {
+    const modal = document.getElementById("details-modal");
+    const modalBody = document.getElementById("modal-body");
+    const modalRegId = document.getElementById("modal-reg-id");
+    const closeBtn = document.getElementById("close-modal-btn");
+
+    const FIELD_LABELS = {
+      student_full_name: "Student Full Name",
+      full_name: "Full Name",
+      dob: "Date of Birth",
+      age: "Calculated Age",
+      student_class: "Class",
+      school_name: "School Name",
+      college_name: "College / University",
+      course: "Course",
+      branch: "Branch",
+      year: "Year",
+      institution: "Institution",
+      department: "Department",
+      organisation: "Organisation",
+      designation: "Designation",
+      qualification: "Qualification",
+      research_areas: "Research Areas",
+      domain_expertise: "Domain Expertise",
+      years_of_experience: "Years of Experience",
+      city: "City",
+      state: "State",
+      country: "Country",
+      parent_name: "Parent / Guardian Name",
+      parent_email: "Parent / Guardian Email",
+      parent_mobile: "Parent / Guardian Mobile",
+      student_email: "Student Email",
+      email: "Email",
+      mobile: "Mobile",
+      technology_interests: "Technology Interests",
+      parent_consent: "Parent Consent",
+      terms_accepted: "Terms & Privacy Accepted",
+      declaration_accepted: "Declaration Accepted",
+      duration: "Duration"
+    };
+
+    function formatValue(val) {
+      if (val === null || val === undefined || val === "") return "—";
+      if (Array.isArray(val)) return val.length ? val.join(", ") : "None selected";
+      if (typeof val === "boolean") return val ? "Yes" : "No";
+      return String(val);
+    }
+
+    function openModal(reg) {
+      modalRegId.textContent = reg.registration_id + " • " + reg.category_title;
+      const rows = [
+        ["Programme", reg.programme],
+        ["Fee", "₹" + Number(reg.fee).toLocaleString("en-IN")],
+        ["Payment Status", reg.payment_status],
+        ["Enrolment Status", reg.enrolment_status],
+        ["Consent Version", reg.consent_version],
+        ["Consent Timestamp", reg.consent_timestamp],
+        ["Created At", reg.created_at]
+      ];
+
+      const formData = reg.parsed_form_data || {};
+      for (const [key, value] of Object.entries(formData)) {
+        rows.push([FIELD_LABELS[key] || key, formatValue(value)]);
+      }
+
+      modalBody.innerHTML = "";
+      rows.forEach(([label, value]) => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "detail-row";
+        const labelEl = document.createElement("span");
+        labelEl.className = "detail-label";
+        labelEl.textContent = label;
+        const valEl = document.createElement("strong");
+        valEl.className = "detail-value";
+        valEl.textContent = value;
+        rowEl.appendChild(labelEl);
+        rowEl.appendChild(valEl);
+        modalBody.appendChild(rowEl);
+      });
+
+      modal.hidden = false;
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+    }
+
+    document.querySelectorAll(".view-details-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const reg = JSON.parse(btn.getAttribute("data-reg"));
+        openModal(reg);
+      });
+    });
+
+    closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeModal();
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Select Category – HNNOIX Innovation Academy{% endblock %}
+
+{% block content %}
+<!-- Step 1: Category Selection -->
+<section class="page-intro">
+  <h1>Inventor Registration</h1>
+  <p>Choose your applicant category below to begin your registration with HNNOIX Innovation Academy.</p>
+</section>
+
+<section class="category-grid" aria-label="Registration Categories">
+  {% for key, cat in categories.items() %}
+  <a href="{{ url_for('register', category=key) }}" class="category-card">
+    <div class="card-top">
+      <span class="badge">{{ cat.programme }}</span>
+      <h2>{{ cat.title }}</h2>
+      <p class="card-desc">{{ cat.description }}</p>
+    </div>
+    <div class="card-meta">
+      <div class="meta-row">
+        <span>Duration</span>
+        <strong>{{ cat.duration }}</strong>
+      </div>
+      <div class="meta-row">
+        <span>Programme Fee</span>
+        <strong>{{ fee_labels.get(key, '') }}</strong>
+      </div>
+      <span class="btn btn-primary card-cta">Select &amp; Register &rarr;</span>
+    </div>
+  </a>
+  {% endfor %}
+</section>
+{% endblock %}

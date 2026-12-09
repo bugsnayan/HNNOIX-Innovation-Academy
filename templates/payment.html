@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Mock Payment – HNNOIX Innovation Academy{% endblock %}
+
+{% block content %}
+<!-- Step 6: Mock Payment Page (No real payment gateway or card/UPI collection) -->
+<section class="card-panel narrow-panel">
+  <h1>Complete Registration Payment</h1>
+  <p class="muted-text">
+    Prototype mock payment screen. No card, UPI, or bank details are collected here.
+  </p>
+
+  <div class="summary-box">
+    <div class="summary-row">
+      <span>Registration ID</span>
+      <strong class="mono">{{ registration.registration_id }}</strong>
+    </div>
+    <div class="summary-row">
+      <span>Applicant Name</span>
+      <strong>{{ registration.full_name }}</strong>
+    </div>
+    <div class="summary-row">
+      <span>Category</span>
+      <strong>{{ category_title }}</strong>
+    </div>
+    <div class="summary-row">
+      <span>Programme</span>
+      <strong>{{ registration.programme }}</strong>
+    </div>
+    <div class="summary-row">
+      <span>Payment Status</span>
+      <span class="status-pill status-{{ registration.payment_status | lower | replace(' ', '-') }}">
+        {{ registration.payment_status }}
+      </span>
+    </div>
+    <div class="summary-row summary-total">
+      <span>Amount Payable</span>
+      <strong>₹{{ "{:,}".format(registration.fee) }}</strong>
+    </div>
+  </div>
+
+  {% if registration.payment_status == 'Paid' %}
+  <div class="alert alert-success">
+    Payment has been completed for this registration.
+  </div>
+  <div class="form-actions">
+    <a href="{{ url_for('confirmation', registration_id=registration.registration_id) }}" class="btn btn-primary">
+      View Confirmation Page
+    </a>
+  </div>
+
+  {% elif registration.payment_status == 'Payment Failed' %}
+  <div class="alert alert-error">
+    Payment Failed. Please click "Retry Payment" to try again.
+  </div>
+  <form method="POST" action="{{ url_for('payment', registration_id=registration.registration_id) }}" class="payment-actions">
+    <button type="submit" name="action" value="retry" class="btn btn-primary">
+      Retry Payment
+    </button>
+    <a href="{{ url_for('confirmation', registration_id=registration.registration_id) }}" class="btn btn-secondary">
+      Go to Confirmation
+    </a>
+  </form>
+
+  {% else %}
+  <!-- In production, payment must be confirmed by a signed gateway webhook, not by a browser button. -->
+  <form method="POST" action="{{ url_for('payment', registration_id=registration.registration_id) }}" class="payment-actions">
+    <button type="submit" name="action" value="success" class="btn btn-success">
+      Simulate Payment Success
+    </button>
+    <button type="submit" name="action" value="failure" class="btn btn-danger">
+      Simulate Payment Failure
+    </button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

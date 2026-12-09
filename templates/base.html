@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}HNNOIX Innovation Academy – Inventor Registration{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Top HNNOIX Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark">HNX</span>
+        <div>
+          <span class="brand-title">HNNOIX Innovation Academy</span>
+          <span class="brand-subtitle">Inventor Registration Portal</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Page Content -->
+  <main class="container main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Simple Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>HNNOIX Innovation Academy &bull; Inventor Registration Prototype</p>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
