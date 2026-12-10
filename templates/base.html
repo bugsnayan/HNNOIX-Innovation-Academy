@@ -10,16 +10,29 @@
   <link
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap"
     rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
   />
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+  </noscript>
   <style>
     :root {
       --color-primary: {{ brand_primary_hex }};
-      --color-accent: {{ brand_accent_hex }};
+      --color-accent: {{ theme.accent.hex if theme else '#9E470A' }};
+      --color-accent-hover: {{ theme.accent.hover_hex if theme else '#7C3606' }};
+      --color-accent-soft: {{ theme.accent.soft_hex if theme else '#FFFBEB' }};
+      --color-accent-ink: {{ theme.accent.ink_hex if theme else '#92400E' }};
+      --color-accent-secondary: {{ theme.accent.secondary_hex if theme else brand_primary_hex }};
     }
+    img { max-width: 100%; height: auto; }
   </style>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 </head>
-<body>
+<body{% if theme %} data-theme="{{ theme.slug }}" style="--color-accent: {{ theme.accent.hex }}; --color-accent-hover: {{ theme.accent.hover_hex }}; --color-accent-soft: {{ theme.accent.soft_hex }}; --color-accent-ink: {{ theme.accent.ink_hex }}; --color-accent-secondary: {{ theme.accent.secondary_hex }};"{% endif %}>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <header class="site-header">

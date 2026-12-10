@@ -44,26 +44,51 @@
 
   <div class="category-grid">
     {% for key, cat in categories.items() %}
-    <a href="{{ url_for('public.register', category=key) }}" class="category-card">
-      <div class="card-top">
-        <span class="badge">{{ cat.programme }}</span>
-        <h3>{{ cat.title }}</h3>
-        <p class="card-desc">{{ cat.description }}</p>
+    {% set ct = themes.get(key, {}) %}
+    <a
+      href="{{ url_for('public.register', category=key) }}"
+      class="category-card"
+      style="{% if ct %}--card-accent: {{ ct.accent.hex }}; --card-accent-hover: {{ ct.accent.hover_hex }}; --card-ink: {{ ct.accent.ink_hex }}; --card-fallback: {{ ct.accent.hero_fallback }};{% endif %}"
+    >
+      {% if ct and ct.card_image %}
+      <div class="category-card-thumb">
+        <img
+          src="{{ ct.card_image }}"
+          alt="{{ ct.card_alt }}"
+          width="800"
+          height="533"
+          loading="lazy"
+          decoding="async"
+          onerror="this.style.display='none'"
+        />
       </div>
-      <div class="card-meta">
-        <div class="meta-row">
-          <span>Eligibility</span>
-          <strong>{{ cat.eligibility }}</strong>
+      {% endif %}
+      <div class="category-card-body">
+        <div class="card-top">
+          <div class="category-card-badges">
+            <span class="badge">{{ cat.programme }}</span>
+            {% if ct and ct.badge_text %}
+            <span class="card-audience-tag">{{ ct.badge_text }}</span>
+            {% endif %}
+          </div>
+          <h3>{{ cat.title }}</h3>
+          <p class="card-desc">{{ ct.tagline if ct else cat.description }}</p>
         </div>
-        <div class="meta-row">
-          <span>Duration</span>
-          <strong>{{ cat.duration }}</strong>
+        <div class="card-meta">
+          <div class="meta-row">
+            <span>Eligibility</span>
+            <strong>{{ cat.eligibility }}</strong>
+          </div>
+          <div class="meta-row">
+            <span>Duration</span>
+            <strong>{{ cat.duration }}</strong>
+          </div>
+          <div class="meta-row">
+            <span>Base Fee</span>
+            <strong class="tabular">{{ fee_labels.get(key, '') }}</strong>
+          </div>
+          <span class="btn btn-primary card-cta">Begin {{ cat.title }} Application &rarr;</span>
         </div>
-        <div class="meta-row">
-          <span>Base Fee</span>
-          <strong class="tabular">{{ fee_labels.get(key, '') }}</strong>
-        </div>
-        <span class="btn btn-primary card-cta">Begin {{ cat.title }} Application &rarr;</span>
       </div>
     </a>
     {% endfor %}

@@ -19,6 +19,7 @@ from flask import (
     url_for,
 )
 
+from category_themes import get_category_theme, load_category_themes
 from config import Config
 from db import (
     generate_registration_id,
@@ -124,6 +125,7 @@ def index():
     return render_template(
         "index.html",
         categories=CATEGORIES,
+        themes=load_category_themes(),
         fee_labels=fee_labels,
         gst_rate=int(Config.GST_RATE_PERCENT) if Config.GST_RATE_PERCENT.is_integer() else Config.GST_RATE_PERCENT,
         gst_treatment=Config.GST_TREATMENT,
@@ -156,12 +158,14 @@ def register(category):
         abort(404)
 
     category_info = CATEGORIES[category]
+    theme = get_category_theme(category)
     junior_fee_map = get_junior_fee_map() if category == "junior" else {}
     programme_config = None if category == "junior" else get_programme_config(category)
 
     template_ctx = {
         "category": category,
         "category_info": category_info,
+        "theme": theme,
         "programme_config": programme_config,
         "junior_fee_map": junior_fee_map,
         "tech_interests": TECH_INTERESTS,
@@ -520,6 +524,7 @@ def payment(registration_id):
         "payment.html",
         registration=registration,
         category_title=category_title,
+        theme=get_category_theme(registration["category"]),
         gateway_configured=gateway_configured,
         razorpay_key_id=Config.RAZORPAY_KEY_ID,
     )
@@ -652,6 +657,7 @@ def confirmation(registration_id):
         "confirmation.html",
         registration=registration,
         category_title=category_title,
+        theme=get_category_theme(registration["category"]),
     )
 
 
@@ -664,6 +670,7 @@ def track_registration_page():
     """Public 'Track my registration' portal using Registration ID + OTP."""
     reg_id = (request.args.get("registration_id") or "").strip().upper()
     tracked_reg = None
+    tracked_theme = None
 
     if reg_id and flask_session.get("tracked_registration_id") == reg_id:
         session = get_session()
@@ -674,9 +681,11 @@ def track_registration_page():
                 .first()
             )
             if reg:
+                tracked_theme = get_category_theme(reg.category)
                 tracked_reg = {
                     "registration_id": reg.registration_id,
                     "full_name": reg.full_name,
+                    "category": reg.category,
                     "category_title": CATEGORIES.get(reg.category, {}).get("title", reg.category),
                     "programme": reg.programme,
                     "fee": reg.fee,
@@ -692,6 +701,7 @@ def track_registration_page():
         "track.html",
         prefill_id=reg_id,
         tracked_reg=tracked_reg,
+        theme=tracked_theme,
     )
 
 

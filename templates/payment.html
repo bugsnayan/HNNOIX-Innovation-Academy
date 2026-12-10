@@ -4,6 +4,18 @@
 
 {% block content %}
 <section class="card-panel narrow-panel">
+  {% if theme %}
+  <div class="funnel-theme-strip">
+    <div class="funnel-theme-thumb" style="background-color: {{ theme.accent.hero_fallback }};">
+      <img src="{{ theme.card_image }}" alt="{{ theme.card_alt }}" width="800" height="533" decoding="async" onerror="this.style.display='none'" />
+    </div>
+    <div class="funnel-theme-meta">
+      <strong>{{ theme.display_name }} &bull; {{ theme.programme }}</strong>
+      <span>{{ theme.badge_text }} &bull; Step 4: Payment</span>
+    </div>
+  </div>
+  {% endif %}
+
   <h1>Complete Registration Payment</h1>
   <p class="muted-text">
     Payments are processed via Razorpay Hosted Checkout and confirmed exclusively by signed server-side verification / webhook.

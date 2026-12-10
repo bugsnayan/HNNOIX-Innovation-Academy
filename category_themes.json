@@ -1,0 +1,327 @@
+{
+  "junior": {
+    "slug": "junior",
+    "display_name": "Junior Inventor",
+    "programme": "Junior Inventor Initiative",
+    "duration": "3 months",
+    "badge_text": "Classes 6–12",
+    "tagline": "Build your first working hardware and software ideas in a guided school workshop.",
+    "who_this_is_for": "School students enrolled in Classes 6–12 (ages 9–20) who enjoy making models, testing circuits, or solving everyday problems. Parent/Guardian details, consent, and mobile OTP verification are required for enrolment.",
+    "accent": {
+      "hex": "#B45309",
+      "hover_hex": "#92400E",
+      "soft_hex": "#FFFBEB",
+      "ink_hex": "#92400E",
+      "secondary_hex": "#0B2545",
+      "hero_fallback": "#2B2118"
+    },
+    "hero_image": "/static/images/categories/junior/hero.webp",
+    "hero_alt": "Arduino Uno microcontroller mounted beside a solderless breadboard on a workshop desk",
+    "card_image": "/static/images/categories/junior/card.webp",
+    "card_alt": "Arduino Uno microcontroller and solderless breadboard prepared for student circuit builds",
+    "gallery": [
+      {
+        "src": "/static/images/categories/junior/gallery-1.webp",
+        "alt": "Multimeter probes testing a resistor and LED circuit on a solderless breadboard",
+        "caption": "Circuit testing & measurement"
+      },
+      {
+        "src": "/static/images/categories/junior/gallery-2.webp",
+        "alt": "Close-up of hands soldering LED components onto a circuit board under a magnifier",
+        "caption": "Guided hands-on soldering"
+      },
+      {
+        "src": "/static/images/categories/junior/gallery-3.webp",
+        "alt": "Clean 400-point solderless breadboard ready for sensor and microcontroller wiring",
+        "caption": "Prototyping from fundamentals"
+      }
+    ],
+    "what_you_will_do": [
+      {
+        "icon": "wrench",
+        "title": "Build simple prototypes",
+        "text": "Assemble safe, testable sensor and software models step by step using starter hardware and code."
+      },
+      {
+        "icon": "compass",
+        "title": "Learn the idea-to-invention process",
+        "text": "Move cleanly from spotting an everyday problem to sketching, testing, and documenting a practical fix."
+      },
+      {
+        "icon": "presentation",
+        "title": "Present your project",
+        "text": "Demonstrate your working prototype and explain how it works during end-of-cohort review sessions."
+      }
+    ],
+    "form_hints": {
+      "intro_note": "Parent/Guardian details, emergency contact, parent mobile OTP verification, and signed guardian consent (v1.0) are required before submission.",
+      "step1_title": "Step 1: Student & Parent/Guardian Details",
+      "step2_title": "Step 2: Student Interests & Batch Preferences",
+      "interests_helper": "Pick the technology areas the student wants to explore in workshop builds.",
+      "field_hints": {
+        "student_full_name": {
+          "placeholder": "As written on school records"
+        },
+        "school_name": {
+          "label": "School Name",
+          "placeholder": "e.g. Kendriya Vidyalaya, Gurugram"
+        },
+        "city": {
+          "placeholder": "e.g. Gurugram"
+        },
+        "state": {
+          "placeholder": "e.g. Haryana"
+        },
+        "parent_name": {
+          "placeholder": "Parent or legal guardian full name"
+        },
+        "parent_email": {
+          "helper": "Used for registration updates, receipts, and cohort notices."
+        },
+        "parent_mobile": {
+          "helper": "A 6-digit OTP must be verified on this number before submission."
+        }
+      }
+    }
+  },
+  "college": {
+    "slug": "college",
+    "display_name": "College Student",
+    "programme": "Certified Inventor Fellowship",
+    "duration": "3 months",
+    "badge_text": "UG / PG (Years 1–5)",
+    "tagline": "Turn campus engineering coursework into structured prototypes and documented invention disclosures.",
+    "who_this_is_for": "Undergraduate and postgraduate students across engineering, science, and design (Years 1–5) looking to build rigorous technical projects beyond routine coursework.",
+    "accent": {
+      "hex": "#0F766E",
+      "hover_hex": "#115E59",
+      "soft_hex": "#F0FDFA",
+      "ink_hex": "#115E59",
+      "secondary_hex": "#0B2545",
+      "hero_fallback": "#132E2C"
+    },
+    "hero_image": "/static/images/categories/college/hero.webp",
+    "hero_alt": "Undergraduate engineering students collaborating on a tabletop robotics prototype in a lab",
+    "card_image": "/static/images/categories/college/card.webp",
+    "card_alt": "College engineering team assembling and tuning a robotics hardware prototype",
+    "gallery": [
+      {
+        "src": "/static/images/categories/college/gallery-1.webp",
+        "alt": "Electronics workbench stocked with oscilloscope, multimeter, component bins, and breadboard",
+        "caption": "Bench prototyping & testing"
+      },
+      {
+        "src": "/static/images/categories/college/gallery-2.webp",
+        "alt": "Engineering mentors and students reviewing structured system schematics on a classroom display",
+        "caption": "Architecture & peer review"
+      },
+      {
+        "src": "/static/images/categories/college/gallery-3.webp",
+        "alt": "Digital storage oscilloscope wired beside a laboratory power electronics prototype rig",
+        "caption": "Signal & hardware verification"
+      }
+    ],
+    "what_you_will_do": [
+      {
+        "icon": "cpu",
+        "title": "Develop an invention idea",
+        "text": "Scope a technical problem into functional specifications, architecture trade-offs, and a testable prototype."
+      },
+      {
+        "icon": "book",
+        "title": "Learn how patents work",
+        "text": "Study prior-art searching, novelty framing, claim structure, and clear technical disclosure writing."
+      },
+      {
+        "icon": "users",
+        "title": "Work with mentors",
+        "text": "Take part in structured design reviews and feedback sprints with domain engineers and fellow practitioners."
+      }
+    ],
+    "form_hints": {
+      "intro_note": "Keep your college enrolment / roll number handy. If institutional ID verification is active, keep a clear PDF, JPG, or PNG copy of your student ID ready (max 5 MB).",
+      "step1_title": "Step 1: Student & Academic Enrolment Details",
+      "step2_title": "Step 2: Technical Focus & Cohort Mode",
+      "interests_helper": "Select engineering and applied technology tracks aligned with your build focus.",
+      "field_hints": {
+        "full_name": {
+          "placeholder": "Full name as on academic records"
+        },
+        "college_name": {
+          "label": "College / University Name",
+          "placeholder": "e.g. Gurugram University"
+        },
+        "enrolment_number": {
+          "placeholder": "e.g. 22ECE041"
+        },
+        "course": {
+          "placeholder": "e.g. B.Tech, B.E., M.Tech, M.Sc."
+        },
+        "branch": {
+          "placeholder": "e.g. Electronics & Communication"
+        },
+        "city": {
+          "placeholder": "e.g. Gurugram"
+        },
+        "state": {
+          "placeholder": "e.g. Haryana"
+        }
+      }
+    }
+  },
+  "faculty": {
+    "slug": "faculty",
+    "display_name": "Faculty / Researcher",
+    "programme": "Certified Inventor Fellowship",
+    "duration": "3 months",
+    "badge_text": "Academic & Research",
+    "tagline": "Translate laboratory research into defensible technical disclosures and collaborative IP work.",
+    "who_this_is_for": "Academic faculty members, laboratory heads, postdoctoral fellows, and full-time doctoral researchers seeking systematic IP documentation and translational engineering workflows.",
+    "accent": {
+      "hex": "#166534",
+      "hover_hex": "#14532D",
+      "soft_hex": "#F0FDF4",
+      "ink_hex": "#14532D",
+      "secondary_hex": "#0B2545",
+      "hero_fallback": "#142D1E"
+    },
+    "hero_image": "/static/images/categories/faculty/hero.webp",
+    "hero_alt": "Optical researcher calibrating precision laser instrumentation in a research facility",
+    "card_image": "/static/images/categories/faculty/card.webp",
+    "card_alt": "Academic researcher conducting laser instrumentation tests with diagnostic handheld equipment",
+    "gallery": [
+      {
+        "src": "/static/images/categories/faculty/gallery-1.webp",
+        "alt": "Research scientists operating a scanning electron microscope alongside experimental logs",
+        "caption": "Experimental data & imaging"
+      },
+      {
+        "src": "/static/images/categories/faculty/gallery-2.webp",
+        "alt": "University researchers gathered in an academic seminar hall for peer review discussions",
+        "caption": "Academic methodology seminars"
+      },
+      {
+        "src": "/static/images/categories/faculty/gallery-3.webp",
+        "alt": "Researcher monitoring electrical power laboratory instrumentation and test panels",
+        "caption": "Apparatus & IP documentation"
+      }
+    ],
+    "what_you_will_do": [
+      {
+        "icon": "layers",
+        "title": "Turn research into patentable work",
+        "text": "Distil experimental findings and apparatus into structured invention disclosures distinct from academic manuscripts."
+      },
+      {
+        "icon": "shield",
+        "title": "Learn IP strategy",
+        "text": "Examine prior-art mapping, academic ownership considerations, timing prior to publication, and translational paths."
+      },
+      {
+        "icon": "users",
+        "title": "Take part in collaboration",
+        "text": "Exchange technical feedback across cross-institutional engineering peers and applied R&D specialists."
+      }
+    ],
+    "form_hints": {
+      "intro_note": "Use your institutional email address (.edu / .ac.in) where available, or provide your institutional Employee ID when registering with a personal email address.",
+      "step1_title": "Step 1: Academic Appointment & Research Profile",
+      "step2_title": "Step 2: Research Domains & Cohort Schedule",
+      "interests_helper": "Indicate programme technology tracks intersecting with your lab or research group.",
+      "field_hints": {
+        "institution": {
+          "label": "Institution / University",
+          "placeholder": "e.g. Indian Institute of Technology Madras"
+        },
+        "department": {
+          "placeholder": "e.g. Department of Electrical Engineering"
+        },
+        "designation": {
+          "placeholder": "e.g. Assistant Professor, Senior Research Fellow"
+        },
+        "qualification": {
+          "placeholder": "e.g. Ph.D., M.Tech"
+        },
+        "research_areas": {
+          "placeholder": "e.g. RF front-end design, edge AI inference, low-power VLSI"
+        }
+      }
+    }
+  },
+  "professional": {
+    "slug": "professional",
+    "display_name": "Industry Professional",
+    "programme": "Certified Inventor Fellowship",
+    "duration": "3 months",
+    "badge_text": "Practising Engineers",
+    "tagline": "Codify applied engineering experience into clear technical disclosures with expert IP review.",
+    "who_this_is_for": "Working engineers, systems architects, R&D specialists, and product leads building practical technical solutions in industry. Supports individual enrolment or employer-sponsored GST invoicing.",
+    "accent": {
+      "hex": "#9A3412",
+      "hover_hex": "#7C2D12",
+      "soft_hex": "#FFF7ED",
+      "ink_hex": "#9A3412",
+      "secondary_hex": "#1E293B",
+      "hero_fallback": "#1E293B"
+    },
+    "hero_image": "/static/images/categories/professional/hero.webp",
+    "hero_alt": "Hardware engineering bench with oscilloscope, logic probes, and interconnected embedded sensor boards",
+    "card_image": "/static/images/categories/professional/card.webp",
+    "card_alt": "Embedded hardware modules under oscilloscope verification at an engineering test bench",
+    "gallery": [
+      {
+        "src": "/static/images/categories/professional/gallery-1.webp",
+        "alt": "Technical specialists exchanging project findings and system notes at a conference review",
+        "caption": "Architecture & peer review"
+      },
+      {
+        "src": "/static/images/categories/professional/gallery-2.webp",
+        "alt": "Custom wire-wrap microprocessor engineering prototype board laid out cleanly for verification",
+        "caption": "Hardware systems engineering"
+      },
+      {
+        "src": "/static/images/categories/professional/gallery-3.webp",
+        "alt": "RF receiver prototype PCB resting over its printed engineering schematic",
+        "caption": "Technical specification work"
+      }
+    ],
+    "what_you_will_do": [
+      {
+        "icon": "layers",
+        "title": "Structure inventions from experience",
+        "text": "Isolate non-obvious architectural improvements from production systems into documented engineering disclosures."
+      },
+      {
+        "icon": "shield",
+        "title": "Learn IP basics",
+        "text": "Understand patentability boundaries, software/hardware claim framing, trade secrets, and workplace IP hygiene."
+      },
+      {
+        "icon": "users",
+        "title": "Get expert guidance",
+        "text": "Review problem framing, prior-art landscape, and specification drafts with experienced technical mentors."
+      }
+    ],
+    "form_hints": {
+      "intro_note": "If your employer is sponsoring cohort fees and requires a GST tax invoice, enable the Employer Sponsoring option below to enter company GSTIN and billing details.",
+      "step1_title": "Step 1: Professional & Organisation Details",
+      "step2_title": "Step 2: Technology Tracks & Cohort Preferences",
+      "interests_helper": "Choose domains most relevant to your current systems or product work.",
+      "field_hints": {
+        "organisation": {
+          "label": "Organisation",
+          "placeholder": "e.g. Bharat Electronics Ltd."
+        },
+        "designation": {
+          "placeholder": "e.g. Principal Systems Architect"
+        },
+        "domain_expertise": {
+          "placeholder": "e.g. Embedded Linux, 5G core protocols, industrial telemetry"
+        },
+        "sponsor_gstin": {
+          "placeholder": "15-character GSTIN (e.g. 06ABCDE1234F1Z5)"
+        }
+      }
+    }
+  }
+}

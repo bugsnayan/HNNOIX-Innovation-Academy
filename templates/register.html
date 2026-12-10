@@ -1,46 +1,126 @@
 {% extends "base.html" %}
 
-{% block title %}{{ category_info.title }} Registration – {{ org_name }}{% endblock %}
+{% block title %}{{ theme.display_name }} Registration – {{ org_name }}{% endblock %}
+
+{% macro render_theme_icon(icon_name) -%}
+  {% if icon_name == 'wrench' %}
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+  {% elif icon_name == 'compass' %}
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+  {% elif icon_name == 'presentation' %}
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg>
+  {% elif icon_name == 'cpu' %}
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
+  {% elif icon_name == 'book' %}
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+  {% elif icon_name == 'shield' %}
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+  {% elif icon_name == 'layers' %}
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+  {% else %}
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+  {% endif %}
+{%- endmacro %}
+
+{% set hints = theme.form_hints %}
+{% set fhints = hints.get('field_hints', {}) %}
 
 {% block content %}
-<div class="breadcrumb">
-  <a href="{{ url_for('public.index') }}">&larr; Back to Categories</a>
+<div class="cat-switch-bar">
+  <a href="{{ url_for('public.index') }}" id="switch-category-link" class="cat-switch-link">&larr; Not your category? Switch</a>
+  <span class="cat-badge-pill">{{ theme.badge_text }}</span>
 </div>
 
-<section class="form-header">
-  <p class="eyebrow">{{ category_info.programme }} &bull; {{ category_info.duration }}</p>
-  <h1>{{ category_info.title }} Registration</h1>
-  <p class="muted-text">{{ category_info.description }}</p>
+<!-- Category Hero Banner -->
+<section class="category-hero" style="background-color: {{ theme.accent.hero_fallback }};" aria-labelledby="category-hero-title">
+  <img
+    src="{{ theme.hero_image }}"
+    alt="{{ theme.hero_alt }}"
+    width="1600"
+    height="600"
+    class="category-hero-img"
+    decoding="async"
+    onerror="this.style.display='none'"
+  />
+  <div class="category-hero-scrim">
+    <div class="category-hero-top">
+      <div class="hero-kicker">
+        <span class="hero-badge">{{ theme.programme }}</span>
+        <span>{{ theme.badge_text }}</span>
+      </div>
+      <h1 id="category-hero-title">{{ theme.display_name }} Registration</h1>
+      <p class="category-hero-tagline">{{ theme.tagline }}</p>
+    </div>
 
-  <!-- Live Fee Summary Banner -->
-  <div class="programme-banner" aria-live="polite">
-    <div>
-      <span class="banner-label">Programme</span>
-      <strong>{{ category_info.programme }}</strong>
-    </div>
-    <div>
-      <span class="banner-label">Duration</span>
-      <strong>{{ category_info.duration }}</strong>
-    </div>
-    <div>
-      <span class="banner-label">Base Fee</span>
-      <strong id="fee-display" class="tabular">
-        {% if category == 'junior' %}
-          {% if values.get('student_class') in ['6', '7', '8'] %}
-            ₹{{ "{:,}".format(junior_fee_map['6-8']['fee']) }}
-          {% elif values.get('student_class') in ['9', '10', '11', '12'] %}
-            ₹{{ "{:,}".format(junior_fee_map['9-12']['fee']) }}
+    <div class="hero-metrics-strip" aria-live="polite">
+      <div>
+        <span class="hero-metric-label">Programme</span>
+        <strong class="hero-metric-val">{{ theme.programme }}</strong>
+      </div>
+      <div>
+        <span class="hero-metric-label">Duration</span>
+        <strong class="hero-metric-val">{{ theme.duration }}</strong>
+      </div>
+      <div>
+        <span class="hero-metric-label">Base Fee</span>
+        <strong id="fee-display" class="hero-metric-val tabular">
+          {% if category == 'junior' %}
+            {% if values.get('student_class') in ['6', '7', '8'] %}
+              ₹{{ "{:,}".format(junior_fee_map['6-8']['fee']) }}
+            {% elif values.get('student_class') in ['9', '10', '11', '12'] %}
+              ₹{{ "{:,}".format(junior_fee_map['9-12']['fee']) }}
+            {% else %}
+              Select class to view fee
+            {% endif %}
           {% else %}
-            Select class to view fee
+            ₹{{ "{:,}".format(programme_config['fee']) }}
           {% endif %}
-        {% else %}
-          ₹{{ "{:,}".format(programme_config['fee']) }}
-        {% endif %}
-      </strong>
+        </strong>
+      </div>
+      <div>
+        <span class="hero-metric-label">GST ({{ gst_rate | int }}% {{ gst_treatment }})</span>
+        <strong id="gst-banner-display" class="hero-metric-val tabular">Calculated at review</strong>
+      </div>
     </div>
-    <div>
-      <span class="banner-label">GST ({{ gst_rate | int }}% {{ gst_treatment }})</span>
-      <strong id="gst-banner-display" class="tabular">Calculated at review</strong>
+  </div>
+</section>
+
+<!-- Audience Context + What You Will Do + Visual Strip -->
+<section class="theme-intro-grid" aria-label="Track Overview">
+  <div class="who-panel">
+    <h2>Who this is for &amp; what you will do</h2>
+    <p class="who-summary">{{ theme.who_this_is_for }}</p>
+    <div class="what-do-grid">
+      {% for item in theme.what_you_will_do %}
+      <div class="what-do-card">
+        <span class="what-do-icon">{{ render_theme_icon(item.icon) }}</span>
+        <div>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.text }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="gallery-section">
+    <div class="gallery-strip">
+      {% for photo in theme.gallery %}
+      <figure class="gallery-figure">
+        <div class="gallery-img-wrap">
+          <img
+            src="{{ photo.src }}"
+            alt="{{ photo.alt }}"
+            width="600"
+            height="400"
+            loading="lazy"
+            decoding="async"
+            onerror="this.style.display='none'"
+          />
+        </div>
+        <figcaption>{{ photo.caption }}</figcaption>
+      </figure>
+      {% endfor %}
     </div>
   </div>
 </section>
@@ -65,6 +145,7 @@
   </li>
 </ol>
 
+<div class="reg-workspace">
 <form
   id="registration-form"
   method="POST"
@@ -88,6 +169,8 @@
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
   <input type="hidden" id="draft_token" name="draft_token" value="{{ draft_token }}" />
 
+  <div class="form-hint-banner">{{ hints.intro_note }}</div>
+
   {% if errors %}
   <div class="alert alert-error" role="alert">
     {{ errors.get('_form') or 'Please correct the highlighted fields below before submitting.' }}
@@ -98,13 +181,13 @@
 
   <!-- ==================== STEP 1: APPLICANT DETAILS ==================== -->
   <div class="wizard-panel" data-step-panel="1">
-    <h2 class="step-heading">Step 1: Applicant Details</h2>
+    <h2 class="step-heading">{{ hints.step1_title }}</h2>
 
     {% if category == 'junior' %}
     <div class="form-grid">
       <div class="form-group">
         <label for="student_full_name">Student Full Name <span class="req">*</span></label>
-        <input type="text" id="student_full_name" name="student_full_name" value="{{ values.get('student_full_name', '') }}" required />
+        <input type="text" id="student_full_name" name="student_full_name" placeholder="{{ fhints.get('student_full_name', {}).get('placeholder', '') }}" value="{{ values.get('student_full_name', '') }}" required />
         <div class="field-error" data-error-for="student_full_name">{{ errors.get('student_full_name', '') }}</div>
       </div>
 
@@ -127,20 +210,20 @@
       </div>
 
       <div class="form-group">
-        <label for="school_name">School Name <span class="req">*</span></label>
-        <input type="text" id="school_name" name="school_name" value="{{ values.get('school_name', '') }}" required />
+        <label for="school_name">{{ fhints.get('school_name', {}).get('label', 'School Name') }} <span class="req">*</span></label>
+        <input type="text" id="school_name" name="school_name" placeholder="{{ fhints.get('school_name', {}).get('placeholder', '') }}" value="{{ values.get('school_name', '') }}" required />
         <div class="field-error" data-error-for="school_name">{{ errors.get('school_name', '') }}</div>
       </div>
 
       <div class="form-group">
         <label for="city">City <span class="req">*</span></label>
-        <input type="text" id="city" name="city" value="{{ values.get('city', '') }}" required />
+        <input type="text" id="city" name="city" placeholder="{{ fhints.get('city', {}).get('placeholder', '') }}" value="{{ values.get('city', '') }}" required />
         <div class="field-error" data-error-for="city">{{ errors.get('city', '') }}</div>
       </div>
 
       <div class="form-group">
         <label for="state">State <span class="req">*</span></label>
-        <input type="text" id="state" name="state" value="{{ values.get('state', '') }}" required />
+        <input type="text" id="state" name="state" placeholder="{{ fhints.get('state', {}).get('placeholder', '') }}" value="{{ values.get('state', '') }}" required />
         <div class="field-error" data-error-for="state">{{ errors.get('state', '') }}</div>
       </div>
 
@@ -158,7 +241,7 @@
 
       <div class="form-group">
         <label for="parent_name">Parent/Guardian Name <span class="req">*</span></label>
-        <input type="text" id="parent_name" name="parent_name" value="{{ values.get('parent_name', '') }}" required />
+        <input type="text" id="parent_name" name="parent_name" placeholder="{{ fhints.get('parent_name', {}).get('placeholder', '') }}" value="{{ values.get('parent_name', '') }}" required />
         <div class="field-error" data-error-for="parent_name">{{ errors.get('parent_name', '') }}</div>
       </div>
 
@@ -176,6 +259,9 @@
       <div class="form-group">
         <label for="parent_email">Parent/Guardian Email <span class="req">*</span></label>
         <input type="email" id="parent_email" name="parent_email" value="{{ values.get('parent_email', '') }}" required />
+        {% if fhints.get('parent_email', {}).get('helper') %}
+        <div class="helper-text">{{ fhints.get('parent_email', {}).get('helper') }}</div>
+        {% endif %}
         <div class="field-error" data-error-for="parent_email">{{ errors.get('parent_email', '') }}</div>
       </div>
 
@@ -200,6 +286,9 @@
         </div>
         <div id="parent-otp-status" class="helper-text"></div>
         {% endif %}
+        {% if fhints.get('parent_mobile', {}).get('helper') %}
+        <div class="helper-text">{{ fhints.get('parent_mobile', {}).get('helper') }}</div>
+        {% endif %}
         <div class="field-error" data-error-for="parent_mobile">{{ errors.get('parent_mobile', '') }}</div>
       </div>
     </div>
@@ -220,26 +309,26 @@
       </div>
 
       <div class="form-group">
-        <label for="college_name">College / University Name <span class="req">*</span></label>
-        <input type="text" id="college_name" name="college_name" value="{{ values.get('college_name', '') }}" required />
+        <label for="college_name">{{ fhints.get('college_name', {}).get('label', 'College / University Name') }} <span class="req">*</span></label>
+        <input type="text" id="college_name" name="college_name" placeholder="{{ fhints.get('college_name', {}).get('placeholder', '') }}" value="{{ values.get('college_name', '') }}" required />
         <div class="field-error" data-error-for="college_name">{{ errors.get('college_name', '') }}</div>
       </div>
 
       <div class="form-group">
         <label for="enrolment_number">College Enrolment / ID Number <span class="req">*</span></label>
-        <input type="text" id="enrolment_number" name="enrolment_number" value="{{ values.get('enrolment_number', '') }}" required />
+        <input type="text" id="enrolment_number" name="enrolment_number" placeholder="{{ fhints.get('enrolment_number', {}).get('placeholder', '') }}" value="{{ values.get('enrolment_number', '') }}" required />
         <div class="field-error" data-error-for="enrolment_number">{{ errors.get('enrolment_number', '') }}</div>
       </div>
 
       <div class="form-group">
         <label for="course">Course (e.g. B.Tech) <span class="req">*</span></label>
-        <input type="text" id="course" name="course" value="{{ values.get('course', '') }}" required />
+        <input type="text" id="course" name="course" placeholder="{{ fhints.get('course', {}).get('placeholder', '') }}" value="{{ values.get('course', '') }}" required />
         <div class="field-error" data-error-for="course">{{ errors.get('course', '') }}</div>
       </div>
 
       <div class="form-group">
         <label for="branch">Branch <span class="req">*</span></label>
-        <input type="text" id="branch" name="branch" value="{{ values.get('branch', '') }}" required />
+        <input type="text" id="branch" name="branch" placeholder="{{ fhints.get('branch', {}).get('placeholder', '') }}" value="{{ values.get('branch', '') }}" required />
         <div class="field-error" data-error-for="branch">{{ errors.get('branch', '') }}</div>
       </div>
 
@@ -267,13 +356,13 @@
 
       <div class="form-group">
         <label for="city">City <span class="req">*</span></label>
-        <input type="text" id="city" name="city" value="{{ values.get('city', '') }}" required />
+        <input type="text" id="city" name="city" placeholder="{{ fhints.get('city', {}).get('placeholder', '') }}" value="{{ values.get('city', '') }}" required />
         <div class="field-error" data-error-for="city">{{ errors.get('city', '') }}</div>
       </div>
 
       <div class="form-group">
         <label for="state">State <span class="req">*</span></label>
-        <input type="text" id="state" name="state" value="{{ values.get('state', '') }}" required />
+        <input type="text" id="state" name="state" placeholder="{{ fhints.get('state', {}).get('placeholder', '') }}" value="{{ values.get('state', '') }}" required />
         <div class="field-error" data-error-for="state">{{ errors.get('state', '') }}</div>
       </div>
 
@@ -308,26 +397,26 @@
       </div>
 
       <div class="form-group">
-        <label for="institution">Institution <span class="req">*</span></label>
-        <input type="text" id="institution" name="institution" value="{{ values.get('institution', '') }}" required />
+        <label for="institution">{{ fhints.get('institution', {}).get('label', 'Institution') }} <span class="req">*</span></label>
+        <input type="text" id="institution" name="institution" placeholder="{{ fhints.get('institution', {}).get('placeholder', '') }}" value="{{ values.get('institution', '') }}" required />
         <div class="field-error" data-error-for="institution">{{ errors.get('institution', '') }}</div>
       </div>
 
       <div class="form-group">
         <label for="department">Department <span class="req">*</span></label>
-        <input type="text" id="department" name="department" value="{{ values.get('department', '') }}" required />
+        <input type="text" id="department" name="department" placeholder="{{ fhints.get('department', {}).get('placeholder', '') }}" value="{{ values.get('department', '') }}" required />
         <div class="field-error" data-error-for="department">{{ errors.get('department', '') }}</div>
       </div>
 
       <div class="form-group">
         <label for="designation">Designation <span class="req">*</span></label>
-        <input type="text" id="designation" name="designation" value="{{ values.get('designation', '') }}" required />
+        <input type="text" id="designation" name="designation" placeholder="{{ fhints.get('designation', {}).get('placeholder', '') }}" value="{{ values.get('designation', '') }}" required />
         <div class="field-error" data-error-for="designation">{{ errors.get('designation', '') }}</div>
       </div>
 
       <div class="form-group">
         <label for="qualification">Qualification <span class="req">*</span></label>
-        <input type="text" id="qualification" name="qualification" value="{{ values.get('qualification', '') }}" required />
+        <input type="text" id="qualification" name="qualification" placeholder="{{ fhints.get('qualification', {}).get('placeholder', '') }}" value="{{ values.get('qualification', '') }}" required />
         <div class="field-error" data-error-for="qualification">{{ errors.get('qualification', '') }}</div>
       </div>
 
@@ -351,7 +440,7 @@
 
       <div class="form-group full-width">
         <label for="research_areas">Research Areas <span class="req">*</span></label>
-        <input type="text" id="research_areas" name="research_areas" value="{{ values.get('research_areas', '') }}" required />
+        <input type="text" id="research_areas" name="research_areas" placeholder="{{ fhints.get('research_areas', {}).get('placeholder', '') }}" value="{{ values.get('research_areas', '') }}" required />
         <div class="field-error" data-error-for="research_areas">{{ errors.get('research_areas', '') }}</div>
       </div>
 
@@ -377,14 +466,14 @@
       </div>
 
       <div class="form-group">
-        <label for="organisation">Organisation <span class="req">*</span></label>
-        <input type="text" id="organisation" name="organisation" value="{{ values.get('organisation', '') }}" required />
+        <label for="organisation">{{ fhints.get('organisation', {}).get('label', 'Organisation') }} <span class="req">*</span></label>
+        <input type="text" id="organisation" name="organisation" placeholder="{{ fhints.get('organisation', {}).get('placeholder', '') }}" value="{{ values.get('organisation', '') }}" required />
         <div class="field-error" data-error-for="organisation">{{ errors.get('organisation', '') }}</div>
       </div>
 
       <div class="form-group">
         <label for="designation">Designation <span class="req">*</span></label>
-        <input type="text" id="designation" name="designation" value="{{ values.get('designation', '') }}" required />
+        <input type="text" id="designation" name="designation" placeholder="{{ fhints.get('designation', {}).get('placeholder', '') }}" value="{{ values.get('designation', '') }}" required />
         <div class="field-error" data-error-for="designation">{{ errors.get('designation', '') }}</div>
       </div>
 
@@ -413,7 +502,7 @@
 
       <div class="form-group full-width">
         <label for="domain_expertise">Domain Expertise <span class="req">*</span></label>
-        <input type="text" id="domain_expertise" name="domain_expertise" value="{{ values.get('domain_expertise', '') }}" required />
+        <input type="text" id="domain_expertise" name="domain_expertise" placeholder="{{ fhints.get('domain_expertise', {}).get('placeholder', '') }}" value="{{ values.get('domain_expertise', '') }}" required />
         <div class="field-error" data-error-for="domain_expertise">{{ errors.get('domain_expertise', '') }}</div>
       </div>
 
@@ -465,10 +554,11 @@
 
   <!-- ==================== STEP 2: INTERESTS & PREFERENCES ==================== -->
   <div class="wizard-panel" data-step-panel="2" hidden>
-    <h2 class="step-heading">Step 2: Technology Interests &amp; Cohort Preferences</h2>
+    <h2 class="step-heading">{{ hints.step2_title }}</h2>
 
     <div class="form-group full-width">
       <label>Technology Interests (Select all that apply)</label>
+      <p class="helper-text" style="margin: 0 0 8px;">{{ hints.interests_helper }}</p>
       <div class="checkbox-grid">
         {% for interest in tech_interests %}
         <label class="checkbox-item">
@@ -629,6 +719,51 @@
     </div>
   </div>
 </form>
+
+<!-- Sticky Fee & Programme Summary Sidebar -->
+<aside class="sticky-summary-rail" aria-label="Fee Summary">
+  <h2>Fee &amp; Track Summary</h2>
+  <div class="summary-box" style="margin-top: 8px;">
+    <div class="summary-row">
+      <span>Category</span>
+      <strong>{{ theme.display_name }}</strong>
+    </div>
+    <div class="summary-row">
+      <span>Programme</span>
+      <strong>{{ theme.programme }}</strong>
+    </div>
+    <div class="summary-row">
+      <span>Duration</span>
+      <strong>{{ theme.duration }}</strong>
+    </div>
+    <div class="summary-row">
+      <span>Base Fee</span>
+      <strong id="rail-fee-display" class="tabular">
+        {% if category == 'junior' %}
+          Select class (₹9,000 / ₹12,000)
+        {% else %}
+          ₹{{ "{:,}".format(programme_config['fee']) }}
+        {% endif %}
+      </strong>
+    </div>
+    <div class="summary-row">
+      <span>Discount</span>
+      <strong id="rail-discount-display" class="tabular">₹0</strong>
+    </div>
+    <div class="summary-row">
+      <span>GST ({{ gst_rate | int }}% {{ gst_treatment }})</span>
+      <strong id="rail-gst-display" class="tabular">—</strong>
+    </div>
+    <div class="summary-row summary-total">
+      <span>Total Payable</span>
+      <strong id="rail-total-display" class="tabular">—</strong>
+    </div>
+  </div>
+  <p class="muted-text" style="font-size: 0.82rem; margin-bottom: 0;">
+    Fee rates are locked onto your Registration ID on submission and settled only via Razorpay Hosted Checkout.
+  </p>
+</aside>
+</div>
 {% endblock %}
 
 {% block scripts %}

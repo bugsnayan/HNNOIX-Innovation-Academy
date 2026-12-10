@@ -24,7 +24,7 @@ GUARDIAN_RELATIONSHIPS = ["Mother", "Father", "Legal Guardian"]
 BATCH_MODES = [
     "Weekday Evening – Live Online",
     "Weekend – Live Online",
-    "Hybrid – Bengaluru Campus & Online",
+    "Hybrid – Gurugram Campus & Online",
 ]
 
 REFERRAL_SOURCES = [

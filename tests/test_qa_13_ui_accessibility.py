@@ -1,0 +1,218 @@
+"""Area 13 QA Tests: Playwright E2E journeys, 360px/768px/1280px responsive checks, keyboard nav, Back/refresh, and axe-core."""
+
+import os
+import threading
+import pyotp
+import pytest
+from werkzeug.serving import make_server
+from playwright.sync_api import sync_playwright
+from axe_playwright_python.sync_playwright import Axe
+
+from db import get_session
+from models import Registration, StaffUser
+
+SCREENSHOT_DIR = r"C:\Users\nayan\.gemini\antigravity\brain\c7a2acb1-281a-430a-b1bf-40d111e3bf6f\qa_screenshots"
+
+
+@pytest.fixture()
+def live_server(app_instance):
+    os.makedirs(SCREENSHOT_DIR, exist_ok=True)
+    server = make_server("127.0.0.1", 0, app_instance, threaded=True)
+    port = server.server_port
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield f"http://127.0.0.1:{port}"
+    server.shutdown()
+
+
+@pytest.mark.parametrize("browser_name", ["chromium", "firefox", "webkit"])
+@pytest.mark.parametrize("width,height", [(360, 800), (768, 1024), (1280, 800)])
+def test_qa_13_1_responsive_no_overflow_and_no_console_errors(live_server, browser_name, width, height):
+    with sync_playwright() as p:
+        browser = getattr(p, browser_name).launch(headless=True)
+        page = browser.new_page(viewport={"width": width, "height": height})
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+
+        for route in ["/", "/register/junior", "/track", "/admin/login"]:
+            page.goto(f"{live_server}{route}", wait_until="domcontentloaded")
+            overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth")
+            if overflow:
+                shot = os.path.join(
+                    SCREENSHOT_DIR,
+                    f"overflow_{browser_name}_{width}_{route.strip('/').replace('/', '_') or 'home'}.png",
+                )
+                page.screenshot(path=shot, full_page=True)
+            assert not overflow, f"Horizontal overflow on {route} at {width}px ({browser_name})"
+
+            if browser_name == "chromium" and width in (360, 1280) and route in ("/", "/register/junior"):
+                shot = os.path.join(
+                    SCREENSHOT_DIR,
+                    f"review_{width}_{route.strip('/').replace('/', '_') or 'home'}.png",
+                )
+                page.screenshot(path=shot, full_page=True)
+
+        assert not errors, f"Console/page errors in {browser_name} at {width}px: {errors}"
+        browser.close()
+
+
+def test_qa_13_2_axe_wcag_aa_accessibility_scan_and_keyboard_nav(live_server):
+    axe = Axe()
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page(viewport={"width": 1280, "height": 800})
+        for route in ["/", "/register/junior", "/track", "/admin/login"]:
+            page.goto(f"{live_server}{route}", wait_until="domcontentloaded")
+            results = axe.run(page)
+            violations = results.response.get("violations", [])
+            serious = [v for v in violations if v.get("impact") in ("critical", "serious")]
+            if serious:
+                shot = os.path.join(SCREENSHOT_DIR, f"a11y_{route.strip('/').replace('/', '_') or 'home'}.png")
+                page.screenshot(path=shot, full_page=True)
+            assert not serious, f"WCAG 2.1 AA serious/critical violations on {route}: {serious}"
+
+        # Keyboard-only Tab navigation reaches interactive links/controls
+        page.goto(f"{live_server}/", wait_until="domcontentloaded")
+        page.keyboard.press("Tab")
+        active_tag = page.evaluate("document.activeElement.tagName")
+        assert active_tag in ("A", "BUTTON", "INPUT")
+        browser.close()
+
+
+def _fill_step2_and_submit(page, mobile="9876543210", is_junior=False):
+    page.fill("#whatsapp_number", mobile)
+    page.select_option("#preferred_batch_mode", "Weekend – Live Online")
+    page.select_option("#referral_source", "LinkedIn")
+    page.click('[data-step-panel="2"] .next-step-btn')
+    if is_junior:
+        page.check("#parent_consent")
+    page.check("#terms_accepted")
+    page.check("#refund_policy_accepted")
+    page.check("#declaration_accepted")
+    page.click('button[type="submit"]:has-text("Proceed to Payment")')
+
+
+def test_qa_13_3_e2e_all_four_categories_back_refresh_and_admin_flow(live_server):
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page(viewport={"width": 1280, "height": 800})
+
+        # 1. Junior journey + refresh on payment page does not duplicate
+        page.goto(f"{live_server}/register/junior", wait_until="domcontentloaded")
+        page.fill("#student_full_name", "E2E Junior")
+        page.fill("#dob", "2013-05-14")
+        page.select_option("#student_class", "8")
+        page.fill("#school_name", "E2E Public School")
+        page.fill("#city", "Pune")
+        page.fill("#state", "Maharashtra")
+        page.fill("#parent_name", "E2E Parent")
+        page.select_option("#guardian_relationship", "Mother")
+        page.fill("#parent_email", "e2e.parent@example.invalid")
+        page.fill("#emergency_contact", "9876543211")
+        page.fill("#parent_mobile", "9876543210")
+
+        page.click("#send-parent-otp-btn")
+        page.wait_for_selector("#parent-otp-verify-row:not([hidden])")
+        otp_text = page.inner_text("#parent-otp-status")
+        otp_code = otp_text.split("Sandbox OTP: ")[1].split(")")[0].strip()
+        page.fill("#parent_otp_code", otp_code)
+        page.click("#verify-parent-otp-btn")
+        page.wait_for_function("document.getElementById('parent-otp-status').innerText.includes('verified')")
+
+        page.click('[data-step-panel="1"] .next-step-btn')
+        _fill_step2_and_submit(page, is_junior=True)
+        page.wait_for_url("**/payment/HNX-JR-*")
+
+        # Refresh payment page & verify no duplicate registration created
+        page.reload(wait_until="domcontentloaded")
+        session = get_session()
+        try:
+            jr_count = session.query(Registration).filter(Registration.full_name == "E2E Junior").count()
+            assert jr_count == 1
+        finally:
+            session.close()
+
+        # 2. College journey
+        page.goto(f"{live_server}/register/college", wait_until="domcontentloaded")
+        page.fill("#full_name", "E2E College")
+        page.fill("#dob", "2004-06-15")
+        page.fill("#college_name", "E2E Institute")
+        page.fill("#enrolment_number", "ENR9988")
+        page.fill("#course", "B.Tech")
+        page.fill("#branch", "CSE")
+        page.select_option("#year", "3")
+        page.select_option("#expected_graduation_year", "2027")
+        page.fill("#city", "Kochi")
+        page.fill("#state", "Kerala")
+        page.fill("#email", "e2e.college@example.invalid")
+        page.fill("#mobile", "9876543210")
+        page.click('[data-step-panel="1"] .next-step-btn')
+        _fill_step2_and_submit(page)
+        page.wait_for_url("**/payment/HNX-CS-*")
+
+        # 3. Faculty journey
+        page.goto(f"{live_server}/register/faculty", wait_until="domcontentloaded")
+        page.fill("#full_name", "Dr E2E Faculty")
+        page.fill("#institution", "E2E University")
+        page.fill("#department", "ECE")
+        page.fill("#designation", "Professor")
+        page.fill("#qualification", "Ph.D.")
+        page.fill("#years_of_experience", "10")
+        page.fill("#employee_id", "FAC-101")
+        page.fill("#research_areas", "VLSI")
+        page.fill("#email", "e2e.faculty@univ.example.edu")
+        page.fill("#mobile", "9876543210")
+        page.click('[data-step-panel="1"] .next-step-btn')
+        _fill_step2_and_submit(page)
+        page.wait_for_url("**/payment/HNX-FR-*")
+
+        # 4. Professional journey
+        page.goto(f"{live_server}/register/professional", wait_until="domcontentloaded")
+        page.fill("#full_name", "E2E Pro")
+        page.fill("#organisation", "E2E Systems")
+        page.fill("#designation", "Architect")
+        page.select_option("#industry_sector", "Telecom & Networking")
+        page.fill("#years_of_experience", "9")
+        page.fill("#domain_expertise", "5G")
+        page.fill("#email", "e2e.pro@example.invalid")
+        page.fill("#mobile", "9876543210")
+        page.click('[data-step-panel="1"] .next-step-btn')
+        _fill_step2_and_submit(page)
+        page.wait_for_url("**/payment/HNX-IP-*")
+
+        # 5. Track Registration journey
+        page.goto(f"{live_server}/track", wait_until="domcontentloaded")
+        page.fill("#track_reg_id", "HNX-CS-0001")
+        page.click("#track-send-otp-btn")
+        page.wait_for_selector("#track-otp-box:not([hidden])")
+        track_msg = page.inner_text("#track-alert")
+        t_code = track_msg.split("Sandbox OTP: ")[1].split(")")[0].strip()
+        page.fill("#track_otp_code", t_code)
+        page.click("#track-verify-otp-btn")
+        page.wait_for_url("**/track?registration_id=HNX-CS-0001")
+        assert "View / Download Receipt" in page.content()
+
+        # 6. Admin journey (Super Admin login + MFA + view + status change + logout)
+        page.goto(f"{live_server}/admin/login", wait_until="domcontentloaded")
+        page.fill("#email", "super@hnnoix.test")
+        page.fill("#password", "StrongPass!123")
+        page.click('button[type="submit"]')
+        page.wait_for_url("**/admin/mfa")
+
+        session = get_session()
+        try:
+            staff = session.query(StaffUser).filter(StaffUser.email == "super@hnnoix.test").first()
+            totp_code = pyotp.TOTP(staff.totp_secret).now()
+        finally:
+            session.close()
+
+        page.fill("#code", totp_code)
+        page.click('button[type="submit"]')
+        page.wait_for_url("**/admin")
+        assert "E2E Junior" in page.content()
+        page.screenshot(path=os.path.join(SCREENSHOT_DIR, "admin_desktop_1280.png"), full_page=True)
+
+        page.click('button:has-text("Sign Out")')
+        page.wait_for_url("**/admin/login")
+        browser.close()

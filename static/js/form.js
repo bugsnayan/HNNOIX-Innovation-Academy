@@ -35,7 +35,9 @@
   function goToStep(stepNum) {
     currentStep = stepNum;
     panels.forEach((p) => {
-      p.hidden = Number(p.dataset.stepPanel) !== stepNum;
+      const active = Number(p.dataset.stepPanel) === stepNum;
+      p.hidden = !active;
+      p.classList.toggle("is-entering", active);
     });
     indicators.forEach((ind) => {
       const idx = Number(ind.dataset.stepIndicator);
@@ -123,6 +125,12 @@
     if (baseFee === null) {
       if (feeDisplay) feeDisplay.textContent = "Select class to view fee";
       if (gstBannerDisplay) gstBannerDisplay.textContent = "Select class first";
+      const rFee = document.getElementById("rail-fee-display");
+      const rGst = document.getElementById("rail-gst-display");
+      const rTot = document.getElementById("rail-total-display");
+      if (rFee) rFee.textContent = "Select class (₹9,000 / ₹12,000)";
+      if (rGst) rGst.textContent = "Pending class selection";
+      if (rTot) rTot.textContent = "Pending class selection";
       return;
     }
 
@@ -140,6 +148,15 @@
 
     if (feeDisplay) feeDisplay.textContent = "₹" + baseFee.toLocaleString("en-IN");
     if (gstBannerDisplay) gstBannerDisplay.textContent = "₹" + gstAmount.toLocaleString("en-IN");
+
+    const rFee = document.getElementById("rail-fee-display");
+    const rDisc = document.getElementById("rail-discount-display");
+    const rGst = document.getElementById("rail-gst-display");
+    const rTot = document.getElementById("rail-total-display");
+    if (rFee) rFee.textContent = "₹" + baseFee.toLocaleString("en-IN");
+    if (rDisc) rDisc.textContent = appliedDiscount > 0 ? "-₹" + appliedDiscount.toLocaleString("en-IN") : "₹0";
+    if (rGst) rGst.textContent = "₹" + gstAmount.toLocaleString("en-IN");
+    if (rTot) rTot.textContent = "₹" + total.toLocaleString("en-IN");
 
     const sBase = document.getElementById("summary-base-fee");
     const sDisc = document.getElementById("summary-discount");
@@ -680,4 +697,34 @@
       goToStep(3);
     }
   });
+  // Also handle unset class for sticky rail
+  if (category === "junior" && classSelect && !classSelect.value) {
+    const rFee = document.getElementById("rail-fee-display");
+    const rGst = document.getElementById("rail-gst-display");
+    const rTot = document.getElementById("rail-total-display");
+    if (rFee) rFee.textContent = "Select class (₹9,000 / ₹12,000)";
+    if (rGst) rGst.textContent = "Pending class selection";
+    if (rTot) rTot.textContent = "Pending class selection";
+  }
+
+  // Warn user on "Not your category? Switch" if any non-default inputs exist
+  let isFormDirty = false;
+  form.addEventListener("input", () => {
+    isFormDirty = true;
+  });
+  form.addEventListener("change", () => {
+    isFormDirty = true;
+  });
+
+  const switchLink = document.getElementById("switch-category-link");
+  if (switchLink) {
+    switchLink.addEventListener("click", (event) => {
+      if (isFormDirty) {
+        const ok = window.confirm(
+          "You have unsaved entries in this registration form. Leave this category and return to the chooser?"
+        );
+        if (!ok) event.preventDefault();
+      }
+    });
+  }
 })();

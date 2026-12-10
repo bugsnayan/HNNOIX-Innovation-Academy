@@ -56,10 +56,10 @@ class Config:
     # Brand & Institutional Contact (configurable placeholders)
     ORG_NAME = os.environ.get("ORG_NAME", "HNNOIX Innovation Academy")
     SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL", "admissions@hnnoix.org")
-    SUPPORT_PHONE = os.environ.get("SUPPORT_PHONE", "+91-80-4000-1200")
+    SUPPORT_PHONE = os.environ.get("SUPPORT_PHONE", "+91-124-4000-1200")
     ORG_ADDRESS = os.environ.get(
         "ORG_ADDRESS",
-        "HNNOIX Research & Innovation Campus, Bengaluru, Karnataka 560001, India",
+        "Gurugram, Haryana, India",
     )
     BRAND_PRIMARY_HEX = os.environ.get("BRAND_PRIMARY_HEX", "#0B2545")
     BRAND_ACCENT_HEX = os.environ.get("BRAND_ACCENT_HEX", "#C26D1F")
