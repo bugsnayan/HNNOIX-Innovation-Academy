@@ -1,6 +1,10 @@
 {% extends "base.html" %}
+{% from "_back_btn.html" import back_button %}
 {% block title %}Track My Registration – {{ org_name }}{% endblock %}
 {% block content %}
+<div class="page-back-row">
+  {{ back_button(variant='circle', accent='navy', href=url_for('public.index'), title_text='Back', aria_label_text='Go back', history_back=true) }}
+</div>
 <section class="page-intro">
   <h1>Track My Registration</h1>
   <p>Enter your Registration ID and verify via one-time passcode (OTP) to check live status, retry pending payments, or download your fee receipt.</p>

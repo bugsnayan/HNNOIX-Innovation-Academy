@@ -1,7 +1,10 @@
 {% extends "base.html" %}
+{% from "_back_btn.html" import back_button %}
 {% block title %}Privacy Policy – {{ org_name }}{% endblock %}
 {% block content %}
-<div class="breadcrumb"><a href="{{ url_for('public.index') }}">&larr; Back to Home</a></div>
+<div class="page-back-row">
+  {{ back_button(variant='circle', accent='navy', href=url_for('public.index'), title_text='Back', aria_label_text='Go back', history_back=true) }}
+</div>
 <article class="card-panel policy-doc">
   <span class="badge">Policy Version v1.0</span>
   <h1>Privacy Policy</h1>

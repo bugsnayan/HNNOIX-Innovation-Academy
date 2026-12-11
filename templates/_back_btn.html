@@ -1,0 +1,42 @@
+{% macro back_button(
+  variant='pill',
+  accent='category',
+  label='Not your category? Switch',
+  href='/',
+  btn_id='',
+  title_text='Back',
+  aria_label_text='Go back',
+  history_back=false
+) -%}
+  {% set accent_cls = 'ui-back-btn--navy' if accent == 'navy' else 'ui-back-btn--category' %}
+  {% set variant_cls = 'ui-back-btn--circle' if variant == 'circle' else 'ui-back-btn--pill cat-switch-btn' %}
+  {% set nav_cls = 'js-history-back' if history_back else '' %}
+  <a
+    href="{{ href }}"
+    {% if btn_id %}id="{{ btn_id }}"{% endif %}
+    class="ui-back-btn {{ variant_cls }} {{ accent_cls }}{% if nav_cls %} {{ nav_cls }}{% endif %}"
+    aria-label="{{ aria_label_text }}"
+    title="{{ title_text }}"
+  >
+    <span class="ui-back-circle{% if variant == 'pill' %} cat-switch-circle{% endif %}" aria-hidden="true">
+      <svg
+        class="ui-back-arrow{% if variant == 'pill' %} cat-switch-arrow{% endif %}"
+        width="{{ 18 if variant == 'circle' else 16 }}"
+        height="{{ 18 if variant == 'circle' else 16 }}"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m12 19-7-7 7-7" />
+        <path d="M19 12H5" />
+      </svg>
+    </span>
+    {% if variant == 'pill' and label %}
+    <span class="ui-back-label cat-switch-label">{{ label }}</span>
+    {% endif %}
+  </a>
+{%- endmacro %}

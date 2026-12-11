@@ -31,12 +31,13 @@ def test_category_page_loads_own_theme_image_accent_and_wording(client, slug):
         assert item["caption"] in page_text
     assert "Not your category? Switch" in page_text
     assert 'id="switch-category-link"' in raw_html
-    assert 'class="cat-switch-btn"' in raw_html
+    assert "ui-back-btn--pill" in raw_html
+    assert "cat-switch-btn" in raw_html
     assert 'href="/"' in raw_html
     assert 'aria-label="Not your category? Switch – Go back to choose a different registration category"' in page_text
     assert 'title="Go back to choose a different registration category"' in page_text
-    assert 'class="cat-switch-circle"' in raw_html
-    assert 'stroke-width="2.25"' in raw_html
+    assert 'class="ui-back-circle cat-switch-circle"' in raw_html
+    assert 'stroke-width="2"' in raw_html
     assert "← Not your category? Switch" not in page_text
 
     # Audience-specific copy and form hints
@@ -46,6 +47,21 @@ def test_category_page_loads_own_theme_image_accent_and_wording(client, slug):
     assert theme["form_hints"]["intro_note"] in page_text
     for pt in theme["what_you_will_do"]:
         assert pt["title"] in page_text
+
+
+@pytest.mark.parametrize("route", ["/privacy", "/terms", "/refund-policy", "/track"])
+def test_policy_and_track_pages_render_circle_back_button(client, route):
+    """Policy and tracking pages render the shared navy circled back button with / fallback."""
+    resp = client.get(route)
+    assert resp.status_code == 200
+    raw = resp.data.decode("utf-8")
+    assert "ui-back-btn--circle" in raw
+    assert "ui-back-btn--navy" in raw
+    assert "js-history-back" in raw
+    assert 'href="/"' in raw
+    assert 'aria-label="Go back"' in raw
+    assert 'title="Back"' in raw
+    assert "<svg" in raw
 
 
 @pytest.mark.parametrize("bad_slug", ["unknown", "school", "postdoc", "vip-track", "123"])

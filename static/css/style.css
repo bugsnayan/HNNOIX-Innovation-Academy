@@ -1670,75 +1670,141 @@ select {
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 18px;
+  gap: 10px;
+  margin-bottom: 16px;
 }
 
-.cat-switch-btn {
+.page-back-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+/* Shared Back Button System (Category Pill & Policy/Track Circle) */
+.ui-back-btn {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  padding: 8px 16px;
-  border-radius: 9999px;
-  background: var(--color-accent-soft, #f8fafc);
-  border: 1px solid var(--color-border-strong);
-  color: var(--color-accent-ink, var(--color-primary));
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    color 180ms ease-out,
+    transform 180ms ease-out;
 }
 
-.cat-switch-circle {
+.ui-back-btn--category {
+  --back-accent: var(--color-accent);
+  --back-accent-ink: var(--color-accent-ink);
+  --back-accent-hover: var(--color-accent-hover);
+  --back-soft: var(--color-accent-soft, #f8fafc);
+  --back-ring: color-mix(in srgb, var(--color-accent) 15%, transparent);
+}
+
+.ui-back-btn--navy {
+  --back-accent: var(--color-primary, #0b2545);
+  --back-accent-ink: var(--color-primary, #0b2545);
+  --back-accent-hover: var(--color-primary-hover, #081a33);
+  --back-soft: #ffffff;
+  --back-ring: rgba(11, 37, 69, 0.15);
+}
+
+.ui-back-btn--pill {
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 14px 4px 4px;
+  border-radius: 9999px;
+  background: var(--back-soft);
+  border: 1px solid var(--color-border-strong);
+  color: var(--back-accent-ink, var(--color-primary));
+}
+
+.ui-back-btn--circle {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin: -4px 0 -4px -4px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  justify-content: center;
+  color: var(--back-accent-ink, var(--color-primary));
+}
+
+.ui-back-circle {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
   border-radius: 50%;
-  border: 2px solid var(--color-accent);
   background: #ffffff;
-  color: var(--color-accent-ink, var(--color-accent));
+  color: var(--back-accent-ink, var(--back-accent));
   flex-shrink: 0;
-  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    color 180ms ease-out,
+    box-shadow 180ms ease-out;
 }
 
-.cat-switch-arrow {
+.ui-back-btn--pill .ui-back-circle {
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--back-accent);
+}
+
+.ui-back-btn--circle .ui-back-circle {
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--back-accent);
+}
+
+.ui-back-arrow {
   display: block;
-  transition: transform 180ms ease;
+  transition: transform 180ms ease-out;
 }
 
-.cat-switch-label {
-  font-size: 1rem;
+.ui-back-label {
+  font-size: 0.875rem;
   font-weight: 600;
-  line-height: 1.3;
-  color: var(--color-accent-ink, var(--color-primary));
+  line-height: 1.25;
+  color: var(--back-accent-ink, var(--color-primary));
+  transition: color 180ms ease-out;
 }
 
-.cat-switch-btn:hover {
-  border-color: var(--color-accent);
+@media (hover: hover) {
+  .ui-back-btn--pill:hover {
+    border-color: var(--back-accent);
+  }
+  .ui-back-btn:hover .ui-back-circle {
+    background: var(--back-accent);
+    border-color: var(--back-accent);
+    color: #ffffff;
+    box-shadow: 0 0 0 4px var(--back-ring);
+  }
+  .ui-back-btn:hover .ui-back-arrow {
+    transform: translateX(-3px);
+  }
+  .ui-back-btn--pill:hover .ui-back-label {
+    color: var(--back-accent-hover);
+  }
 }
 
-.cat-switch-btn:hover .cat-switch-circle {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
+.ui-back-btn:active {
+  transform: scale(0.96);
+}
+
+.ui-back-btn:active .ui-back-circle {
+  background: var(--back-accent-hover);
+  border-color: var(--back-accent-hover);
   color: #ffffff;
 }
 
-.cat-switch-btn:hover .cat-switch-arrow {
-  transform: translateX(-3px);
-}
-
-.cat-switch-btn:active .cat-switch-circle {
-  background: var(--color-accent-hover);
-  border-color: var(--color-accent-hover);
-  color: #ffffff;
-}
-
-.cat-switch-btn:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
+.ui-back-btn:focus-visible {
+  outline: 2px solid var(--back-accent);
+  outline-offset: 2px;
 }
 
 @media (max-width: 640px) {
@@ -1747,22 +1813,28 @@ select {
     align-items: flex-start;
     gap: 10px;
   }
-  .cat-switch-btn {
+  .ui-back-btn--pill {
     max-width: 100%;
   }
-  .cat-switch-circle {
-    width: 48px;
-    height: 48px;
+  .ui-back-btn--pill .ui-back-circle {
+    width: 36px;
+    height: 36px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cat-switch-btn,
-  .cat-switch-circle,
-  .cat-switch-arrow {
-    transition: none;
+  .ui-back-btn,
+  .ui-back-circle,
+  .ui-back-arrow,
+  .ui-back-label {
+    transition:
+      background-color 180ms ease-out,
+      border-color 180ms ease-out,
+      color 180ms ease-out,
+      box-shadow 180ms ease-out;
   }
-  .cat-switch-btn:hover .cat-switch-arrow {
+  .ui-back-btn:hover .ui-back-arrow,
+  .ui-back-btn:active {
     transform: none;
   }
 }

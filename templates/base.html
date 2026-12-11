@@ -77,6 +77,18 @@
     </div>
   </footer>
 
+  <script>
+    document.addEventListener("click", function (e) {
+      var backLink = e.target.closest("a.js-history-back");
+      if (!backLink) return;
+      try {
+        if (document.referrer && new URL(document.referrer).origin === window.location.origin && window.history.length > 1) {
+          e.preventDefault();
+          window.history.back();
+        }
+      } catch (err) {}
+    });
+  </script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

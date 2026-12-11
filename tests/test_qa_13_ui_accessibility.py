@@ -327,7 +327,7 @@ def test_qa_13_5_category_back_button_layout_contrast_keyboard_and_guard(live_se
                     const sw = document.documentElement.scrollWidth;
                     const cw = document.documentElement.clientWidth;
                     const btn = document.getElementById('switch-category-link');
-                    const circle = btn.querySelector('.cat-switch-circle');
+                    const circle = btn.querySelector('.ui-back-circle');
                     const hero = document.querySelector('.category-hero');
                     const badge = document.querySelector('.cat-badge-pill');
                     const hdr = document.querySelector('.site-header');
@@ -352,8 +352,9 @@ def test_qa_13_5_category_back_button_layout_contrast_keyboard_and_guard(live_se
                     };
                 }""")
                 assert metrics["sw"] <= metrics["cw"], f"Overflow on {slug} at {width}px: {metrics}"
-                assert metrics["btnW"] >= 44 and metrics["btnH"] >= 48
-                expected_circle = 48 if width <= 640 else 44
+                min_h = 44 if width <= 640 else 36
+                assert metrics["btnW"] >= 44 and metrics["btnH"] >= min_h
+                expected_circle = 36 if width <= 640 else 32
                 assert metrics["circleW"] == expected_circle and metrics["circleH"] == expected_circle
                 assert metrics["heroLeftDiff"] <= 1
                 assert not metrics["overlapHero"]
@@ -393,4 +394,69 @@ def test_qa_13_5_category_back_button_layout_contrast_keyboard_and_guard(live_se
         page.wait_for_url(f"{live_server}/")
 
         page.close()
+        browser.close()
+
+
+def test_qa_13_6_policy_and_track_circle_back_button_and_history(live_server):
+    """Verify circled navy back button on /privacy, /terms, /refund-policy, and /track: sizes, AA contrast, keyboard Enter, and history vs / fallback."""
+    axe = Axe()
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+
+        for route in ("/privacy", "/terms", "/refund-policy", "/track"):
+            for width in (360, 768, 1280):
+                page = browser.new_page(viewport={"width": width, "height": 900})
+                page.goto(f"{live_server}{route}", wait_until="load")
+                metrics = page.evaluate("""() => {
+                    const sw = document.documentElement.scrollWidth;
+                    const cw = document.documentElement.clientWidth;
+                    const btn = document.querySelector('a.ui-back-btn--circle');
+                    const vis = btn.querySelector('.ui-back-circle');
+                    const nextBlock = document.querySelector('.page-back-row').nextElementSibling;
+                    const br = btn.getBoundingClientRect();
+                    const vr = vis.getBoundingClientRect();
+                    const nr = nextBlock.getBoundingClientRect();
+                    const hdr = document.querySelector('.site-header').getBoundingClientRect();
+                    return {
+                        sw, cw,
+                        href: btn.getAttribute('href'),
+                        tapW: Math.round(br.width),
+                        tapH: Math.round(br.height),
+                        circleW: Math.round(vr.width),
+                        circleH: Math.round(vr.height),
+                        leftDiff: Math.round(Math.abs(vr.left - nr.left)),
+                        bottomSpace: Math.round(nr.top - vr.bottom),
+                        overlapsHeader: vr.top < hdr.bottom - 0.5,
+                        overlapsNext: vr.bottom > nr.top + 0.5,
+                    };
+                }""")
+                assert metrics["sw"] <= metrics["cw"], f"Overflow on {route} at {width}px: {metrics}"
+                assert metrics["href"] == "/"
+                assert metrics["tapW"] >= 44 and metrics["tapH"] >= 44
+                assert metrics["circleW"] == 36 and metrics["circleH"] == 36
+                assert metrics["leftDiff"] <= 1
+                assert metrics["bottomSpace"] >= 20
+                assert not metrics["overlapsHeader"] and not metrics["overlapsNext"]
+                page.close()
+
+            # WCAG AA contrast & keyboard Enter on each route (direct load -> fallback /)
+            page = browser.new_page(viewport={"width": 1280, "height": 900})
+            page.goto(f"{live_server}{route}", wait_until="load")
+            res = axe.run(page)
+            serious = [v for v in res.response.get("violations", []) if v.get("impact") in ("critical", "serious")]
+            assert not serious, f"AA violation on {route}: {serious}"
+            page.focus("a.ui-back-btn--circle")
+            page.keyboard.press("Enter")
+            page.wait_for_url(f"{live_server}/")
+            page.close()
+
+        # In-site referrer uses history.back() to return to caller page cleanly
+        page = browser.new_page(viewport={"width": 1280, "height": 900})
+        page.goto(f"{live_server}/register/junior", wait_until="load")
+        page.click("footer a[href='/privacy']")
+        page.wait_for_url(f"{live_server}/privacy")
+        page.click("a.ui-back-btn--circle")
+        page.wait_for_url(f"{live_server}/register/junior")
+        page.close()
+
         browser.close()
