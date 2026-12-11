@@ -311,3 +311,86 @@ def test_qa_13_4_home_card_bounds_and_track_entry_points(live_server):
 
         page.close()
         browser.close()
+
+
+def test_qa_13_5_category_back_button_layout_contrast_keyboard_and_guard(live_server):
+    """Verify reusable pill back button on all 4 category pages: tap size, no overlap, AA contrast, keyboard Enter, and in-page leave guard."""
+    axe = Axe()
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+
+        for slug in ("junior", "college", "faculty", "professional"):
+            for width in (360, 768, 1280):
+                page = browser.new_page(viewport={"width": width, "height": 900})
+                page.goto(f"{live_server}/register/{slug}", wait_until="load")
+                metrics = page.evaluate("""() => {
+                    const sw = document.documentElement.scrollWidth;
+                    const cw = document.documentElement.clientWidth;
+                    const btn = document.getElementById('switch-category-link');
+                    const circle = btn.querySelector('.cat-switch-circle');
+                    const hero = document.querySelector('.category-hero');
+                    const badge = document.querySelector('.cat-badge-pill');
+                    const hdr = document.querySelector('.site-header');
+                    const br = btn.getBoundingClientRect();
+                    const cr = circle.getBoundingClientRect();
+                    const hr = hero.getBoundingClientRect();
+                    const bdr = badge.getBoundingClientRect();
+                    const hdrr = hdr.getBoundingClientRect();
+                    const overlaps = (a, b) => !(a.right <= b.left + 0.5 || a.left >= b.right - 0.5 || a.bottom <= b.top + 0.5 || a.top >= b.bottom - 0.5);
+                    return {
+                        sw, cw,
+                        btnW: Math.round(br.width),
+                        btnH: Math.round(br.height),
+                        circleW: Math.round(cr.width),
+                        circleH: Math.round(cr.height),
+                        heroGap: Math.round(hr.top - br.bottom),
+                        heroLeftDiff: Math.round(Math.abs(br.left - hr.left)),
+                        overlapHero: overlaps(br, hr),
+                        overlapBadge: overlaps(br, bdr),
+                        overlapHeader: overlaps(br, hdrr),
+                        badgeBelowOnMobile: bdr.top >= br.bottom - 0.5,
+                    };
+                }""")
+                assert metrics["sw"] <= metrics["cw"], f"Overflow on {slug} at {width}px: {metrics}"
+                assert metrics["btnW"] >= 44 and metrics["btnH"] >= 48
+                expected_circle = 48 if width <= 640 else 44
+                assert metrics["circleW"] == expected_circle and metrics["circleH"] == expected_circle
+                assert metrics["heroLeftDiff"] <= 1
+                assert not metrics["overlapHero"]
+                assert not metrics["overlapBadge"]
+                assert not metrics["overlapHeader"]
+                if width == 360:
+                    assert metrics["badgeBelowOnMobile"]
+                page.close()
+
+            # WCAG AA scan on each category page
+            page = browser.new_page(viewport={"width": 1280, "height": 900})
+            page.goto(f"{live_server}/register/{slug}", wait_until="load")
+            res = axe.run(page)
+            serious = [v for v in res.response.get("violations", []) if v.get("impact") in ("critical", "serious")]
+            assert not serious, f"AA violation on /register/{slug}: {serious}"
+            page.close()
+
+        # Keyboard Tab + Enter navigates cleanly when form is unmodified
+        page = browser.new_page(viewport={"width": 1280, "height": 900})
+        page.goto(f"{live_server}/register/junior", wait_until="load")
+        page.focus("#switch-category-link")
+        page.keyboard.press("Enter")
+        page.wait_for_url(f"{live_server}/")
+
+        # Unsaved form changes show in-page Stay/Leave confirmation without alert/confirm
+        page.goto(f"{live_server}/register/junior", wait_until="load")
+        page.fill("#student_full_name", "Aarav Verma")
+        page.click("#switch-category-link")
+        assert page.is_visible("#leave-confirm-dialog")
+        assert "You have unsaved details. Leave this page?" in page.inner_text("#leave-confirm-dialog")
+        page.click("#leave-stay-btn")
+        assert not page.is_visible("#leave-confirm-dialog")
+        assert "/register/junior" in page.url
+
+        page.click("#switch-category-link")
+        page.click("#leave-confirm-btn")
+        page.wait_for_url(f"{live_server}/")
+
+        page.close()
+        browser.close()

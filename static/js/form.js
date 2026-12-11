@@ -714,13 +714,34 @@
   });
 
   const switchLink = document.getElementById("switch-category-link");
+  const leaveDialog = document.getElementById("leave-confirm-dialog");
+  const leaveStayBtn = document.getElementById("leave-stay-btn");
+
+  function closeLeaveDialog() {
+    if (!leaveDialog) return;
+    leaveDialog.hidden = true;
+    if (switchLink) switchLink.focus();
+  }
+
   if (switchLink) {
     switchLink.addEventListener("click", (event) => {
-      if (isFormDirty) {
-        const ok = window.confirm(
-          "You have unsaved entries in this registration form. Leave this category and return to the chooser?"
-        );
-        if (!ok) event.preventDefault();
+      if (isFormDirty && leaveDialog) {
+        event.preventDefault();
+        leaveDialog.hidden = false;
+        if (leaveStayBtn) leaveStayBtn.focus();
+      }
+    });
+  }
+  if (leaveStayBtn) {
+    leaveStayBtn.addEventListener("click", closeLeaveDialog);
+  }
+  if (leaveDialog) {
+    leaveDialog.addEventListener("click", (event) => {
+      if (event.target === leaveDialog) closeLeaveDialog();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !leaveDialog.hidden) {
+        closeLeaveDialog();
       }
     });
   }

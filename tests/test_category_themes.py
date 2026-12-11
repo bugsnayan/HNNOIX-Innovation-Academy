@@ -24,12 +24,20 @@ def test_category_page_loads_own_theme_image_accent_and_wording(client, slug):
     assert f'data-theme="{slug}"' in raw_html
     assert f'--color-accent: {theme["accent"]["hex"]}' in raw_html
 
-    # Hero & gallery images + switch link
+    # Hero & gallery images + reusable pill back button linking to /
     assert theme["hero_image"] in raw_html
     for item in theme["gallery"]:
         assert item["src"] in raw_html
         assert item["caption"] in page_text
     assert "Not your category? Switch" in page_text
+    assert 'id="switch-category-link"' in raw_html
+    assert 'class="cat-switch-btn"' in raw_html
+    assert 'href="/"' in raw_html
+    assert 'aria-label="Not your category? Switch – Go back to choose a different registration category"' in page_text
+    assert 'title="Go back to choose a different registration category"' in page_text
+    assert 'class="cat-switch-circle"' in raw_html
+    assert 'stroke-width="2.25"' in raw_html
+    assert "← Not your category? Switch" not in page_text
 
     # Audience-specific copy and form hints
     assert theme["badge_text"] in page_text
