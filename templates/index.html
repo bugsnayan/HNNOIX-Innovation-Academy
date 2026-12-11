@@ -4,39 +4,46 @@
 
 {% block content %}
 <!-- Institutional Overview -->
-<section class="hero-band">
+<section class="hero-band" aria-label="Programme overview and registration tracking">
   <div class="hero-copy">
     <p class="eyebrow">Academic Cohort Admissions &bull; 3-Month Structured Programme</p>
     <h1>Inventor Registration Portal</h1>
     <p class="lead-text">
       Apply to the <strong>Junior Inventor Initiative</strong> (Classes 6–12) or the
-      <strong>Certified Inventor Fellowship</strong> (College, Faculty, and Industry tracks).
-      Participants complete guided technical problem-solving, hardware/software prototyping,
-      and documented design reviews across 12 structured weeks.
+      <strong>Certified Inventor Fellowship</strong> (College, Faculty, and Industry tracks) across 12 structured weeks of technical prototyping and review.
     </p>
   </div>
-  <div class="hero-meta-panel">
+
+  <div class="hero-facts-row" aria-label="Programme key facts">
     <div class="meta-stat">
       <span class="meta-label">Cohort Duration</span>
-      <strong>3 Months (12 Weeks)</strong>
+      <strong><span class="nbr">3 Months</span> (<span class="nbr">12 Weeks</span>)</strong>
     </div>
     <div class="meta-stat">
       <span class="meta-label">Fee Range</span>
-      <strong>₹9,000 – ₹30,000</strong>
+      <strong><span class="nbr">{{ fee_range_label }}</span></strong>
     </div>
     <div class="meta-stat">
-      <span class="meta-label">Tax Rule (Configurable)</span>
-      <strong>{{ gst_rate }}% GST ({{ gst_treatment | title }})</strong>
+      <span class="meta-label">Tax Rule</span>
+      <strong>{{ gst_rate }}% GST {{ gst_treatment | title }}</strong>
     </div>
-    <div class="meta-stat">
-      <span class="meta-label">Already Registered?</span>
-      <a href="{{ url_for('public.track_registration_page') }}" class="text-link">Track status &amp; download receipt &rarr;</a>
-    </div>
+  </div>
+
+  <div class="hero-track-panel">
+    <span class="meta-label hero-track-eyebrow">Already registered?</span>
+    <p class="hero-track-note">Check application status, retry payment, or download your fee receipt.</p>
+    <a href="{{ url_for('public.track_registration_page') }}" class="btn btn-track-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/>
+        <path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/>
+      </svg>
+      <span>Track status &amp; download receipt &rarr;</span>
+    </a>
   </div>
 </section>
 
 <!-- Category Selection (Preserves 4 direct category routes) -->
-<section class="section-block" aria-labelledby="categories-heading">
+<section class="section-block section-categories" aria-labelledby="categories-heading">
   <div class="section-head">
     <h2 id="categories-heading">1. Select Your Registration Category</h2>
     <p class="muted-text">Choose the track matching your current academic or professional status.</p>
@@ -50,45 +57,53 @@
       class="category-card"
       style="{% if ct %}--card-accent: {{ ct.accent.hex }}; --card-accent-hover: {{ ct.accent.hover_hex }}; --card-ink: {{ ct.accent.ink_hex }}; --card-fallback: {{ ct.accent.hero_fallback }};{% endif %}"
     >
-      {% if ct and ct.card_image %}
       <div class="category-card-thumb">
+        {% if ct and ct.card_image %}
         <img
           src="{{ ct.card_image }}"
           alt="{{ ct.card_alt }}"
           width="800"
           height="533"
-          loading="lazy"
           decoding="async"
           onerror="this.style.display='none'"
         />
+        {% endif %}
       </div>
-      {% endif %}
-      <div class="category-card-body">
-        <div class="card-top">
-          <div class="category-card-badges">
-            <span class="badge">{{ cat.programme }}</span>
-            {% if ct and ct.badge_text %}
-            <span class="card-audience-tag">{{ ct.badge_text }}</span>
+
+      <div class="category-card-badges">
+        <span class="badge">{{ cat.programme }}</span>
+        {% if ct and ct.badge_text %}
+        <span class="card-audience-tag">{{ ct.badge_text | replace('6–12', '<span class="nbr">6–12</span>') | replace('1–5', '<span class="nbr">1–5</span>') | safe }}</span>
+        {% endif %}
+      </div>
+
+      <div class="card-title-group">
+        <h3>{{ cat.title }}</h3>
+        <p class="card-desc">{{ cat.description }}</p>
+      </div>
+
+      <div class="card-meta">
+        <div class="meta-row">
+          <span class="meta-key">Eligibility</span>
+          <strong class="meta-val">{% if key == 'junior' %}<span class="nbr">{{ cat.eligibility }}</span>{% else %}{{ cat.eligibility }}{% endif %}</strong>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">Duration</span>
+          <strong class="meta-val"><span class="nbr">{{ cat.duration }}</span></strong>
+        </div>
+        <div class="meta-row meta-row-fee">
+          <span class="meta-key">Base Fee</span>
+          <span class="meta-val-group">
+            <strong class="meta-val tabular"><span class="nbr">{{ fee_labels.get(key, '') }}</span></strong>
+            {% if fee_subnotes.get(key) %}
+            <span class="meta-subnote">By class (<span class="nbr">6–8</span> / <span class="nbr">9–12</span>)</span>
             {% endif %}
-          </div>
-          <h3>{{ cat.title }}</h3>
-          <p class="card-desc">{{ ct.tagline if ct else cat.description }}</p>
+          </span>
         </div>
-        <div class="card-meta">
-          <div class="meta-row">
-            <span>Eligibility</span>
-            <strong>{{ cat.eligibility }}</strong>
-          </div>
-          <div class="meta-row">
-            <span>Duration</span>
-            <strong>{{ cat.duration }}</strong>
-          </div>
-          <div class="meta-row">
-            <span>Base Fee</span>
-            <strong class="tabular">{{ fee_labels.get(key, '') }}</strong>
-          </div>
-          <span class="btn btn-primary card-cta">Begin {{ cat.title }} Application &rarr;</span>
-        </div>
+      </div>
+
+      <div class="card-cta-wrap">
+        <span class="btn btn-primary card-cta">Apply Now &rarr;</span>
       </div>
     </a>
     {% endfor %}
@@ -128,7 +143,15 @@
   </div>
   <div class="card-panel table-card">
     <div class="table-responsive">
-      <table class="admin-table">
+      <table class="admin-table comparison-table">
+        <colgroup>
+          <col style="width: 17%;" />
+          <col style="width: 17%;" />
+          <col style="width: 18%;" />
+          <col style="width: 10%;" />
+          <col style="width: 18%;" />
+          <col style="width: 20%;" />
+        </colgroup>
         <thead>
           <tr>
             <th>Category</th>
@@ -140,38 +163,24 @@
           </tr>
         </thead>
         <tbody>
+          {% for row in comparison_rows %}
           <tr>
-            <td><strong>Junior Inventor</strong></td>
-            <td>Junior Inventor Initiative</td>
-            <td>School Students (Class 6–12)</td>
-            <td>3 months</td>
-            <td class="tabular">Class 6–8: ₹9,000<br />Class 9–12: ₹12,000</td>
-            <td>Parent/guardian mobile OTP &amp; consent</td>
+            <td class="col-category"><strong>{{ row.category }}</strong></td>
+            <td class="col-programme">{{ row.programme }}</td>
+            <td class="col-eligibility"><span class="nbr">{{ row.eligibility }}</span></td>
+            <td class="col-duration"><span class="nbr">{{ row.duration }}</span></td>
+            <td class="col-fee tabular">
+              <div class="fee-stack">
+                {% for tier in row.fees %}
+                <div class="fee-line">
+                  {% if tier.label %}<span class="fee-tier-label nbr">{{ tier.label }}</span> {% endif %}<strong class="fee-amount nbr">{{ tier.amount }}</strong>
+                </div>
+                {% endfor %}
+              </div>
+            </td>
+            <td class="col-verification">{{ row.verification }}</td>
           </tr>
-          <tr>
-            <td><strong>College Student</strong></td>
-            <td>Certified Inventor Fellowship</td>
-            <td>UG / PG Students (Years 1–5)</td>
-            <td>3 months</td>
-            <td class="tabular">₹18,000</td>
-            <td>College enrolment number &amp; ID upload</td>
-          </tr>
-          <tr>
-            <td><strong>Faculty / Researcher</strong></td>
-            <td>Certified Inventor Fellowship</td>
-            <td>Faculty &amp; Research Scholars</td>
-            <td>3 months</td>
-            <td class="tabular">₹24,000</td>
-            <td>Employee ID or institutional email</td>
-          </tr>
-          <tr>
-            <td><strong>Industry Professional</strong></td>
-            <td>Certified Inventor Fellowship</td>
-            <td>Working Professionals</td>
-            <td>3 months</td>
-            <td class="tabular">₹30,000</td>
-            <td>Organisation details (optional GST invoicing)</td>
-          </tr>
+          {% endfor %}
         </tbody>
       </table>
     </div>

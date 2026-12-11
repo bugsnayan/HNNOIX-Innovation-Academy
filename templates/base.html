@@ -29,6 +29,8 @@
       --color-accent-secondary: {{ theme.accent.secondary_hex if theme else brand_primary_hex }};
     }
     img { max-width: 100%; height: auto; }
+    .table-card { overflow: hidden; max-width: 100%; }
+    .table-responsive { overflow-x: auto; max-width: 100%; }
   </style>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 </head>
@@ -46,7 +48,6 @@
       </a>
       <nav class="nav-links" aria-label="Primary Navigation">
         <a href="{{ url_for('public.index') }}">Programmes</a>
-        <a href="{{ url_for('public.track_registration_page') }}">Track Registration</a>
         <a href="{{ url_for('admin.dashboard') }}">Staff Portal</a>
         {% if staff_user is defined and staff_user %}
         <form method="POST" action="{{ url_for('admin.logout') }}" class="inline-form">

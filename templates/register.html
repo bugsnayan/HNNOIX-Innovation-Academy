@@ -63,14 +63,14 @@
       </div>
       <div>
         <span class="hero-metric-label">Base Fee</span>
-        <strong id="fee-display" class="hero-metric-val tabular">
+        <strong id="fee-display" class="hero-metric-val tabular nbr">
           {% if category == 'junior' %}
             {% if values.get('student_class') in ['6', '7', '8'] %}
               ₹{{ "{:,}".format(junior_fee_map['6-8']['fee']) }}
             {% elif values.get('student_class') in ['9', '10', '11', '12'] %}
               ₹{{ "{:,}".format(junior_fee_map['9-12']['fee']) }}
             {% else %}
-              Select class to view fee
+              ₹{{ "{:,}".format(junior_fee_map['6-8']['fee']) }} – ₹{{ "{:,}".format(junior_fee_map['9-12']['fee']) }}
             {% endif %}
           {% else %}
             ₹{{ "{:,}".format(programme_config['fee']) }}
@@ -725,10 +725,6 @@
   <h2>Fee &amp; Track Summary</h2>
   <div class="summary-box" style="margin-top: 8px;">
     <div class="summary-row">
-      <span>Category</span>
-      <strong>{{ theme.display_name }}</strong>
-    </div>
-    <div class="summary-row">
       <span>Programme</span>
       <strong>{{ theme.programme }}</strong>
     </div>
@@ -736,17 +732,31 @@
       <span>Duration</span>
       <strong>{{ theme.duration }}</strong>
     </div>
-    <div class="summary-row">
+    <div class="summary-row summary-row-fee">
       <span>Base Fee</span>
-      <strong id="rail-fee-display" class="tabular">
+      <div class="summary-fee-value">
+        <strong id="rail-fee-display" class="tabular nbr">
+          {% if category == 'junior' %}
+            {% if values.get('student_class') in ['6', '7', '8'] %}
+              ₹{{ "{:,}".format(junior_fee_map['6-8']['fee']) }}
+            {% elif values.get('student_class') in ['9', '10', '11', '12'] %}
+              ₹{{ "{:,}".format(junior_fee_map['9-12']['fee']) }}
+            {% else %}
+              ₹{{ "{:,}".format(junior_fee_map['6-8']['fee']) }} – ₹{{ "{:,}".format(junior_fee_map['9-12']['fee']) }}
+            {% endif %}
+          {% else %}
+            ₹{{ "{:,}".format(programme_config['fee']) }}
+          {% endif %}
+        </strong>
         {% if category == 'junior' %}
-          Select class (₹9,000 / ₹12,000)
-        {% else %}
-          ₹{{ "{:,}".format(programme_config['fee']) }}
+        <div id="rail-junior-tiers" class="summary-sublines"{% if values.get('student_class') in ['6', '7', '8', '9', '10', '11', '12'] %} hidden{% endif %}>
+          <div class="nbr">Classes 6–8: ₹{{ "{:,}".format(junior_fee_map['6-8']['fee']) }}</div>
+          <div class="nbr">Classes 9–12: ₹{{ "{:,}".format(junior_fee_map['9-12']['fee']) }}</div>
+        </div>
         {% endif %}
-      </strong>
+      </div>
     </div>
-    <div class="summary-row">
+    <div class="summary-row" id="rail-discount-row" hidden>
       <span>Discount</span>
       <strong id="rail-discount-display" class="tabular">₹0</strong>
     </div>
@@ -760,8 +770,18 @@
     </div>
   </div>
   <p class="muted-text" style="font-size: 0.82rem; margin-bottom: 0;">
-    Fee rates are locked onto your Registration ID on submission and settled only via Razorpay Hosted Checkout.
+    Fee rates lock onto your Registration ID at submission and settle via Razorpay Checkout.
   </p>
+  <div class="rail-track-box">
+    <span class="meta-label hero-track-eyebrow">Already registered?</span>
+    <a href="{{ url_for('public.track_registration_page') }}" class="btn btn-track-primary rail-track-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/>
+        <path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/>
+      </svg>
+      <span>Track status &amp; download receipt &rarr;</span>
+    </a>
+  </div>
 </aside>
 </div>
 {% endblock %}

@@ -122,15 +122,19 @@
 
   function refreshFeeSummary() {
     const baseFee = getBaseFee();
+    const rTiers = document.getElementById("rail-junior-tiers");
+    const rDiscRow = document.getElementById("rail-discount-row");
     if (baseFee === null) {
-      if (feeDisplay) feeDisplay.textContent = "Select class to view fee";
-      if (gstBannerDisplay) gstBannerDisplay.textContent = "Select class first";
+      if (feeDisplay) feeDisplay.textContent = "₹9,000 – ₹12,000";
+      if (gstBannerDisplay) gstBannerDisplay.textContent = "—";
       const rFee = document.getElementById("rail-fee-display");
       const rGst = document.getElementById("rail-gst-display");
       const rTot = document.getElementById("rail-total-display");
-      if (rFee) rFee.textContent = "Select class (₹9,000 / ₹12,000)";
-      if (rGst) rGst.textContent = "Pending class selection";
-      if (rTot) rTot.textContent = "Pending class selection";
+      if (rFee) rFee.textContent = "₹9,000 – ₹12,000";
+      if (rTiers) rTiers.hidden = false;
+      if (rDiscRow) rDiscRow.hidden = true;
+      if (rGst) rGst.textContent = "—";
+      if (rTot) rTot.textContent = "—";
       return;
     }
 
@@ -154,6 +158,8 @@
     const rGst = document.getElementById("rail-gst-display");
     const rTot = document.getElementById("rail-total-display");
     if (rFee) rFee.textContent = "₹" + baseFee.toLocaleString("en-IN");
+    if (rTiers) rTiers.hidden = true;
+    if (rDiscRow) rDiscRow.hidden = appliedDiscount <= 0;
     if (rDisc) rDisc.textContent = appliedDiscount > 0 ? "-₹" + appliedDiscount.toLocaleString("en-IN") : "₹0";
     if (rGst) rGst.textContent = "₹" + gstAmount.toLocaleString("en-IN");
     if (rTot) rTot.textContent = "₹" + total.toLocaleString("en-IN");
@@ -697,15 +703,6 @@
       goToStep(3);
     }
   });
-  // Also handle unset class for sticky rail
-  if (category === "junior" && classSelect && !classSelect.value) {
-    const rFee = document.getElementById("rail-fee-display");
-    const rGst = document.getElementById("rail-gst-display");
-    const rTot = document.getElementById("rail-total-display");
-    if (rFee) rFee.textContent = "Select class (₹9,000 / ₹12,000)";
-    if (rGst) rGst.textContent = "Pending class selection";
-    if (rTot) rTot.textContent = "Pending class selection";
-  }
 
   // Warn user on "Not your category? Switch" if any non-default inputs exist
   let isFormDirty = false;

@@ -216,3 +216,98 @@ def test_qa_13_3_e2e_all_four_categories_back_refresh_and_admin_flow(live_server
         page.click('button:has-text("Sign Out")')
         page.wait_for_url("**/admin/login")
         browser.close()
+
+
+def test_qa_13_4_home_card_bounds_and_track_entry_points(live_server):
+    """Ensure every .category-card child stays inside the 24px content box across all widths & large text, and /track entry points work."""
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+
+        for width in (360, 768, 1024, 1280, 1440):
+            page = browser.new_page(viewport={"width": width, "height": 900})
+            page.goto(f"{live_server}/", wait_until="load")
+            res = page.evaluate("""() => {
+                const sw = document.documentElement.scrollWidth;
+                const cw = document.documentElement.clientWidth;
+                const overflows = [];
+                document.querySelectorAll('.category-card').forEach((card, idx) => {
+                    const cs = getComputedStyle(card);
+                    const cr = card.getBoundingClientRect();
+                    const cLeft = cr.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
+                    const cRight = cr.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
+                    card.querySelectorAll('*').forEach(el => {
+                        const r = el.getBoundingClientRect();
+                        if (r.right > cRight + 0.5 || r.left < cLeft - 0.5) {
+                            overflows.push({ card: idx, tag: el.tagName, cls: el.className });
+                        }
+                    });
+                });
+                return { sw, cw, overflows };
+            }""")
+            assert res["sw"] <= res["cw"], f"Viewport horizontal overflow at {width}px: {res}"
+            assert not res["overflows"], f"Card content overflow at {width}px: {res['overflows']}"
+            page.close()
+
+        # Large-text (20px root font size) check at 1280px
+        page = browser.new_page(viewport={"width": 1280, "height": 900})
+        page.goto(f"{live_server}/", wait_until="load")
+
+        # Section 3 comparison table checks at 1280px
+        table_check = page.evaluate("""() => {
+            const tbl = document.querySelector('.comparison-table');
+            const text = tbl ? tbl.innerText : '';
+            const rows = Array.from(document.querySelectorAll('.comparison-table tbody tr'));
+            const eligSingleLine = rows.every(r => {
+                const el = r.querySelector('.col-eligibility .nbr');
+                const rect = el.getBoundingClientRect();
+                const lh = parseFloat(getComputedStyle(el).lineHeight) || 20;
+                return rect.height <= lh * 1.4;
+            });
+            const durSingleLine = rows.every(r => {
+                const el = r.querySelector('.col-duration .nbr');
+                const rect = el.getBoundingClientRect();
+                const lh = parseFloat(getComputedStyle(el).lineHeight) || 20;
+                return rect.height <= lh * 1.4;
+            });
+            const heights = rows.map(r => Math.round(r.getBoundingClientRect().height));
+            return {
+                hasYears15: text.includes('Years 1–5'),
+                eligSingleLine,
+                durSingleLine,
+                equalRowHeights: Math.max(...heights) - Math.min(...heights) <= 1,
+                heights,
+            };
+        }""")
+        assert not table_check["hasYears15"]
+        assert table_check["eligSingleLine"], f"Comparison Eligibility wrapped: {table_check}"
+        assert table_check["durSingleLine"], f"Comparison Duration wrapped: {table_check}"
+        assert table_check["equalRowHeights"], f"Row heights mismatch: {table_check}"
+
+        page.evaluate("() => { document.documentElement.style.fontSize = '20px'; }")
+        large_res = page.evaluate("""() => {
+            const overflows = [];
+            document.querySelectorAll('.category-card').forEach((card, idx) => {
+                const cs = getComputedStyle(card);
+                const cr = card.getBoundingClientRect();
+                const cRight = cr.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
+                card.querySelectorAll('*').forEach(el => {
+                    if (el.getBoundingClientRect().right > cRight + 0.5) overflows.push(idx);
+                });
+            });
+            return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, overflows };
+        }""")
+        assert large_res["sw"] <= large_res["cw"]
+        assert not large_res["overflows"]
+
+        # Verify /track opens from home panel CTA, footer link, and registration summary link
+        page.click("a.btn-track-primary")
+        page.wait_for_url("**/track")
+        page.goto(f"{live_server}/", wait_until="load")
+        page.click("footer a[href='/track']")
+        page.wait_for_url("**/track")
+        page.goto(f"{live_server}/register/junior", wait_until="load")
+        page.click("a.rail-track-btn")
+        page.wait_for_url("**/track")
+
+        page.close()
+        browser.close()

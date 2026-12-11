@@ -63,34 +63,34 @@ CATEGORIES = {
     "junior": {
         "key": "junior",
         "title": "Junior Inventor",
-        "description": "School students in Classes 6–12 building early engineering literacy.",
+        "description": "School students building early engineering skills.",
         "programme": "Junior Inventor Initiative",
         "duration": "3 months",
-        "eligibility": "Students enrolled in Classes 6–12 (ages 9–20)",
+        "eligibility": "Classes 6–12",
     },
     "college": {
         "key": "college",
         "title": "College Student",
-        "description": "Undergraduate and postgraduate students across engineering, science, and design.",
+        "description": "UG and PG students turning coursework into documented inventions.",
         "programme": "Certified Inventor Fellowship",
         "duration": "3 months",
-        "eligibility": "Enrolled UG/PG students (Years 1–5)",
+        "eligibility": "Enrolled UG/PG students",
     },
     "faculty": {
         "key": "faculty",
         "title": "Faculty / Researcher",
-        "description": "Academic faculty members, laboratory leads, and research scholars.",
+        "description": "Researchers turning lab work into defensible technical disclosures.",
         "programme": "Certified Inventor Fellowship",
         "duration": "3 months",
-        "eligibility": "Academic faculty & full-time researchers",
+        "eligibility": "Faculty & researchers",
     },
     "professional": {
         "key": "professional",
         "title": "Industry Professional",
-        "description": "Practising engineers, architects, and product specialists.",
+        "description": "Engineers documenting applied experience as clear technical disclosures.",
         "programme": "Certified Inventor Fellowship",
         "duration": "3 months",
-        "eligibility": "Working professionals & domain practitioners",
+        "eligibility": "Working professionals",
     },
 }
 
@@ -114,19 +114,73 @@ def index():
         session.close()
 
     fee_labels = {}
-    junior_fees = []
+    fee_subnotes = {}
+    junior_fee_values = []
+    programme_fees = {"junior": {}}
+    durations = {}
+    all_fees = []
     for row in rows:
+        durations[row.category] = row.duration
+        all_fees.append(int(row.fee))
         if row.category == "junior":
-            junior_fees.append(f"Class {row.class_group}: ₹{row.fee:,}")
+            junior_fee_values.append(int(row.fee))
+            programme_fees["junior"][row.class_group] = int(row.fee)
         else:
             fee_labels[row.category] = f"₹{row.fee:,}"
-    fee_labels["junior"] = " / ".join(junior_fees)
+            programme_fees[row.category] = int(row.fee)
+    if junior_fee_values:
+        fee_labels["junior"] = f"₹{min(junior_fee_values):,} – ₹{max(junior_fee_values):,}"
+        fee_subnotes["junior"] = "By class (6–8 / 9–12)"
+
+    fee_range_label = (
+        f"₹{min(all_fees):,} – ₹{max(all_fees):,}" if all_fees else "₹9,000 – ₹30,000"
+    )
+    comparison_rows = [
+        {
+            "category": CATEGORIES["junior"]["title"],
+            "programme": CATEGORIES["junior"]["programme"],
+            "eligibility": "Classes 6–12",
+            "duration": durations.get("junior", CATEGORIES["junior"]["duration"]),
+            "fees": [
+                {"label": "Classes 6–8:", "amount": f"₹{programme_fees['junior'].get('6-8', 9000):,}"},
+                {"label": "Classes 9–12:", "amount": f"₹{programme_fees['junior'].get('9-12', 12000):,}"},
+            ],
+            "verification": "Parent/guardian mobile OTP & consent",
+        },
+        {
+            "category": CATEGORIES["college"]["title"],
+            "programme": CATEGORIES["college"]["programme"],
+            "eligibility": "UG / PG students",
+            "duration": durations.get("college", CATEGORIES["college"]["duration"]),
+            "fees": [{"label": None, "amount": f"₹{programme_fees.get('college', 18000):,}"}],
+            "verification": "College enrolment number & ID upload",
+        },
+        {
+            "category": CATEGORIES["faculty"]["title"],
+            "programme": CATEGORIES["faculty"]["programme"],
+            "eligibility": "Faculty & researchers",
+            "duration": durations.get("faculty", CATEGORIES["faculty"]["duration"]),
+            "fees": [{"label": None, "amount": f"₹{programme_fees.get('faculty', 24000):,}"}],
+            "verification": "Employee ID or institutional email",
+        },
+        {
+            "category": CATEGORIES["professional"]["title"],
+            "programme": CATEGORIES["professional"]["programme"],
+            "eligibility": "Working professionals",
+            "duration": durations.get("professional", CATEGORIES["professional"]["duration"]),
+            "fees": [{"label": None, "amount": f"₹{programme_fees.get('professional', 30000):,}"}],
+            "verification": "Organisation details (optional GST invoicing)",
+        },
+    ]
 
     return render_template(
         "index.html",
         categories=CATEGORIES,
         themes=load_category_themes(),
         fee_labels=fee_labels,
+        fee_subnotes=fee_subnotes,
+        fee_range_label=fee_range_label,
+        comparison_rows=comparison_rows,
         gst_rate=int(Config.GST_RATE_PERCENT) if Config.GST_RATE_PERCENT.is_integer() else Config.GST_RATE_PERCENT,
         gst_treatment=Config.GST_TREATMENT,
     )
