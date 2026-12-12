@@ -34,6 +34,7 @@ from db import get_session
 from models import (
     AuditLog,
     Batch,
+    ContactMessage,
     Coupon,
     EmailLog,
     EmailTemplate,
@@ -1841,3 +1842,131 @@ def api_audit_logs():
         )
     finally:
         session.close()
+
+
+# ---------------------------------------------------------------------------
+# Phase 4: Contact Us Messages Triage Inbox
+# ---------------------------------------------------------------------------
+
+CONTACT_STATUSES = ("New", "In progress", "Closed")
+
+
+@admin_bp.route("/admin/messages")
+@require_permission("view_contact_messages")
+def messages_inbox():
+    status_filter = (request.args.get("status") or "").strip()
+    interest_filter = (request.args.get("interest") or "").strip()
+    q = (request.args.get("q") or "").strip()
+
+    db = get_session()
+    try:
+        query = db.query(ContactMessage)
+        if status_filter in CONTACT_STATUSES:
+            query = query.filter(ContactMessage.status == status_filter)
+        if interest_filter:
+            query = query.filter(ContactMessage.interest == interest_filter)
+        if q:
+            like = f"%{q}%"
+            query = query.filter(
+                (ContactMessage.reference_code.ilike(like))
+                | (ContactMessage.full_name.ilike(like))
+                | (ContactMessage.email.ilike(like))
+                | (ContactMessage.organisation.ilike(like))
+            )
+
+        messages_list = query.order_by(ContactMessage.created_at.desc(), ContactMessage.id.desc()).limit(250).all()
+
+        counts = {s: db.query(ContactMessage).filter(ContactMessage.status == s).count() for s in CONTACT_STATUSES}
+        distinct_interests = [
+            row[0]
+            for row in db.query(ContactMessage.interest).distinct().order_by(ContactMessage.interest).all()
+            if row[0]
+        ]
+
+        return render_template(
+            "admin_messages.html",
+            messages_list=messages_list,
+            counts=counts,
+            statuses=CONTACT_STATUSES,
+            interests=distinct_interests,
+            status_filter=status_filter,
+            interest_filter=interest_filter,
+            q=q,
+            staff_user=g.staff_user,
+            active_nav="messages",
+        )
+    finally:
+        db.close()
+
+
+@admin_bp.route("/admin/messages/<int:msg_id>/status", methods=["POST"])
+@require_permission("manage_contact_messages")
+def update_contact_message_status(msg_id: int):
+    new_status = (request.form.get("status") or "").strip()
+    admin_notes = (request.form.get("admin_notes") or "").strip()[:1000]
+    if new_status not in CONTACT_STATUSES:
+        abort(400, "Invalid message status.")
+
+    db = get_session()
+    try:
+        msg = db.get(ContactMessage, msg_id)
+        if not msg:
+            abort(404)
+
+        old_status = msg.status
+        msg.status = new_status
+        if admin_notes or request.form.get("admin_notes") is not None:
+            msg.admin_notes = admin_notes or None
+
+        record_audit(
+            db,
+            actor_id=g.staff_user.id,
+            actor_email=g.staff_user.email,
+            actor_role=g.staff_user.role,
+            action="contact_message_status_updated",
+            record_type="ContactMessage",
+            record_id=msg.reference_code,
+            old_value=old_status,
+            new_value=new_status,
+            reason=admin_notes or None,
+        )
+        db.commit()
+    finally:
+        db.close()
+
+    return redirect(url_for("admin.messages_inbox"))
+
+
+@admin_bp.route("/admin/api/messages", methods=["GET"])
+@require_permission("view_contact_messages")
+def api_list_contact_messages():
+    status_filter = (request.args.get("status") or "").strip()
+    db = get_session()
+    try:
+        query = db.query(ContactMessage)
+        if status_filter in CONTACT_STATUSES:
+            query = query.filter(ContactMessage.status == status_filter)
+        rows = query.order_by(ContactMessage.created_at.desc()).limit(250).all()
+        return (
+            jsonify(
+                [
+                    {
+                        "id": m.id,
+                        "reference_code": m.reference_code,
+                        "full_name": m.full_name,
+                        "email": m.email,
+                        "phone": m.phone,
+                        "organisation": m.organisation,
+                        "interest": m.interest,
+                        "routed_to": m.routed_to,
+                        "status": m.status,
+                        "email_delivery_status": m.email_delivery_status,
+                        "created_at": str(m.created_at),
+                    }
+                    for m in rows
+                ]
+            ),
+            200,
+        )
+    finally:
+        db.close()

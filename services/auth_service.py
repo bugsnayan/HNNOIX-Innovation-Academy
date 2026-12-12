@@ -43,6 +43,8 @@ PERMISSIONS = {
     "manage_batches": {ROLE_SUPER_ADMIN, ROLE_ACADEMY_ADMIN},
     "manage_programmes": {ROLE_SUPER_ADMIN, ROLE_ACADEMY_ADMIN},
     "manage_communications": {ROLE_SUPER_ADMIN, ROLE_ACADEMY_ADMIN},
+    "view_contact_messages": {ROLE_SUPER_ADMIN, ROLE_ACADEMY_ADMIN, ROLE_COORDINATOR},
+    "manage_contact_messages": {ROLE_SUPER_ADMIN, ROLE_ACADEMY_ADMIN, ROLE_COORDINATOR},
     "export_data": {ROLE_SUPER_ADMIN, ROLE_ACADEMY_ADMIN, ROLE_FINANCE},
     "view_audit_logs": {ROLE_SUPER_ADMIN},
     "manage_staff_roles": {ROLE_SUPER_ADMIN},

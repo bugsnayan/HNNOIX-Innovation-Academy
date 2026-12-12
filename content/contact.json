@@ -1,0 +1,109 @@
+{
+  "seo": {
+    "title": "Contact Us – HNNOIX Innovation Academy",
+    "description": "Connect with HNNOIX for industry partnerships, academic alliances, Innovation Academy queries, careers, and media or speaking engagements."
+  },
+  "intro": {
+    "eyebrow": "Contact Us",
+    "heading": "Let's Connect. Let's Innovate.",
+    "description": "Whether you represent a university, research team, enterprise, startup, or are an aspiring inventor applying to our Innovation Academy, write to the relevant desk below."
+  },
+  "desks": [
+    {
+      "id": "academy_support",
+      "title": "Academy Admissions Support",
+      "contact": "admissions@hnnoix.org",
+      "phone": "+91-124-4000-1200",
+      "type": "email",
+      "description": "For cohort registrations, eligibility questions, fee receipts and portal assistance."
+    },
+    {
+      "id": "sales_collab",
+      "title": "Sales & Collaboration Desk",
+      "contact": "connect@hnnoix.com",
+      "type": "email",
+      "description": "For business inquiries, industry partnerships, research collaborations and Invention & IP Centers."
+    },
+    {
+      "id": "hr_careers",
+      "title": "HR Connect",
+      "contact": "hr@hnnoix.com",
+      "type": "email",
+      "description": "For careers, technical positions and internship inquiries."
+    },
+    {
+      "id": "whatsapp",
+      "title": "WhatsApp Desk (Messages Only)",
+      "contact": "+91 7780189405",
+      "whatsapp_number": "917780189405",
+      "type": "whatsapp",
+      "description": "WhatsApp text inquiries for quick coordination."
+    }
+  ],
+  "help_categories": [
+    {
+      "interest": "Academic Alliance",
+      "title": "Academic Alliances",
+      "summary": "Collaborate with universities, faculty and students on 6G research labs and workshops."
+    },
+    {
+      "interest": "Industry Partnership",
+      "title": "Industry Partnerships",
+      "summary": "Partner on applied R&D, IP licensing, technology transfer and innovation programmes."
+    },
+    {
+      "interest": "Career & Internship",
+      "title": "Careers & Internships",
+      "summary": "Explore research roles and engineering internships with HNNOIX teams."
+    },
+    {
+      "interest": "Media & Events",
+      "title": "Media & Events",
+      "summary": "Connect for press queries, institutional keynotes and seminar engagements."
+    }
+  ],
+  "collaboration_areas": [
+    {"title": "6G Research", "detail": "Joint research on next-generation wireless technologies."},
+    {"title": "Patent & IP Programmes", "detail": "Innovation, structured disclosure and technology commercialisation."},
+    {"title": "Innovation Academy", "detail": "Structured mentorship for school, college and industry inventors."},
+    {"title": "Industry Projects", "detail": "Research-to-market validation and deployment collaborations."},
+    {"title": "Academia Network", "detail": "Technical workshops, seminars and Invention & IP Centers."},
+    {"title": "Global Standards", "detail": "Collaborative technical work contributing to 3GPP and ITU."}
+  ],
+  "talks_across_india": [
+    {"label": "IIT Jammu", "url": "/about-ceo#events"},
+    {"label": "IIT Patna", "url": "/about-ceo#events"},
+    {"label": "IIT Roorkee", "url": "/about-ceo#events"},
+    {"label": "Lakshadweep", "url": "/about-ceo#events"},
+    {"label": "Nagaland", "url": "/about-ceo#events"},
+    {"label": "Punjab", "url": "/about-ceo#events"},
+    {"label": "Andhra Pradesh", "url": "/about-ceo#events"}
+  ],
+  "interest_options": [
+    "Innovation Academy Admissions",
+    "Academic Alliance",
+    "Industry Partnership",
+    "Research Collaboration",
+    "Career & Internship",
+    "Media & Events",
+    "General Enquiry"
+  ],
+  "offices": [
+    {
+      "name": "Gurugram Headquarters (Head Office)",
+      "address": "B3 – 401, Shree Vardhman Flora, Sector 90, Gurugram, Haryana – 122505",
+      "notes": "Approximately 25 minutes from IGI Airport, accessible via NH-48 and Dwarka Expressway.",
+      "maps_url": "https://maps.google.com/?q=Shree+Vardhman+Flora+Sector+90+Gurugram+Haryana+122505"
+    },
+    {
+      "name": "Bharatpur Branch Office",
+      "address": "414/415, Golpura Road, Indian Public SR Sec School, Subhash Nagar, Bharatpur, Rajasthan – 321001",
+      "notes": "Regional operations and field application use-case office.",
+      "maps_url": "https://maps.google.com/?q=Subhash+Nagar+Bharatpur+Rajasthan+321001"
+    }
+  ],
+  "form": {
+    "message_max_length": 1500,
+    "consent_label": "I agree that HNNOIX India Private Limited may review my message and contact details solely to respond to this inquiry, in line with our Privacy Policy."
+  }
+}

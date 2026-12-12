@@ -1,0 +1,275 @@
+{
+  "seo": {
+    "title": "Awards & Achievements – HNNOIX",
+    "description": "Recognition, national standards honours, academic milestones, and press coverage of HNNOIX across government, industry, academia and media."
+  },
+  "intro": {
+    "eyebrow": "Awards & Achievements",
+    "heading": "Awards & Achievements",
+    "summary": "Recognition across government, industry, global standards forums, academia and national media."
+  },
+  "media_categories": ["All", "Broadcast & TV", "Print Press"],
+  "gallery": [
+    {
+      "id": "g-news18",
+      "image": "images/awards/gallery-02-news18.webp",
+      "caption": "News18 Rajasthan programme — awarded by Hon'ble PWD Minister",
+      "alt": "HNNOIX awarded by Hon'ble PWD Minister at the News18 programme",
+      "caption_confirmed": true
+    },
+    {
+      "id": "g-istart",
+      "image": "images/awards/gallery-06-istart.webp",
+      "caption": "Honoured by iStart, Government of Rajasthan",
+      "alt": "HNNOIX recognition at iStart, Government of Rajasthan",
+      "caption_confirmed": true
+    },
+    {
+      "id": "g-minister-telecom",
+      "image": "images/awards/gallery-09-minister-telecom.webp",
+      "caption": "Report on 50 patents submitted to Union Minister of State for Telecom",
+      "alt": "Submitting 50-patent report to Union Minister of State for Telecom",
+      "caption_confirmed": true
+    },
+    {
+      "id": "g-aicte",
+      "image": "images/awards/gallery-10-aicte.webp",
+      "caption": "AICTE national engineering engagement",
+      "alt": "HNNOIX leadership engagement with AICTE",
+      "caption_confirmed": true
+    },
+    {
+      "id": "g-6g-book",
+      "image": "images/awards/gallery-04-6g-book.webp",
+      "caption": "Global 5G/6G book publication milestone (Taylor & Francis)",
+      "alt": "Global 5G technology book published by Taylor and Francis",
+      "caption_confirmed": true
+    },
+    {
+      "id": "g-uem",
+      "image": "images/awards/gallery-14-uem.webp",
+      "caption": "Addressing the UEM Academic Council",
+      "alt": "Addressing the University of Engineering and Management Academic Council",
+      "caption_confirmed": true
+    },
+    {
+      "id": "g-b6ga",
+      "image": "images/awards/gallery-16-b6ga.webp",
+      "caption": "Bharat 6G Alliance ecosystem participation",
+      "alt": "HNNOIX participation with Bharat 6G Alliance stakeholders",
+      "caption_confirmed": true
+    },
+    {
+      "id": "g-certificate",
+      "image": "images/awards/gallery-03-certificate.webp",
+      "caption": "Caption to be confirmed",
+      "alt": "HNNOIX recognition certificate photograph",
+      "caption_confirmed": false
+    },
+    {
+      "id": "g-imc",
+      "image": "images/awards/gallery-07-imc2.webp",
+      "caption": "India Mobile Congress showcase",
+      "alt": "HNNOIX showcase photograph at India Mobile Congress",
+      "caption_confirmed": true
+    },
+    {
+      "id": "g-international",
+      "image": "images/awards/gallery-08-international.webp",
+      "caption": "Caption to be confirmed",
+      "alt": "HNNOIX international delegation photograph",
+      "caption_confirmed": false
+    },
+    {
+      "id": "g-bharatpur",
+      "image": "images/awards/gallery-05-bharatpur.webp",
+      "caption": "Caption to be confirmed",
+      "alt": "HNNOIX regional event photograph in Bharatpur",
+      "caption_confirmed": false
+    },
+    {
+      "id": "g-hnnoix-award",
+      "image": "images/awards/gallery-15-hnnoix-award.webp",
+      "caption": "Caption to be confirmed",
+      "alt": "HNNOIX award presentation photograph",
+      "caption_confirmed": false
+    },
+    {
+      "id": "g-picture2",
+      "image": "images/awards/gallery-01-picture2.webp",
+      "caption": "Caption to be confirmed",
+      "alt": "HNNOIX institutional recognition photograph",
+      "caption_confirmed": false
+    },
+    {
+      "id": "g-event1",
+      "image": "images/awards/gallery-11-event-1.webp",
+      "caption": "Caption to be confirmed",
+      "alt": "HNNOIX academic conference photograph",
+      "caption_confirmed": false
+    },
+    {
+      "id": "g-event2",
+      "image": "images/awards/gallery-12-event-2.webp",
+      "caption": "Caption to be confirmed",
+      "alt": "HNNOIX workshop outreach photograph",
+      "caption_confirmed": false
+    },
+    {
+      "id": "g-event3",
+      "image": "images/awards/gallery-13-event-3.webp",
+      "caption": "Caption to be confirmed",
+      "alt": "HNNOIX team and event photograph",
+      "caption_confirmed": false
+    }
+  ],
+  "media_clippings": [
+    {
+      "title": "News18 Rajasthan Digital Programme & Exclusive Interview",
+      "outlet": "News18 Rajasthan",
+      "media_type": "Broadcast & TV",
+      "place": "Rajasthan",
+      "date": "2025",
+      "description": "Invited to the News18 Rajasthan Digital Programme and featured in an exclusive interview.",
+      "image": "images/awards/media-news18-interview.webp",
+      "alt": "News18 Rajasthan exclusive interview coverage",
+      "source_url": "https://hnnoix.com/hnnoix-recognized-at-news18-awarded-by-honble-minister-shri-manji-bhagmar-ji/"
+    },
+    {
+      "title": "Press Conference on the 6G SEPs Roadmap",
+      "outlet": "Regional Print & Television Media",
+      "media_type": "Print Press",
+      "place": "Bharatpur, Rajasthan",
+      "date": "Nov 2025",
+      "description": "Press briefing outlining HNNOIX's 6G Standard Essential Patent roadmap and inventor outreach.",
+      "image": "images/awards/media-press-rajasthan.webp",
+      "alt": "Press conference clipping on the 6G mission in Rajasthan",
+      "source_url": "https://hnnoix.com/hnnoix-announces-6g-seps-roadmap-in-rajasthan-press-conference-to-strengthen-indias-global-technology-leadership/"
+    },
+    {
+      "title": "6G Invention & IP Initiative at Bapatla",
+      "outlet": "ACT News",
+      "media_type": "Broadcast & TV",
+      "place": "Bapatla, Andhra Pradesh",
+      "date": "Dec 2025",
+      "description": "Broadcast coverage of HNNOIX's 6G Invention & IP Centres launched in collaboration with BEC.",
+      "image": "images/awards/media-act-bapatla.webp",
+      "alt": "ACT News Andhra Pradesh broadcast clipping for Bapatla 6G centre",
+      "source_url": "https://hnnoix.com/hnnoix-inaugurated-its-2-6g-rd-centers-in-andhra-pradesh/"
+    },
+    {
+      "title": "Rajasthan Naarad TV Channel Coverage",
+      "outlet": "Naarad TV",
+      "media_type": "Broadcast & TV",
+      "place": "Bharatpur, Rajasthan",
+      "date": "Oct 2025",
+      "description": "Television coverage featuring HNNOIX's 6G innovation initiatives and press conference.",
+      "image": "images/awards/media-naarad-tv.webp",
+      "alt": "Rajasthan Naarad TV coverage clipping",
+      "source_url": "https://hnnoix.com/awards-achievements/"
+    },
+    {
+      "title": "5G to 6G: Shaping Future Connectivity and Beyond",
+      "outlet": "Hacker TV Podcast",
+      "media_type": "Broadcast & TV",
+      "place": "Digital Broadcast",
+      "date": "Apr 2024",
+      "description": "In-depth podcast discussion on wireless evolution from 5G towards AI-native 6G systems.",
+      "image": "images/awards/media-hacker-tv.webp",
+      "alt": "Hacker TV podcast appearance on 5G to 6G evolution",
+      "source_url": "https://hnnoix.com/awards-achievements/"
+    },
+    {
+      "title": "Top 10 Most Promising 5G Tech Startups in India",
+      "outlet": "CIOTechOutlook Magazine",
+      "place": "India",
+      "date": "Feb 2025",
+      "description": "Featured editorial profile highlighting HNNOIX among India's top 10 most promising 5G startups.",
+      "image": "images/awards/media-ciotechoutlook.webp",
+      "alt": "CIOTechOutlook magazine feature clipping",
+      "source_url": "https://hnnoix.com/hnnoix-recognized-as-one-of-top-10-most-promising-5g-tech-startups-in-india-by-ciotechoutlook-magazine/"
+    },
+    {
+      "title": "6G & SEPs Innovation Session at ICFAI University Nagaland",
+      "outlet": "Regional Press Coverage",
+      "place": "Nagaland",
+      "date": "2025",
+      "description": "Coverage of CEO lecture inspiring engineering students and researchers on 6G Standard Essential Patents.",
+      "image": "images/awards/media-icfai-nagaland.webp",
+      "alt": "Press clipping on HNNOIX session at ICFAI University Nagaland",
+      "source_url": "https://hnnoix.com/innovation-academy/"
+    },
+    {
+      "title": "Future Technology: 6G Workshop at University of Ladakh",
+      "outlet": "Regional Press Release",
+      "place": "Kargil, Ladakh",
+      "date": "Sep 2025",
+      "description": "Press release covering the Future Technology: 6G workshop at the Kargil Campus.",
+      "image": "images/awards/media-kargil-workshop.webp",
+      "alt": "Press clipping of the 6G workshop in Kargil, Ladakh",
+      "source_url": "https://hnnoix.com/hnnoix-ceo-delivers-6g-sep-workshop-in-kargil-to-advance-6g-innovation-from-ladakh/"
+    },
+    {
+      "title": "Kota Regional Print Coverage on 6G & Telecom Innovation",
+      "outlet": "Kota Regional Dailies",
+      "place": "Kota, Rajasthan",
+      "date": "Jul 2025",
+      "description": "Newspaper coverage in Kota print publications including Jabaz Patrika and Nirikshak New Network.",
+      "image": "images/awards/media-kota-clip1.webp",
+      "alt": "Kota newspaper coverage of HNNOIX outreach",
+      "source_url": "https://hnnoix.com/awards-achievements/"
+    },
+    {
+      "title": "HNNOIX-BFGI Strategic Industry-Academic Partnership",
+      "outlet": "Punjab News / Seema Sandesh",
+      "place": "Punjab",
+      "date": "2025",
+      "description": "Print coverage of the strategic industry-academic partnership with Baba Farid Group of Institutions.",
+      "image": "images/awards/media-bfgi-partnership.webp",
+      "alt": "Newspaper clipping on HNNOIX and BFGI partnership",
+      "source_url": "https://hnnoix.com/inip-centers/"
+    },
+    {
+      "title": "6G Collaboration MoU Signed with Career Point University, Kota",
+      "outlet": "Print Press Release",
+      "place": "Kota, Rajasthan",
+      "date": "2025",
+      "description": "Press coverage of the memorandum of understanding between HNNOIX and Career Point University.",
+      "image": "images/awards/media-cpu-kota.webp",
+      "alt": "Press clipping of MoU signed with CPU Kota",
+      "source_url": "https://hnnoix.com/inip-centers/"
+    },
+    {
+      "title": "National & Regional 6G Press Coverage (Jaipur & Bharatpur)",
+      "outlet": "Punjab Kesari & Rajasthan Patrika",
+      "place": "Jaipur & Bharatpur, Rajasthan",
+      "date": "2025",
+      "description": "Newspaper features covering HNNOIX's 6G research roadmap and domestic patent initiatives.",
+      "image": "images/awards/media-punjab-kesari.webp",
+      "alt": "Punjab Kesari newspaper clipping on HNNOIX",
+      "source_url": "https://hnnoix.com/awards-achievements/"
+    }
+  ],
+  "highlights_grid": [
+    {
+      "icon": "radio",
+      "title": "Global Standards Bodies",
+      "detail": "Direct corporate participation in 3GPP, TSDSI Governing Council representation, TEC Working Group on AI and ITU-R WP5D delegation approval."
+    },
+    {
+      "icon": "landmark",
+      "title": "Government & Policy",
+      "detail": "Presented HNNOIX's 6G mission at India Mobile Congress 2025 and submitted a 50-patent milestone report to the Union Minister of State for Telecom."
+    },
+    {
+      "icon": "graduation-cap",
+      "title": "Academic Institutions",
+      "detail": "Delivered 6G and SEP technical talks and workshops across IITs, NIT-aligned institutes, Ladakh, Lakshadweep, North-East India and Andhra Pradesh."
+    },
+    {
+      "icon": "newspaper",
+      "title": "National Media Recognition",
+      "detail": "Featured across DD News Prime Time, News18 Rajasthan, CIOTechOutlook, YourStory/iStart and regional press across multiple states."
+    }
+  ]
+}

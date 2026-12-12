@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% from "_back_btn.html" import back_button %}
+{% from "_icons.html" import lucide_icon %}
+
+{% block title %}{{ about.seo.title }}{% endblock %}
+{% block meta_description %}{{ about.seo.description }}{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}" />
+{% endblock %}
+
+{% block header_progress %}
+<div class="scroll-progress-track"><div class="scroll-progress-bar" id="scroll-progress-bar" aria-hidden="true"></div></div>
+{% endblock %}
+
+{% block content %}
+<div class="page-top-actions">
+  {{ back_button(variant='circle', accent='navy', href=url_for('public.index'), history_back=true) }}
+</div>
+
+<!-- a) Intro -->
+<section class="inst-hero-card inst-hero-card--network reveal-scale">
+  <span class="meta-label">{{ about.intro.eyebrow }}</span>
+  <p class="about-eyebrow-tagline">India Innovates World Celebrates</p>
+  <h1>{{ about.intro.heading }}</h1>
+  <p class="hero-copy">{{ about.intro.description }}</p>
+  <div class="inst-cta-row">
+    <a href="{{ about.intro.primary_cta.url }}" class="btn btn-primary">{{ about.intro.primary_cta.label }}</a>
+    <a href="{{ about.intro.secondary_cta.url }}" class="btn btn-secondary">{{ about.intro.secondary_cta.label }}</a>
+  </div>
+</section>
+
+<!-- b) HNNOIX at a glance counter row -->
+{% if about.at_a_glance %}
+<section class="section-block" aria-labelledby="glance-heading">
+  <div class="section-head">
+    <span class="meta-label">Portfolio Snapshot</span>
+    <h2 id="glance-heading">HNNOIX at a Glance</h2>
+    <span class="section-underline" aria-hidden="true"></span>
+  </div>
+  <div class="inst-grid-3">
+    {% for g in about.at_a_glance %}
+    <div class="inst-stat-tile reveal-up" style="--reveal-delay: {{ loop.index0 * 80 }}ms;">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+        <span class="inst-icon-box">{{ lucide_icon(g.icon, 18) }}</span>
+        <span
+          class="inst-stat-value tabular"
+          data-count-to="{{ g.value_num }}"
+          data-count-suffix="{{ g.suffix }}"
+        >{{ g.value }}</span>
+      </div>
+      <span class="inst-stat-label">{{ g.label }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% if about.at_a_glance_source_url %}
+  <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+    <a href="{{ about.at_a_glance_source_url }}" target="_blank" rel="noopener" class="credential-source-link" style="margin-top: 0;">Source &nearr;</a>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+<!-- c) Four highlight tiles -->
+<section class="section-block" aria-labelledby="highlights-heading">
+  <h2 id="highlights-heading" class="sr-only">Institutional Highlights</h2>
+  <div class="inst-grid-2">
+    {% for tile in about.highlights %}
+    <div class="inst-card reveal-up" style="--reveal-delay: {{ loop.index0 * 80 }}ms;">
+      <div class="inst-icon-box">{{ lucide_icon(tile.icon, 20) }}</div>
+      <h3>{{ tile.title }}</h3>
+      <p class="muted-text">{{ tile.summary }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- d) Who we are -->
+<section class="section-block inst-panel reveal-fade" aria-labelledby="who-heading">
+  <div class="section-head">
+    <span class="meta-label">{{ about.who_we_are.eyebrow }}</span>
+    <h2 id="who-heading">{{ about.who_we_are.heading }}</h2>
+    <span class="section-underline" aria-hidden="true"></span>
+  </div>
+  <p class="inst-lead">{{ about.who_we_are.summary }}</p>
+  <ul class="inst-tick-grid">
+    {% for area in about.who_we_are.areas %}
+    <li>
+      <span class="tick-icon">{{ lucide_icon('check', 16) }}</span>
+      <span>{{ area }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if about.standards_badges %}
+  <div class="standards-strip" aria-label="Standards and alliance participation">
+    <span class="standards-strip-label">Standards &amp; Ecosystem Bodies:</span>
+    <div class="standards-logo-row">
+      {% for badge in about.standards_badges %}
+      <span class="standards-logo-chip">
+        <img src="{{ url_for('static', filename=badge.image) }}" alt="{{ badge.alt }}" loading="lazy" />
+      </span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<!-- e) Our innovation model (6-step animated flow) -->
+<section class="section-block" aria-labelledby="model-heading">
+  <div class="section-head">
+    <span class="meta-label">{{ about.innovation_model.eyebrow }}</span>
+    <h2 id="model-heading">{{ about.innovation_model.heading }}</h2>
+    <span class="section-underline" aria-hidden="true"></span>
+  </div>
+  <div class="model-flow-wrap" data-step-flow>
+    <div class="model-flow-line" aria-hidden="true"><div class="model-flow-line-fill"></div></div>
+    <ol class="inst-step-flow">
+      {% for s in about.innovation_model.steps %}
+      <li class="inst-step-card inst-step-stair reveal-up" style="--reveal-delay: {{ loop.index0 * 95 }}ms; --step-index: {{ loop.index0 }};">
+        <span class="inst-step-num">{{ s.step }}</span>
+        <h3>{{ s.title }}</h3>
+        <p class="muted-text">{{ s.detail }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<!-- f) Why HNNOIX -->
+<section class="section-block" aria-labelledby="why-heading">
+  <div class="section-head">
+    <span class="meta-label">{{ about.why_hnnoix.eyebrow }}</span>
+    <h2 id="why-heading">{{ about.why_hnnoix.heading }}</h2>
+    <span class="section-underline" aria-hidden="true"></span>
+  </div>
+  <div class="inst-grid-3">
+    {% for card in about.why_hnnoix.cards %}
+    <article class="inst-card reveal-up" style="--reveal-delay: {{ loop.index0 * 80 }}ms;">
+      <h3>{{ card.title }}</h3>
+      <p class="muted-text">{{ card.detail }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- g) Our ecosystem -->
+<section class="section-block" aria-labelledby="eco-heading">
+  <div class="section-head">
+    <span class="meta-label">{{ about.ecosystem.eyebrow }}</span>
+    <h2 id="eco-heading">{{ about.ecosystem.heading }}</h2>
+    <span class="section-underline" aria-hidden="true"></span>
+  </div>
+  <div class="inst-grid-2">
+    {% for card in about.ecosystem.cards %}
+    <article class="inst-card reveal-up" style="--reveal-delay: {{ loop.index0 * 80 }}ms;">
+      <h3>{{ card.title }}</h3>
+      <p class="muted-text">{{ card.detail }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- h) Vision, Mission, Values -->
+<section class="section-block" aria-labelledby="pillars-heading">
+  <div class="section-head">
+    <span class="meta-label">Purpose &amp; Principles</span>
+    <h2 id="pillars-heading">Vision, Mission and Values</h2>
+    <span class="section-underline" aria-hidden="true"></span>
+  </div>
+  <div class="inst-grid-3">
+    <article class="inst-card inst-pillar-hover reveal-scale" style="--reveal-delay: 0ms;">
+      <h3>{{ about.pillars.vision.label }}</h3>
+      <p class="muted-text">{{ about.pillars.vision.text }}</p>
+    </article>
+    <article class="inst-card inst-pillar-hover reveal-scale" style="--reveal-delay: 80ms;">
+      <h3>{{ about.pillars.mission.label }}</h3>
+      <p class="muted-text">{{ about.pillars.mission.text }}</p>
+    </article>
+    <article class="inst-card inst-pillar-hover reveal-scale" style="--reveal-delay: 160ms;">
+      <h3>{{ about.pillars['values'].label }}</h3>
+      <ul class="inst-values-list">
+        {% for val in about.pillars['values']['items'] %}
+        <li>{{ val }}</li>
+        {% endfor %}
+      </ul>
+    </article>
+  </div>
+</section>
+
+<!-- i) Latest 3 events teaser -->
+<section class="section-block" aria-labelledby="latest-events-heading">
+  <div class="section-head-split">
+    <div>
+      <span class="meta-label">Institutional Activity</span>
+      <h2 id="latest-events-heading">Recent Updates &amp; Events</h2>
+      <span class="section-underline" aria-hidden="true"></span>
+    </div>
+    <a href="{{ url_for('public.about_ceo') }}#events" class="btn btn-secondary">View all events &rarr;</a>
+  </div>
+  <div class="inst-grid-3">
+    {% for ev in latest_events %}
+    <article class="event-card reveal-up" style="--reveal-delay: {{ loop.index0 * 80 }}ms;">
+      <div class="event-card-media{% if ev.is_logo %} is-logo{% endif %}">
+        <img src="{{ url_for('static', filename=ev.image) }}" width="900" height="600" alt="{{ ev.image_alt }}" loading="lazy" />
+      </div>
+      <div class="event-card-body">
+        <div class="event-meta-row">
+          <span class="event-tag">{{ ev.category }}</span>
+          {% if ev.date_display and ev.date_display != 'To be confirmed' %}
+          <span class="event-date">{{ ev.date_display }}</span>
+          {% endif %}
+        </div>
+        <h3>{{ ev.title }}</h3>
+        <p class="event-location">{{ ev.location }}</p>
+        <p class="event-summary">{{ ev.summary }}</p>
+        <a href="{{ ev.source_url }}" target="_blank" rel="noopener" class="event-read-more">Read more on hnnoix.com &rarr;</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- j) Closing banner -->
+<section class="inst-closing-banner reveal-fade">
+  <div>
+    <h2>{{ about.closing_banner.heading }}</h2>
+    <p>{{ about.closing_banner.summary }}</p>
+  </div>
+  <a href="{{ about.closing_banner.cta_url }}" class="btn btn-primary">{{ about.closing_banner.cta_label }}</a>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/motion.js') }}" defer></script>
+{% endblock %}

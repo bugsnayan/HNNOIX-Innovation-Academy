@@ -1,0 +1,59 @@
+{% macro render_marquee(id_prefix, heading, items, reverse=false, aria_label='Image strip') -%}
+<section
+  class="section-block marquee-section{% if reverse %} is-reverse{% endif %}"
+  data-marquee
+  id="{{ id_prefix }}-marquee"
+  aria-label="{{ aria_label }}"
+>
+  <div class="marquee-top-bar">
+    <div class="section-head" style="margin-bottom: 0;">
+      <h2>{{ heading }}</h2>
+      <span class="section-underline" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <div class="marquee-viewport">
+    <div class="marquee-track">
+      {% for item in items %}
+      {% set raw_cap = item.caption if item.caption is defined else (item.outlet ~ ' — ' ~ item.title if item.title is defined else '') %}
+      {% set show_cap = raw_cap and item.get('caption_confirmed', true) and raw_cap != 'Caption to be confirmed' %}
+      <button
+        type="button"
+        class="marquee-card"
+        data-lightbox-src="{{ url_for('static', filename=item.image) }}"
+        data-lightbox-alt="{{ item.alt }}"
+        data-lightbox-caption="{{ raw_cap if show_cap else '' }}"
+      >
+        <img
+          src="{{ url_for('static', filename=item.image) }}"
+          width="900"
+          height="600"
+          alt="{{ '' if show_cap else ('Enlarge photograph: ' ~ item.alt) }}"
+          loading="lazy"
+        />
+        {% if show_cap %}
+        <span class="marquee-card-caption">{{ raw_cap }}</span>
+        {% endif %}
+      </button>
+      {% endfor %}
+
+      {% for item in items %}
+      {% set raw_cap = item.caption if item.caption is defined else (item.outlet ~ ' — ' ~ item.title if item.title is defined else '') %}
+      {% set show_cap = raw_cap and item.get('caption_confirmed', true) and raw_cap != 'Caption to be confirmed' %}
+      <div class="marquee-card marquee-card--clone" aria-hidden="true">
+        <img
+          src="{{ url_for('static', filename=item.image) }}"
+          width="900"
+          height="600"
+          alt=""
+          loading="lazy"
+        />
+        {% if show_cap %}
+        <span class="marquee-card-caption">{{ raw_cap }}</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{%- endmacro %}

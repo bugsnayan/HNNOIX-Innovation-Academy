@@ -1,0 +1,105 @@
+{% extends "_admin_shell.html" %}
+
+{% block title %}Messages – {{ org_name }} Admin{% endblock %}
+{% block admin_crumb %}Contact Messages{% endblock %}
+
+{% block admin_body %}
+<div class="admin-head-row">
+  <div>
+    <h1>Contact Us Inbox</h1>
+    <p class="muted-text">Triage public inquiries routed from /contact. All status updates are recorded in the audit log.</p>
+  </div>
+  <div class="kpi-pill-strip">
+    <span class="badge">New: {{ counts.get('New', 0) }}</span>
+    <span class="badge badge-warn">In progress: {{ counts.get('In progress', 0) }}</span>
+    <span class="badge badge-paid">Closed: {{ counts.get('Closed', 0) }}</span>
+  </div>
+</div>
+
+<form method="GET" action="{{ url_for('admin.messages_inbox') }}" class="filter-bar card-panel">
+  <input
+    type="text"
+    name="q"
+    value="{{ q }}"
+    placeholder="Search reference, name, email, organisation..."
+    aria-label="Search contact messages"
+  />
+  <select name="status" aria-label="Filter by status">
+    <option value="">All Statuses</option>
+    {% for s in statuses %}
+    <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <select name="interest" aria-label="Filter by category">
+    <option value="">All Categories</option>
+    {% for intr in interests %}
+    <option value="{{ intr }}" {% if interest_filter == intr %}selected{% endif %}>{{ intr }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+  {% if status_filter or interest_filter or q %}
+  <a href="{{ url_for('admin.messages_inbox') }}" class="btn btn-secondary btn-sm">Reset</a>
+  {% endif %}
+</form>
+
+{% if not messages_list %}
+<div class="card-panel empty-state">
+  <p>No contact messages match the selected filters.</p>
+</div>
+{% else %}
+<div class="table-wrap card-panel">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Reference</th>
+        <th>Sender</th>
+        <th>Category &amp; Desk</th>
+        <th>Message</th>
+        <th>Email Status</th>
+        <th>Status &amp; Triage</th>
+        <th>Received</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in messages_list %}
+      <tr>
+        <td style="white-space: nowrap;"><code>{{ m.reference_code }}</code></td>
+        <td>
+          <strong>{{ m.full_name }}</strong><br />
+          <a href="mailto:{{ m.email }}">{{ m.email }}</a>
+          {% if m.phone %}<br /><span class="muted-text">{{ m.phone }}</span>{% endif %}
+          {% if m.organisation %}<br /><span class="muted-text">{{ m.organisation }}</span>{% endif %}
+        </td>
+        <td>
+          <span class="badge">{{ m.interest }}</span><br />
+          <span class="muted-text" style="font-size: 0.78rem;">{{ m.routed_to }}</span>
+        </td>
+        <td style="min-width: 220px; max-width: 340px; white-space: pre-wrap; word-break: break-word;">{{ m.message }}</td>
+        <td><span class="badge">{{ m.email_delivery_status }}</span></td>
+        <td>
+          <form method="POST" action="{{ url_for('admin.update_contact_message_status', msg_id=m.id) }}" class="msg-triage-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <select name="status" aria-label="Status for {{ m.reference_code }}">
+              {% for s in statuses %}
+              <option value="{{ s }}" {% if m.status == s %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+            <input
+              type="text"
+              name="admin_notes"
+              value="{{ m.admin_notes or '' }}"
+              placeholder="Internal note..."
+              aria-label="Internal note for {{ m.reference_code }}"
+              maxlength="1000"
+            />
+            <button type="submit" class="btn btn-primary btn-sm">Save</button>
+          </form>
+        </td>
+        <td class="muted-text" style="white-space: nowrap;">{{ m.created_at.strftime('%d %b %Y %H:%M') if m.created_at else '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

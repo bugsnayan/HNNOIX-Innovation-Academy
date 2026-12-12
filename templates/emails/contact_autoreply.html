@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<body style="font-family: Arial, sans-serif; color: #0F172A; line-height: 1.5; max-width: 580px; margin: 0 auto; padding: 24px;">
+  <div style="border-bottom: 2px solid #0B2545; padding-bottom: 12px; margin-bottom: 20px;">
+    {% if logo_url %}<img src="{{ logo_url }}" height="36" alt="HNNOIX – India Innovates World Celebrates" style="display: block; height: 36px; width: auto; margin-bottom: 6px;" />{% endif %}
+    <strong style="font-size: 15px; color: #0B2545;">{{ org_name }}</strong>
+  </div>
+  <h2 style="margin: 0 0 12px; font-size: 18px; color: #0B2545;">Message Received</h2>
+  <p>Thank you for contacting HNNOIX. Your inquiry has been recorded and routed to the appropriate team.</p>
+  <table style="width: 100%; border-collapse: collapse; margin: 16px 0; background: #F8FAFC;">
+    <tr><td style="padding: 8px 12px; border: 1px solid #E2E8F0;">Reference Number</td><td style="padding: 8px 12px; border: 1px solid #E2E8F0;"><strong>{{ reference_code }}</strong></td></tr>
+    <tr><td style="padding: 8px 12px; border: 1px solid #E2E8F0;">Topic Selected</td><td style="padding: 8px 12px; border: 1px solid #E2E8F0;">{{ interest }}</td></tr>
+    <tr><td style="padding: 8px 12px; border: 1px solid #E2E8F0;">Assigned Desk</td><td style="padding: 8px 12px; border: 1px solid #E2E8F0;">{{ routed_to }}</td></tr>
+  </table>
+  <p>Our team will review your inquiry and reply on your registered email address.</p>
+  <hr style="border: none; border-top: 1px solid #E2E8F0; margin: 24px 0 12px;" />
+  <p style="font-size: 12px; color: #475569;">Support: {{ support_email }} | {{ support_phone }}</p>
+</body>
+</html>

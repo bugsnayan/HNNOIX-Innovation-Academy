@@ -1,0 +1,754 @@
+/* ==========================================================================
+   HNNOIX Shared Motion System (Loaded ONLY on /, /about, /about-ceo, /awards)
+   Transform + opacity animations only; strict prefers-reduced-motion fallback.
+   ========================================================================== */
+
+/* 1. Thin Scroll Progress Bar directly beneath Sticky Header */
+.scroll-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 2px;
+  background: transparent;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scroll-progress-bar {
+  width: 100%;
+  height: 100%;
+  background: #f59e0b;
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+/* 2. Scroll Reveal Classes (Only hidden when html.js is present) */
+html.js .reveal-up:not(.is-visible) {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+}
+
+html.js .reveal-left:not(.is-visible) {
+  opacity: 0;
+  transform: perspective(900px) rotateY(12deg) translate3d(-24px, 0, 0);
+}
+
+html.js .reveal-right:not(.is-visible) {
+  opacity: 0;
+  transform: perspective(900px) rotateY(-12deg) translate3d(24px, 0, 0);
+}
+
+html.js .reveal-scale:not(.is-visible) {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+html.js .reveal-fade:not(.is-visible) {
+  opacity: 0;
+}
+
+.reveal-up,
+.reveal-left,
+.reveal-right,
+.reveal-scale,
+.reveal-fade {
+  transition:
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-up.is-visible,
+.reveal-left.is-visible,
+.reveal-right.is-visible,
+.reveal-scale.is-visible,
+.reveal-fade.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Section Heading Animated Underline */
+.section-underline {
+  display: block;
+  width: 56px;
+  height: 2px;
+  background: var(--color-accent);
+  margin-top: 8px;
+  transform-origin: left center;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.js .section-underline:not(.is-visible) {
+  transform: scaleX(0);
+}
+
+.section-underline.is-visible {
+  transform: scaleX(1);
+}
+
+/* 3. Image Hover Zoom inside Rounded Overflow-Hidden Containers */
+.img-zoom-frame {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.img-zoom-frame img {
+  transition: transform 280ms ease-out;
+}
+
+.img-zoom-frame:hover img,
+.category-card:hover .category-card-thumb img,
+.event-card:hover .event-card-media:not(.is-logo) img,
+.media-clip-card:hover .media-clip-media img {
+  transform: scale(1.03);
+}
+
+/* 4. Hero Parallax Target (Desktop >= 960px only) */
+@media (min-width: 960px) {
+  [data-parallax-hero] {
+    transform: translate3d(0, var(--parallax-y, 0px), 0);
+    will-change: transform;
+  }
+}
+
+/* 5. Home Page Background Video Hero */
+.hero-band--video {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  border-top: 3px solid var(--color-accent);
+  padding-bottom: 56px;
+}
+
+.hero-media-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-video-poster,
+.hero-bg-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-bg-video {
+  opacity: 0;
+  transition: opacity 420ms ease-out;
+}
+
+.hero-bg-video.is-ready {
+  opacity: 1;
+}
+
+.hero-video-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(11, 37, 69, 0.68);
+  pointer-events: none;
+}
+
+.hero-band--video .hero-copy,
+.hero-band--video .hero-facts-row,
+.hero-band--video .hero-track-panel {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-band--video .eyebrow {
+  color: #fcd34d;
+}
+
+.hero-band--video h1 {
+  color: #ffffff;
+}
+
+.hero-band--video .lead-text {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.hero-band--video .hero-facts-row {
+  border-top-color: rgba(255, 255, 255, 0.24);
+}
+
+.hero-band--video .meta-stat .meta-label {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.hero-band--video .meta-stat strong {
+  color: #ffffff;
+}
+
+.hero-band--video .hero-track-panel {
+  background: #ffffff;
+  color: var(--color-ink);
+  border-color: rgba(255, 255, 255, 0.9);
+}
+
+/* 6. CEO Rotating Role Text */
+.ceo-role-rotator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--color-accent-ink);
+}
+
+.ceo-role-word {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  color: var(--color-primary);
+  transition: opacity 220ms ease;
+}
+
+.ceo-role-word.is-fading {
+  opacity: 0;
+}
+
+/* 7. About Us Light Network Pattern Hero & Tagline */
+.inst-hero-card--network {
+  position: relative;
+  overflow: hidden;
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(rgba(11, 37, 69, 0.08) 1px, transparent 1px),
+    linear-gradient(to right, rgba(11, 37, 69, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 37, 69, 0.03) 1px, transparent 1px);
+  background-size: 28px 28px, 56px 56px, 56px 56px;
+}
+
+.about-eyebrow-tagline {
+  margin: 4px 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-muted);
+  letter-spacing: 0.01em;
+}
+
+.inst-pillar-hover {
+  transition: transform 220ms ease-out, border-color 220ms ease-out;
+}
+
+.inst-pillar-hover:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-primary);
+}
+
+/* 6-step Innovation Model animated progress line */
+.model-flow-wrap {
+  position: relative;
+}
+
+.model-flow-line {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .model-flow-line {
+    display: block;
+    height: 3px;
+    background: var(--color-border);
+    border-radius: 2px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .model-flow-line-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--color-primary);
+    transform-origin: left center;
+    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html.js .model-flow-wrap:not(.is-visible) .model-flow-line-fill {
+    transform: scaleX(0);
+  }
+  .model-flow-wrap.is-visible .model-flow-line-fill {
+    transform: scaleX(1);
+  }
+}
+
+/* 8. About CEO Career Journey Vertical Timeline */
+.career-timeline {
+  position: relative;
+  margin: 24px 0 0;
+  padding: 8px 0;
+  list-style: none;
+}
+
+.career-timeline-rail {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-border);
+}
+
+  .career-timeline-rail-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--color-primary);
+    transform-origin: top center;
+    transform: scaleY(var(--rail-progress, 0));
+    transition: transform 220ms ease-out;
+  }
+
+  .career-timeline.is-visible .career-timeline-rail-fill {
+    transform: scaleY(var(--rail-progress, 1));
+  }
+
+.career-milestone {
+  position: relative;
+  width: 46%;
+  margin-bottom: 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+}
+
+.career-milestone:nth-of-type(odd) {
+  margin-right: auto;
+}
+
+.career-milestone:nth-of-type(even) {
+  margin-left: auto;
+}
+
+.career-milestone-period {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-accent-ink);
+  margin-bottom: 4px;
+}
+
+@media (max-width: 860px) {
+  .career-timeline-rail {
+    left: 14px;
+  }
+  .career-milestone {
+    width: calc(100% - 36px);
+    margin-left: 36px !important;
+    margin-right: 0 !important;
+  }
+}
+
+/* 9. Auto-Scrolling Reusable Marquee Strip */
+.marquee-section {
+  position: relative;
+}
+
+.marquee-top-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.marquee-viewport {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  border-radius: var(--radius-lg);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+}
+
+.marquee-track {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  width: max-content;
+  will-change: transform;
+  animation: marqueeLoop var(--marquee-duration, 52s) linear infinite;
+}
+
+.marquee-section.is-reverse .marquee-track {
+  animation-direction: reverse;
+}
+
+.marquee-section.is-paused .marquee-track,
+.marquee-section:hover .marquee-track,
+.marquee-section:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeLoop {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-card {
+  position: relative;
+  flex: 0 0 auto;
+  height: 260px;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 200ms ease-out, border-color 200ms ease-out;
+}
+
+.marquee-card:hover {
+  border-color: var(--color-primary);
+}
+
+.marquee-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 280ms ease-out;
+}
+
+.marquee-card:hover img {
+  transform: scale(1.03);
+}
+
+.marquee-card-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 12px;
+  background: rgba(11, 37, 69, 0.86);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* "Latest" Ribbon for 3 newest Awards items */
+.is-latest-card {
+  position: relative;
+}
+
+.latest-ribbon {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 680px) {
+  .marquee-card {
+    height: 200px;
+  }
+}
+
+/* 9c. CSS 3D Card Tilts, CEO Portrait Depth, Stat Tile Flips & Stairs */
+@media (hover: hover) and (pointer: fine) {
+  .inst-card,
+  .credential-card,
+  .event-card {
+    position: relative;
+    transform-style: preserve-3d;
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 200ms ease-out,
+      box-shadow 220ms ease-out;
+    will-change: transform;
+  }
+
+  .inst-card::after,
+  .credential-card::after,
+  .event-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      240px circle at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
+      rgba(255, 255, 255, 0.42),
+      transparent 70%
+    );
+    transition: opacity 200ms ease-out;
+  }
+
+  .inst-card.is-tilting,
+  .credential-card.is-tilting,
+  .event-card.is-tilting,
+  .inst-card:focus-within,
+  .credential-card:focus-within,
+  .event-card:focus-within {
+    transform: perspective(900px) rotateX(var(--tilt-rx, 1.5deg)) rotateY(var(--tilt-ry, 0deg)) translateZ(8px);
+    box-shadow: 0 12px 24px rgba(11, 37, 69, 0.08);
+    border-color: var(--color-primary);
+  }
+
+  .inst-card.is-tilting::after,
+  .credential-card.is-tilting::after,
+  .event-card.is-tilting::after {
+    opacity: 1;
+  }
+
+  .marquee-card:hover {
+    transform: translateY(-4px) scale(1.015);
+    box-shadow: 0 10px 22px rgba(11, 37, 69, 0.14);
+  }
+}
+
+/* CEO Portrait Depth + Floating Badges */
+.ceo-portrait-stage {
+  position: relative;
+  justify-self: end;
+  max-width: 224px;
+  perspective: 900px;
+  transform-style: preserve-3d;
+  transition: transform 240ms ease-out;
+}
+
+@media (max-width: 959px) {
+  .ceo-portrait-stage {
+    justify-self: start;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ceo-portrait-stage.is-tilting {
+    transform: perspective(900px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+  }
+}
+
+.ceo-float-badge {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid var(--color-border-strong);
+  color: var(--color-primary);
+  box-shadow: 0 6px 14px rgba(11, 37, 69, 0.12);
+  pointer-events: none;
+}
+
+.ceo-float-badge--patent {
+  top: -10px;
+  left: -12px;
+  transform: translateZ(20px);
+}
+
+.ceo-float-badge--globe {
+  bottom: 14px;
+  right: -12px;
+  color: #0f766e;
+  transform: translateZ(24px);
+}
+
+@media (max-width: 959px) {
+  @keyframes badgeFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  .ceo-float-badge--patent {
+    animation: badgeFloat 4s ease-in-out infinite;
+  }
+  .ceo-float-badge--globe {
+    animation: badgeFloat 4.6s ease-in-out infinite reverse;
+  }
+}
+
+/* CEO Stat Tiles 3D Flip */
+.stat-flip-card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  perspective: 900px;
+  min-height: 118px;
+}
+
+.stat-flip-inner {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 118px;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stat-flip-card:hover .stat-flip-inner {
+    transform: rotateY(180deg);
+  }
+}
+
+.stat-flip-card.is-flipped .stat-flip-inner,
+.stat-flip-card:focus-visible .stat-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.stat-flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.stat-flip-front {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.stat-flip-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stat-flip-back {
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  color: #ffffff;
+  transform: rotateY(180deg);
+}
+
+.stat-back-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #fcd34d;
+}
+
+.stat-back-copy {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #ffffff;
+}
+
+/* About Us 6-step Innovation Model Stair Cadence on Desktop */
+@media (min-width: 960px) {
+  .inst-step-stair.is-visible {
+    transform: translateY(calc(var(--step-index, 0) * -3px));
+  }
+}
+
+/* 10. Strict Reduced Motion Override */
+@media (prefers-reduced-motion: reduce) {
+  html.js .reveal-up:not(.is-visible),
+  html.js .reveal-left:not(.is-visible),
+  html.js .reveal-right:not(.is-visible),
+  html.js .reveal-scale:not(.is-visible),
+  html.js .reveal-fade:not(.is-visible) {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .reveal-up,
+  .reveal-left,
+  .reveal-right,
+  .reveal-scale,
+  .reveal-fade,
+  .section-underline,
+  .img-zoom-frame img,
+  .marquee-card img,
+  .ceo-role-word,
+  .model-flow-line-fill,
+  .career-timeline-rail-fill,
+  .inst-pillar-hover {
+    transition: none !important;
+    transform: none !important;
+  }
+  .section-underline {
+    transform: scaleX(1) !important;
+  }
+  [data-parallax-hero] {
+    transform: none !important;
+  }
+  .marquee-viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .marquee-track {
+    animation: none !important;
+    transform: none !important;
+    padding-bottom: 6px;
+  }
+  .marquee-card {
+    scroll-snap-align: start;
+  }
+  .marquee-card--clone {
+    display: none !important;
+  }
+  .inst-card,
+  .credential-card,
+  .event-card,
+  .ceo-portrait-stage,
+  .stat-flip-inner {
+    transform: none !important;
+    transition: none !important;
+  }
+  .ceo-float-badge {
+    animation: none !important;
+  }
+  .stat-flip-face {
+    transition: opacity 150ms ease;
+    transform: none !important;
+  }
+  .stat-flip-back {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .stat-flip-card.is-flipped .stat-flip-back,
+  .stat-flip-card:focus-visible .stat-flip-back {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .stat-flip-card.is-flipped .stat-flip-front,
+  .stat-flip-card:focus-visible .stat-flip-front {
+    opacity: 0;
+  }
+}

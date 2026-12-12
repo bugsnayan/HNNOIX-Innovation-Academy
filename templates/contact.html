@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+{% from "_back_btn.html" import back_button %}
+{% from "_icons.html" import lucide_icon %}
+
+{% block title %}{{ contact.seo.title }}{% endblock %}
+{% block meta_description %}{{ contact.seo.description }}{% endblock %}
+
+{% block content %}
+<div class="page-top-actions">
+  {{ back_button(variant='circle', accent='navy', href=url_for('public.index'), history_back=true) }}
+</div>
+
+<!-- a) Intro -->
+<section class="inst-hero-card">
+  <span class="meta-label">{{ contact.intro.eyebrow }}</span>
+  <h1>{{ contact.intro.heading }}</h1>
+  <p class="hero-copy">{{ contact.intro.description }}</p>
+</section>
+
+<!-- b) Direct Desk Cards -->
+<section class="section-block" aria-labelledby="desks-heading">
+  <div class="section-head">
+    <span class="meta-label">Direct Channels</span>
+    <h2 id="desks-heading">Contact Information</h2>
+  </div>
+  <div class="inst-grid-2">
+    {% for desk in contact.desks %}
+    <article class="inst-card contact-desk-card">
+      <div class="contact-desk-head">
+        <span class="inst-icon-box">
+          {{ lucide_icon('phone' if desk.type == 'whatsapp' else 'mail', 20) }}
+        </span>
+        <div>
+          <h3>{{ desk.title }}</h3>
+          <p class="muted-text">{{ desk.description }}</p>
+        </div>
+      </div>
+
+      <div class="contact-desk-actions">
+        {% if desk.type == 'whatsapp' %}
+        <a href="https://wa.me/{{ desk.whatsapp_number }}" target="_blank" rel="noopener" class="contact-link-value">{{ desk.contact }}</a>
+        <a href="tel:+{{ desk.whatsapp_number }}" class="contact-chip-action">Call</a>
+        {% else %}
+        <a href="mailto:{{ desk.contact }}" class="contact-link-value">{{ desk.contact }}</a>
+        {% endif %}
+        <button type="button" class="contact-copy-btn" data-copy-value="{{ desk.contact }}">Copy</button>
+      </div>
+      {% if desk.phone %}
+      <div class="contact-desk-sub">
+        <span>Phone: <a href="tel:{{ desk.phone }}">{{ desk.phone }}</a></span>
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  <p class="sr-only" id="copy-live-region" aria-live="polite"></p>
+</section>
+
+<!-- c) Quick Help Categories -->
+<section class="section-block" aria-labelledby="help-heading">
+  <div class="section-head">
+    <span class="meta-label">Select a Topic</span>
+    <h2 id="help-heading">How Can We Help You?</h2>
+    <p class="muted-text">Choose an area below to pre-select your inquiry category in the form.</p>
+  </div>
+  <div class="inst-grid-2">
+    {% for item in contact.help_categories %}
+    <button
+      type="button"
+      class="contact-help-card js-select-interest"
+      data-interest="{{ item.interest }}"
+    >
+      <h3>{{ item.title }}</h3>
+      <p class="muted-text">{{ item.summary }}</p>
+      <span class="contact-help-cta">Select {{ item.interest }} &rarr;</span>
+    </button>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- d) Contact Form + Office Locations -->
+<section class="section-block" id="contact-form-section" aria-labelledby="form-heading">
+  <div class="contact-workspace">
+    <div class="inst-panel contact-form-panel">
+      <div class="section-head">
+        <span class="meta-label">Send a Message</span>
+        <h2 id="form-heading">Write to HNNOIX</h2>
+      </div>
+
+      <div aria-live="polite">
+        {% if success_info %}
+        <div class="contact-alert contact-alert-success" role="status">
+          <strong>Message received (Reference: {{ success_info.reference_code }})</strong>
+          <p>Your inquiry has been routed to <strong>{{ success_info.routed_to }}</strong>. An automated acknowledgement has been queued for your email address.</p>
+        </div>
+        {% endif %}
+        {% if banner_error %}
+        <div class="contact-alert contact-alert-error" role="alert">
+          <strong>Unable to submit message</strong>
+          <p>{{ banner_error }}</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <form method="POST" action="{{ url_for('public.contact') }}#contact-form-section" id="contact-form" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="contact-hp-wrap" aria-hidden="true">
+          <label for="contact-website">Leave this blank</label>
+          <input type="text" id="contact-website" name="website" tabindex="-1" autocomplete="off" value="" />
+        </div>
+
+        <div class="contact-form-grid">
+          <div class="form-field">
+            <label for="contact-full-name">Full Name <span class="req">*</span></label>
+            <input
+              type="text"
+              id="contact-full-name"
+              name="full_name"
+              required
+              minlength="2"
+              maxlength="120"
+              value="{{ form_data.full_name }}"
+              placeholder="e.g. Aarav Sharma"
+              aria-describedby="err-full-name"
+            />
+            <span class="field-error" id="err-full-name">{{ errors.get('full_name', '') }}</span>
+          </div>
+
+          <div class="form-field">
+            <label for="contact-email">Email Address <span class="req">*</span></label>
+            <input
+              type="email"
+              id="contact-email"
+              name="email"
+              required
+              maxlength="180"
+              value="{{ form_data.email }}"
+              placeholder="you@example.com"
+              aria-describedby="err-email"
+            />
+            <span class="field-error" id="err-email">{{ errors.get('email', '') }}</span>
+          </div>
+
+          <div class="form-field">
+            <label for="contact-phone">Phone / Mobile (Optional)</label>
+            <input
+              type="tel"
+              id="contact-phone"
+              name="phone"
+              maxlength="30"
+              value="{{ form_data.phone }}"
+              placeholder="e.g. +91 98XXXXXXXX"
+              aria-describedby="err-phone"
+            />
+            <span class="field-error" id="err-phone">{{ errors.get('phone', '') }}</span>
+          </div>
+
+          <div class="form-field">
+            <label for="contact-org">Organisation / Institution (Optional)</label>
+            <input
+              type="text"
+              id="contact-org"
+              name="organisation"
+              maxlength="180"
+              value="{{ form_data.organisation }}"
+              placeholder="School, University or Company"
+              aria-describedby="err-org"
+            />
+            <span class="field-error" id="err-org">{{ errors.get('organisation', '') }}</span>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="contact-interest">I'm interested in <span class="req">*</span></label>
+          <select id="contact-interest" name="interest" required aria-describedby="err-interest">
+            {% for opt in contact.interest_options %}
+            <option value="{{ opt }}" {% if form_data.interest == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+          <span class="field-error" id="err-interest">{{ errors.get('interest', '') }}</span>
+        </div>
+
+        <div class="form-field">
+          <div class="label-counter-row">
+            <label for="contact-message">Message <span class="req">*</span></label>
+            <span class="char-counter" id="contact-char-counter">{{ form_data.message|length }} / {{ contact.form.message_max_length }}</span>
+          </div>
+          <textarea
+            id="contact-message"
+            name="message"
+            rows="5"
+            required
+            minlength="15"
+            maxlength="{{ contact.form.message_max_length }}"
+            placeholder="Share brief context about your inquiry, institution or partnership interest..."
+            aria-describedby="err-message"
+          >{{ form_data.message }}</textarea>
+          <span class="field-error" id="err-message">{{ errors.get('message', '') }}</span>
+        </div>
+
+        {% if captcha_enabled %}
+        <div class="form-field">
+          <div class="cf-turnstile" data-sitekey="{{ captcha_site_key }}"></div>
+          <span class="field-error">{{ errors.get('captcha', '') }}</span>
+        </div>
+        {% endif %}
+
+        <div class="form-field">
+          <label class="checkbox-row" for="contact-consent">
+            <input
+              type="checkbox"
+              id="contact-consent"
+              name="consent"
+              value="on"
+              required
+              {% if form_data.consent %}checked{% endif %}
+            />
+            <span>{{ contact.form.consent_label }} <a href="{{ url_for('public.privacy_policy') }}">Privacy Policy</a></span>
+          </label>
+          <span class="field-error" id="err-consent">{{ errors.get('consent', '') }}</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="contact-submit-btn">Send Message</button>
+      </form>
+    </div>
+
+    <!-- Office Locations & Talks Across India -->
+    <aside class="contact-aside">
+      <div class="inst-panel">
+        <span class="meta-label">Visit Our Offices</span>
+        <h3>Office Locations</h3>
+        <div class="office-list">
+          {% for office in contact.offices %}
+          <article class="office-item">
+            <div class="office-title-row">
+              {{ lucide_icon('map-pin', 18) }}
+              <strong>{{ office.name }}</strong>
+            </div>
+            <p class="office-address">{{ office.address }}</p>
+            {% if office.notes %}
+            <p class="muted-text office-note">{{ office.notes }}</p>
+            {% endif %}
+            <a href="{{ office.maps_url }}" target="_blank" rel="noopener" class="credential-source-link">Open in Google Maps &nearr;</a>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="inst-panel">
+        <span class="meta-label">Academic Outreach</span>
+        <h3>HNNOIX 6G Talks Across India</h3>
+        <p class="muted-text">Explore campus workshops, R&amp;D centres and seminars conducted nationwide.</p>
+        <div class="talks-chip-list">
+          {% for chip in contact.talks_across_india %}
+          <a href="{{ chip.url }}" class="talk-chip">{{ chip.label }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- Collaboration Areas -->
+<section class="section-block" aria-labelledby="collab-heading">
+  <div class="section-head">
+    <span class="meta-label">Collaboration With HNNOIX</span>
+    <h2 id="collab-heading">Key Collaboration Areas</h2>
+  </div>
+  <div class="inst-grid-3">
+    {% for col in contact.collaboration_areas %}
+    <article class="inst-card">
+      <h3>{{ col.title }}</h3>
+      <p class="muted-text">{{ col.detail }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    // Copy desk email/phone with polite announcement
+    var live = document.getElementById("copy-live-region");
+    document.querySelectorAll(".contact-copy-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var val = btn.getAttribute("data-copy-value") || "";
+        if (!val) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).catch(function () {});
+        }
+        var prev = btn.textContent;
+        btn.textContent = "Copied";
+        if (live) live.textContent = val + " copied to clipboard.";
+        setTimeout(function () {
+          btn.textContent = prev;
+        }, 1600);
+      });
+    });
+
+    // Quick help card -> select dropdown & focus form
+    var interestSelect = document.getElementById("contact-interest");
+    var formSection = document.getElementById("contact-form-section");
+    document.querySelectorAll(".js-select-interest").forEach(function (card) {
+      card.addEventListener("click", function () {
+        var target = card.getAttribute("data-interest");
+        if (interestSelect && target) {
+          interestSelect.value = target;
+        }
+        if (formSection) {
+          var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          formSection.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        }
+        var nameInput = document.getElementById("contact-full-name");
+        if (nameInput) nameInput.focus();
+      });
+    });
+
+    // Character counter + client guard against double submission
+    var msgEl = document.getElementById("contact-message");
+    var counterEl = document.getElementById("contact-char-counter");
+    var maxLen = {{ contact.form.message_max_length|int }};
+    if (msgEl && counterEl) {
+      msgEl.addEventListener("input", function () {
+        counterEl.textContent = msgEl.value.length + " / " + maxLen;
+      });
+    }
+
+    var formEl = document.getElementById("contact-form");
+    var submitBtn = document.getElementById("contact-submit-btn");
+    if (formEl && submitBtn) {
+      formEl.addEventListener("submit", function (e) {
+        var fullName = (document.getElementById("contact-full-name").value || "").trim();
+        var email = (document.getElementById("contact-email").value || "").trim();
+        var msg = (document.getElementById("contact-message").value || "").trim();
+        var consent = document.getElementById("contact-consent").checked;
+
+        var hasErr = false;
+        function setErr(id, text) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = text;
+          if (text) hasErr = true;
+        }
+        setErr("err-full-name", fullName.length >= 2 ? "" : "Enter your full name (at least 2 characters).");
+        setErr("err-email", /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? "" : "Enter a valid email address.");
+        setErr("err-message", msg.length >= 15 ? "" : "Please provide at least 15 characters.");
+        setErr("err-consent", consent ? "" : "Please confirm consent before submitting.");
+
+        if (hasErr) {
+          e.preventDefault();
+          return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending...";
+      });
+    }
+  })();
+</script>
+{% endblock %}

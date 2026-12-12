@@ -129,3 +129,9 @@ class Config:
     BOOTSTRAP_ADMIN_PASSWORD = (
         os.environ.get("BOOTSTRAP_ADMIN_PASSWORD") or "ChangeMe!HNNOIX2026"
     )
+
+    # Contact Us desk routing and data retention (Phase 4)
+    CONTACT_TO_ACADEMY = os.environ.get("CONTACT_TO_ACADEMY", SUPPORT_EMAIL)
+    CONTACT_TO_CONNECT = os.environ.get("CONTACT_TO_CONNECT", "connect@hnnoix.com")
+    CONTACT_TO_HR = os.environ.get("CONTACT_TO_HR", "hr@hnnoix.com")
+    CONTACT_RETENTION_DAYS = int(os.environ.get("CONTACT_RETENTION_DAYS", "365"))

@@ -2,9 +2,42 @@
 
 {% block title %}Inventor Registration – {{ org_name }}{% endblock %}
 
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}" />
+{% endblock %}
+
+{% block header_progress %}
+<div class="scroll-progress-track"><div class="scroll-progress-bar" id="scroll-progress-bar" aria-hidden="true"></div></div>
+{% endblock %}
+
 {% block content %}
-<!-- Institutional Overview -->
-<section class="hero-band" aria-label="Programme overview and registration tracking">
+<!-- Institutional Overview with Controlled Background Video -->
+<section class="hero-band hero-band--video" id="home-hero-band" aria-label="Programme overview and registration tracking">
+  <div class="hero-media-layer" aria-hidden="true">
+    <img
+      src="{{ url_for('static', filename='images/brand/hero-poster.webp') }}"
+      width="1280"
+      height="720"
+      alt=""
+      class="hero-video-poster"
+      decoding="async"
+    />
+    <video
+      id="hero-bg-video"
+      class="hero-bg-video"
+      muted
+      autoplay
+      loop
+      playsinline
+      preload="metadata"
+      poster="{{ url_for('static', filename='images/brand/hero-poster.webp') }}"
+    >
+      <source data-src="{{ url_for('static', filename='video/hnnoix-hero.webm') }}" type="video/webm" />
+      <source data-src="{{ url_for('static', filename='video/hnnoix-hero.mp4') }}" type="video/mp4" />
+    </video>
+    <div class="hero-video-scrim"></div>
+  </div>
+
   <div class="hero-copy">
     <p class="eyebrow">Academic Cohort Admissions &bull; 3-Month Structured Programme</p>
     <h1>Inventor Registration Portal</h1>
@@ -43,9 +76,10 @@
 </section>
 
 <!-- Category Selection (Preserves 4 direct category routes) -->
-<section class="section-block section-categories" aria-labelledby="categories-heading">
+<section id="programmes" class="section-block section-categories" aria-labelledby="categories-heading">
   <div class="section-head">
     <h2 id="categories-heading">1. Select Your Registration Category</h2>
+    <span class="section-underline" aria-hidden="true"></span>
     <p class="muted-text">Choose the track matching your current academic or professional status.</p>
   </div>
 
@@ -54,8 +88,8 @@
     {% set ct = themes.get(key, {}) %}
     <a
       href="{{ url_for('public.register', category=key) }}"
-      class="category-card"
-      style="{% if ct %}--card-accent: {{ ct.accent.hex }}; --card-accent-hover: {{ ct.accent.hover_hex }}; --card-ink: {{ ct.accent.ink_hex }}; --card-fallback: {{ ct.accent.hero_fallback }};{% endif %}"
+      class="category-card reveal-up"
+      style="--reveal-delay: {{ loop.index0 * 80 }}ms;{% if ct %} --card-accent: {{ ct.accent.hex }}; --card-accent-hover: {{ ct.accent.hover_hex }}; --card-ink: {{ ct.accent.ink_hex }}; --card-fallback: {{ ct.accent.hero_fallback }};{% endif %}"
     >
       <div class="category-card-thumb">
         {% if ct and ct.card_image %}
@@ -111,9 +145,10 @@
 </section>
 
 <!-- 3-Month Programme Structure & Deliverables -->
-<section class="section-block" aria-labelledby="structure-heading">
+<section class="section-block reveal-fade" aria-labelledby="structure-heading">
   <div class="section-head">
     <h2 id="structure-heading">2. Three-Month Structure &amp; What Participants Receive</h2>
+    <span class="section-underline" aria-hidden="true"></span>
     <p class="muted-text">Structured weekly cadence without speculative outcome guarantees.</p>
   </div>
 
@@ -137,9 +172,10 @@
 </section>
 
 <!-- Category & Fee Comparison Table -->
-<section class="section-block" aria-labelledby="comparison-heading">
+<section class="section-block reveal-fade" aria-labelledby="comparison-heading">
   <div class="section-head">
     <h2 id="comparison-heading">3. Track &amp; Fee Comparison</h2>
+    <span class="section-underline" aria-hidden="true"></span>
   </div>
   <div class="card-panel table-card">
     <div class="table-responsive">
@@ -214,9 +250,10 @@
 </section>
 
 <!-- FAQ Section -->
-<section class="section-block" aria-labelledby="faq-heading">
+<section class="section-block reveal-fade" aria-labelledby="faq-heading">
   <div class="section-head">
     <h2 id="faq-heading">4. Frequently Asked Questions</h2>
+    <span class="section-underline" aria-hidden="true"></span>
   </div>
   <div class="faq-list">
     <details class="faq-item">
@@ -241,4 +278,8 @@
     </details>
   </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/motion.js') }}" defer></script>
 {% endblock %}

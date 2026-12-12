@@ -1,0 +1,588 @@
+{
+  "seo": {
+    "title": "About the CEO – Hargovind Bansal | HNNOIX",
+    "description": "Profile of Hargovind Bansal, Founder & CEO of HNNOIX: global 6G standards leadership, patents, academic engagements, media coverage and events."
+  },
+  "hero": {
+    "eyebrow": "Founder & CEO, HNNOIX",
+    "name": "Hargovind Bansal",
+    "role": "Founder & CEO, HNNOIX India Private Limited",
+    "rotating_roles": ["Inventor", "Standards Contributor", "Founder"],
+    "summary": "Technologist, inventor and global contributor to wireless communication and 6G innovation.",
+    "portrait": "images/about/ceo-portrait.webp",
+    "portrait_alt": "Portrait of Hargovind Bansal, Founder and CEO of HNNOIX",
+    "cta_label": "Visit hnnoix.com",
+    "cta_url": "https://hnnoix.com/about-ceo/"
+  },
+  "stats": [
+    {
+      "icon": "file-text",
+      "label": "Patents Filed / Granted",
+      "value_num": 350,
+      "suffix": "+",
+      "value": "350+",
+      "is_counter": true,
+      "back_detail": "Cumulative portfolio filings and granted applications across India and global IP jurisdictions."
+    },
+    {
+      "icon": "globe",
+      "label": "International IP Jurisdictions",
+      "value_num": 16,
+      "suffix": "+",
+      "value": "16+",
+      "is_counter": true,
+      "back_detail": "Active patent protection spanning India, the United States, Europe, Asia and global PCT filings."
+    },
+    {
+      "icon": "briefcase",
+      "label": "Years of Global R&D & Innovation",
+      "value_num": 17,
+      "suffix": "+",
+      "value": "17+",
+      "is_counter": true,
+      "back_detail": "Multi-generation wireless leadership from 4G and 5G systems into AI-native 6G architectures."
+    },
+    {
+      "icon": "award",
+      "label": "National Recognition & Leadership",
+      "value": "National & Global",
+      "is_counter": false,
+      "back_detail": "Roles across AICTE, TEC Working Group on AI, TSDSI Governing Council and India's ITU-R delegation."
+    }
+  ],
+  "stats_source_url": "https://hnnoix.com/about-us/",
+  "what_ceo_does": [
+    {
+      "icon": "cpu",
+      "title": "Inventing & Filing Patents in 6G and AI",
+      "detail": "Originating technical mechanisms and standard-essential patent disclosures across AI-native wireless architectures."
+    },
+    {
+      "icon": "globe",
+      "title": "Contributing to Global Standards",
+      "detail": "Participating in 3GPP, ITU and TSDSI standards forums towards international next-generation telecommunications specifications."
+    },
+    {
+      "icon": "graduation-cap",
+      "title": "Building India's 6G Ecosystem",
+      "detail": "Leading the HNNOIX Innovation Academy and academic Invention & IP Centres across Indian universities and institutes."
+    }
+  ],
+  "credentials_note": "Roles and memberships as listed on hnnoix.com.",
+  "credential_groups": [
+    {
+      "id": "national",
+      "title": "National Leadership Roles",
+      "items": [
+        {
+          "icon": "landmark",
+          "title": "Board Member, AICTE (Ministry of Education)",
+          "detail": "National 5G Curriculum Design and AI Project Evaluator.",
+          "source_url": "https://hnnoix.com/about-ceo/"
+        },
+        {
+          "icon": "cpu",
+          "title": "Member, National Working Group on AI, TEC (Govt. of India)",
+          "detail": "Contributing technical inputs towards ITU-T standardisation.",
+          "source_url": "https://hnnoix.com/hnnoix-joins-tec-national-working-group-on-ai-for-itu-t-standardisation-contributions/"
+        },
+        {
+          "icon": "award",
+          "title": "HNNOIX 6G Mission Presented at India Mobile Congress 2025",
+          "detail": "Presented HNNOIX's 6G innovation mission to the Hon'ble Prime Minister of India.",
+          "source_url": "https://hnnoix.com/about-ceo/"
+        },
+        {
+          "icon": "file-text",
+          "title": "Report on 50 Patents Submitted to Union Minister of State for Telecom",
+          "detail": "Committed to ongoing research contributions towards India's 6G roadmap.",
+          "source_url": "https://hnnoix.com/hnnoix-ceo-submitted-to-50-patents-report-to-union-telecom-minister-state-further-committed-to-contribute-to-continuing-work-on-6g-to-our-mission-lead-world-by-india/"
+        }
+      ]
+    },
+    {
+      "id": "global",
+      "title": "Global Standards Roles",
+      "items": [
+        {
+          "icon": "globe",
+          "title": "3GPP Member",
+          "detail": "Contributing to global 6G telecommunications standardisation.",
+          "source_url": "https://hnnoix.com/hnnoix-india-has-joined-the-3gpp-forum-and-is-poised-to-contribute-to-global-telecom-standards/"
+        },
+        {
+          "icon": "users",
+          "title": "Elected to TSDSI Governing Council (2026)",
+          "detail": "Telecommunications Standards Development Society, India.",
+          "source_url": "https://hnnoix.com/hnnoix-ceo-elected-to-tsdsi-governing-council-in-2026/"
+        },
+        {
+          "icon": "compass",
+          "title": "Approved Member, Indian Delegation to ITU-R WP5D",
+          "detail": "Approved delegate representing technical work at ITU-R WP5D (Switzerland).",
+          "source_url": "https://hnnoix.com/hnnoix-ceo-approved-for-indian-delegation-to-itu-r-wp5d-switzerland/"
+        }
+      ]
+    },
+    {
+      "id": "publications",
+      "title": "Publications and Experience",
+      "items": [
+        {
+          "icon": "book-open",
+          "title": "Co-Author of a Global 5G Book",
+          "detail": "Published by Taylor & Francis, London (U.K.).",
+          "source_url": "https://hnnoix.com/about-ceo/"
+        },
+        {
+          "icon": "briefcase",
+          "title": "17+ Years of Global R&D and Innovation",
+          "detail": "Applied wireless engineering, standards contribution and invention strategy.",
+          "source_url": "https://hnnoix.com/about-ceo/"
+        },
+        {
+          "icon": "layers",
+          "title": "Previous Commercial IP Deployment",
+          "detail": "Patent deployment across 4G/5G licensing, semiconductor devices, healthcare smart devices, and drone/NTN connectivity.",
+          "source_url": "https://hnnoix.com/about-ceo/"
+        }
+      ]
+    },
+    {
+      "id": "education",
+      "title": "Education and Qualifications",
+      "hidden": true,
+      "items": [
+        {
+          "icon": "graduation-cap",
+          "title": "Academic Degrees & Institutions",
+          "detail": "To be confirmed",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "career_timeline": [
+    {
+      "period": "17+ Years Experience",
+      "role": "Global Wireless R&D & Commercial IP Deployment",
+      "organisation": "International 4G & 5G Ecosystems",
+      "detail": "Patent deployment across 4G/5G licensing, semiconductor devices, healthcare smart devices, and drone/NTN connectivity."
+    },
+    {
+      "period": "Global Publication",
+      "role": "Co-Author of Global 5G Book",
+      "organisation": "Taylor & Francis, London (U.K.)",
+      "detail": "Co-authored an international technical reference volume on next-generation wireless communication systems."
+    },
+    {
+      "period": "IMC 2025",
+      "role": "Founder & CEO, HNNOIX India Private Limited",
+      "organisation": "India Mobile Congress, New Delhi",
+      "detail": "Presented HNNOIX's indigenous 6G and AI innovation mission to the Hon'ble Prime Minister of India."
+    },
+    {
+      "period": "2026",
+      "role": "Global Standards & National Leadership",
+      "organisation": "TSDSI, 3GPP, ITU-R WP5D & TEC",
+      "detail": "Elected to TSDSI Governing Council (2026), approved delegate to ITU-R WP5D (Switzerland), and member of 3GPP and TEC NWG on AI."
+    }
+  ],
+  "event_categories": [
+    "All",
+    "Academic sessions",
+    "Government & policy",
+    "Industry & media",
+    "R&D centres & MoUs"
+  ],
+  "events": [
+    {
+      "id": "istart-techsparks-2026",
+      "title": "Selected by iStart Rajasthan to Represent Rajasthan at TechSparks Bengaluru",
+      "category": "Industry & media",
+      "location": "Bengaluru / Rajasthan",
+      "date_iso": "2026-10-21",
+      "date_display": "21 Oct 2026",
+      "summary": "Selected under the iStart Rajasthan initiative to represent Rajasthan's deep-tech startup ecosystem at TechSparks Bengaluru (YourStory).",
+      "image": "images/events/istart.webp",
+      "image_alt": "iStart Rajasthan recognition photo",
+      "source_url": "https://hnnoix.com/hnnoix-selected-by-istart-rajasthan-to-represent-rajasthan-at-techsparks-bengaluru-yourstory/"
+    },
+    {
+      "id": "dd-news-2026",
+      "title": "Invited to DD News Prime Time on India's Technology Roadmap",
+      "category": "Government & policy",
+      "location": "New Delhi",
+      "date_iso": "2026-10-21",
+      "date_display": "21 Oct 2026",
+      "summary": "CEO Hargovind Bansal appeared on DD News Prime Time to discuss India's 6G innovation and technology roadmap.",
+      "image": "images/events/dd-news-roadmap.webp",
+      "image_alt": "HNNOIX national television technology discussion",
+      "source_url": "https://hnnoix.com/hnnoix-ceo-hargovind-bansal-invited-to-dd-news-prime-time-to-discuss-indias-technology-roadmap-following-pms-imc-2026-vision/"
+    },
+    {
+      "id": "tec-nwg-ai-2026",
+      "title": "Joined TEC National Working Group on AI for ITU-T Contributions",
+      "category": "Government & policy",
+      "location": "India",
+      "date_iso": "2026-10-06",
+      "date_display": "06 Oct 2026",
+      "summary": "Admitted to the Telecommunication Engineering Centre (TEC) National Working Group on AI contributing to ITU-T standards.",
+      "image": "images/events/tec-ai.webp",
+      "image_alt": "HNNOIX standards and technical working group activity",
+      "source_url": "https://hnnoix.com/hnnoix-joins-tec-national-working-group-on-ai-for-itu-t-standardisation-contributions/"
+    },
+    {
+      "id": "itu-r-wp5d-2026",
+      "title": "Approved for Indian Delegation to ITU-R WP5D, Switzerland",
+      "category": "Government & policy",
+      "location": "Switzerland",
+      "date_iso": "2026-10-06",
+      "date_display": "06 Oct 2026",
+      "summary": "CEO Hargovind Bansal approved as a member of the Indian delegation to ITU-R Working Party 5D meetings in Switzerland.",
+      "image": "images/events/itu-delegation.webp",
+      "image_alt": "HNNOIX participation in international telecom delegation",
+      "source_url": "https://hnnoix.com/hnnoix-ceo-approved-for-indian-delegation-to-itu-r-wp5d-switzerland/"
+    },
+    {
+      "id": "200-patents-2026",
+      "title": "HNNOIX Crosses 200+ Patent Filings in 6G & AI Technologies",
+      "category": "Industry & media",
+      "location": "Gurugram, Haryana",
+      "date_iso": "2026-10-06",
+      "date_display": "06 Oct 2026",
+      "summary": "Reported milestone crossing 200+ patent filings spanning 6G architecture, AI-native radio systems, and connected applications.",
+      "image": "images/events/roadmap-2030.webp",
+      "image_alt": "HNNOIX R&D patent milestone briefing",
+      "source_url": "https://hnnoix.com/hnnoix-crosses-200-patent-filings-in-6g-ai-technologies/"
+    },
+    {
+      "id": "tsdsi-gc-2026",
+      "title": "Elected to the TSDSI Governing Council (2026)",
+      "category": "Government & policy",
+      "location": "India",
+      "date_iso": "2026-10-06",
+      "date_display": "06 Oct 2026",
+      "summary": "CEO Hargovind Bansal elected to the Governing Council of TSDSI, India's telecom standards development organisation.",
+      "image": "images/about/badge-tsdsi.webp",
+      "image_alt": "TSDSI official emblem",
+      "is_logo": true,
+      "source_url": "https://hnnoix.com/hnnoix-ceo-elected-to-tsdsi-governing-council-in-2026/"
+    },
+    {
+      "id": "iit-jammu-2026",
+      "title": "6G & AI Session at IIT Jammu",
+      "category": "Academic sessions",
+      "location": "IIT Jammu",
+      "date_iso": "2026-04-18",
+      "date_display": "18 Apr 2026",
+      "summary": "Interactive session with students and faculty at IIT Jammu on 6G Standard Essential Patents, AI research and 3GPP roadmaps.",
+      "image": "images/events/iit-jammu.webp",
+      "image_alt": "HNNOIX 6G and AI talk at IIT Jammu",
+      "source_url": "https://hnnoix.com/hnnoix-conducted-a-6g-ai-session-at-iit-jammu/"
+    },
+    {
+      "id": "iit-patna-2026",
+      "title": "6G SEP Session and Career Guidance at IIT Patna",
+      "category": "Academic sessions",
+      "location": "IIT Patna, Bihar",
+      "date_iso": "2026-02-07",
+      "date_display": "07 Feb 2026",
+      "summary": "Engaged IIT Patna students and researchers on 6G Standard Essential Patents and R&D career pathways.",
+      "image": "images/events/iit-patna.webp",
+      "image_alt": "Addressing students and researchers at IIT Patna",
+      "source_url": "https://hnnoix.com/hnnoix-engages-iit-patna-students-on-6g-sep-technology-and-career-opportunities/"
+    },
+    {
+      "id": "lakshadweep-2026",
+      "title": "6G SEP Session at Kadmat Island, Lakshadweep",
+      "category": "Academic sessions",
+      "location": "Kadmat Island, Lakshadweep",
+      "date_iso": "2026-02-07",
+      "date_display": "07 Feb 2026",
+      "summary": "Conducted outreach session introducing 6G Standard Essential Patents and domestic technology invention to participants in Lakshadweep.",
+      "image": "images/events/lakshadweep.webp",
+      "image_alt": "6G SEP session at Kadmat Island, Lakshadweep",
+      "source_url": "https://hnnoix.com/hnnoix-conducts-6g-sep-session-at-kadmat-island-lakshadweep/"
+    },
+    {
+      "id": "pondicherry-2026",
+      "title": "6G Technology Program at Pondicherry University",
+      "category": "Academic sessions",
+      "location": "Puducherry",
+      "date_iso": "2026-02-07",
+      "date_display": "07 Feb 2026",
+      "summary": "Delivered a 6G technology awareness and SEP workshop for academic participants at Pondicherry University.",
+      "image": "images/events/pondicherry.webp",
+      "image_alt": "HNNOIX university technology programme session",
+      "source_url": "https://hnnoix.com/hnnoix-conducts-6g-technology-program-at-pondicherry-university/"
+    },
+    {
+      "id": "bapatla-bec-2025",
+      "title": "Inauguration of Two 6G R&D Centres with BEC, Andhra Pradesh",
+      "category": "R&D centres & MoUs",
+      "location": "Bapatla, Andhra Pradesh",
+      "date_iso": "2025-12-04",
+      "date_display": "04 Dec 2025",
+      "summary": "Inaugurated two 6G Invention & IP R&D centres in collaboration with Bapatla Engineering College and BWEC for student researchers.",
+      "image": "images/events/bapatla-bec.webp",
+      "image_alt": "Bapatla 6G Invention and IP Center inauguration",
+      "source_url": "https://hnnoix.com/hnnoix-inaugurated-its-2-6g-rd-centers-in-andhra-pradesh/"
+    },
+    {
+      "id": "rajasthan-press-conf-2025",
+      "title": "Rajasthan Press Conference on the 6G SEPs Roadmap",
+      "category": "Industry & media",
+      "location": "Bharatpur, Rajasthan",
+      "date_iso": "2025-11-09",
+      "date_display": "09 Nov 2025",
+      "summary": "Shared HNNOIX's 6G Standard Essential Patent roadmap and regional inventor outreach plans during a press briefing in Rajasthan.",
+      "image": "images/events/press-conf.webp",
+      "image_alt": "Press conference on 6G mission in Rajasthan",
+      "source_url": "https://hnnoix.com/hnnoix-announces-6g-seps-roadmap-in-rajasthan-press-conference-to-strengthen-indias-global-technology-leadership/"
+    },
+    {
+      "id": "roadmap-2030-2025",
+      "title": "Roadmap 2030 Launch to Build 100,000 Tech Inventors",
+      "category": "Industry & media",
+      "location": "India",
+      "date_iso": "2025-09-30",
+      "date_display": "30 Sep 2025",
+      "summary": "Announced Roadmap 2030 long-term initiative aimed at nurturing technology inventors across Indian universities and institutions.",
+      "image": "images/events/bapatla-mix.webp",
+      "image_alt": "HNNOIX Roadmap 2030 inventor outreach",
+      "source_url": "https://hnnoix.com/hnnoix-launches-roadmap-2030-to-develop-100000-technology-inventors-across-india/"
+    },
+    {
+      "id": "northeast-workshops-2025",
+      "title": "6G SEP Workshops Across India (North-East Focus)",
+      "category": "Academic sessions",
+      "location": "North-East India",
+      "date_iso": "2025-09-30",
+      "date_display": "30 Sep 2025",
+      "summary": "Conducted technical sessions on 6G architecture and Standard Essential Patents across institutions with special focus on North-East states.",
+      "image": "images/events/northeast.webp",
+      "image_alt": "HNNOIX 6G SEP academic workshops in India",
+      "source_url": "https://hnnoix.com/hnnoix-conducts-6g-sep-workshops-across-india-with-special-focus-on-north-east-states/"
+    },
+    {
+      "id": "kargil-ladakh-2025",
+      "title": "6G SEP Workshop at University of Ladakh, Kargil Campus",
+      "category": "Academic sessions",
+      "location": "Kargil, Ladakh",
+      "date_iso": "2025-09-30",
+      "date_display": "30 Sep 2025",
+      "summary": "Delivered workshop on future 6G technologies and invention methodology for students and faculty in Kargil, Ladakh.",
+      "image": "images/events/kargil.webp",
+      "image_alt": "CEO delivering 6G SEP workshop in Kargil, Ladakh",
+      "source_url": "https://hnnoix.com/hnnoix-ceo-delivers-6g-sep-workshop-in-kargil-to-advance-6g-innovation-from-ladakh/"
+    },
+    {
+      "id": "news18-pwd-2025",
+      "title": "Recognised at News18, Awarded by Hon'ble PWD Minister",
+      "category": "Industry & media",
+      "location": "Rajasthan",
+      "date_iso": "2025-09-30",
+      "date_display": "30 Sep 2025",
+      "summary": "Recognised at the News18 Rajasthan programme for deep-tech innovation leadership and awarded by the Hon'ble PWD Minister.",
+      "image": "images/events/news18.webp",
+      "image_alt": "Awarded by PWD Minister at News18 programme",
+      "source_url": "https://hnnoix.com/hnnoix-recognized-at-news18-awarded-by-honble-minister-shri-manji-bhagmar-ji/"
+    },
+    {
+      "id": "ciotechoutlook-2025",
+      "title": "Top 10 Most Promising 5G Tech Startups by CIOTechOutlook",
+      "category": "Industry & media",
+      "location": "India",
+      "date_iso": "2025-02-14",
+      "date_display": "14 Feb 2025",
+      "summary": "Featured among India's top 10 most promising 5G technology startups in CIOTechOutlook magazine.",
+      "image": "images/events/ciotechoutlook.webp",
+      "image_alt": "CIOTechOutlook magazine feature interview",
+      "source_url": "https://hnnoix.com/hnnoix-recognized-as-one-of-top-10-most-promising-5g-tech-startups-in-india-by-ciotechoutlook-magazine/"
+    },
+    {
+      "id": "3gpp-join-2024",
+      "title": "HNNOIX India Joins the 3GPP Forum",
+      "category": "R&D centres & MoUs",
+      "location": "Global",
+      "date_iso": "2024-12-31",
+      "date_display": "31 Dec 2024",
+      "summary": "Joined the 3GPP forum to participate directly in international wireless communication and 6G standards development.",
+      "image": "images/about/badge-3gpp.webp",
+      "image_alt": "3GPP forum membership emblem",
+      "is_logo": true,
+      "source_url": "https://hnnoix.com/hnnoix-india-has-joined-the-3gpp-forum-and-is-poised-to-contribute-to-global-telecom-standards/"
+    },
+    {
+      "id": "istart-jaipur-2024",
+      "title": "Honoured at iStart Jaipur (Bhamashah Techno Hub)",
+      "category": "Industry & media",
+      "location": "Jaipur, Rajasthan",
+      "date_iso": "2024-10-27",
+      "date_display": "27 Oct 2024",
+      "summary": "Recognised at Bhamashah Techno Center by iStart, Government of Rajasthan.",
+      "image": "images/events/istart.webp",
+      "image_alt": "Honoured at iStart Jaipur Bhamashah Techno Center",
+      "source_url": "https://hnnoix.com/hnnoix-was-honored-at-istart-jaipur-bhamashah-techno-center-govt-of-rajasthan/"
+    },
+    {
+      "id": "50-patents-report-2024",
+      "title": "Submitted Report on 50 Patents to Union Minister of State for Telecom",
+      "category": "Government & policy",
+      "location": "New Delhi",
+      "date_iso": "2024-10-20",
+      "date_display": "20 Oct 2024",
+      "summary": "Submitted report covering 50 patent filings to the Union Minister of State for Telecommunications and reaffirmed 6G R&D commitments.",
+      "image": "images/events/minister-telecom.webp",
+      "image_alt": "Submitting patent report to Union Minister of State for Telecom",
+      "source_url": "https://hnnoix.com/hnnoix-ceo-submitted-to-50-patents-report-to-union-telecom-minister-state-further-committed-to-contribute-to-continuing-work-on-6g-to-our-mission-lead-world-by-india/"
+    },
+    {
+      "id": "imc-2025-pm",
+      "title": "Presented HNNOIX 6G Mission to the Hon'ble Prime Minister at IMC 2025",
+      "category": "Government & policy",
+      "location": "New Delhi",
+      "date_iso": "2025-10-01",
+      "date_display": "2025",
+      "summary": "Presented HNNOIX's 6G innovation work and mission to the Hon'ble Prime Minister of India at India Mobile Congress 2025.",
+      "image": "images/events/imc-pm.webp",
+      "image_alt": "HNNOIX 6G mission presentation at India Mobile Congress 2025",
+      "source_url": "https://hnnoix.com/about-ceo/"
+    },
+    {
+      "id": "icfai-nagaland-2025",
+      "title": "6G & SEPs Innovation Address at ICFAI University Nagaland",
+      "category": "Academic sessions",
+      "location": "Nagaland",
+      "date_iso": "2025-06-01",
+      "date_display": "2025",
+      "summary": "Keynote talk introducing Standard Essential Patents and 6G invention methodology to students and faculty at ICFAI University Nagaland.",
+      "image": "images/events/nagaland-icfai.webp",
+      "image_alt": "HNNOIX 6G session at ICFAI University Nagaland",
+      "source_url": "https://hnnoix.com/innovation-academy/"
+    },
+    {
+      "id": "iit-roorkee",
+      "title": "Addressing Researchers at IIT Roorkee",
+      "category": "Academic sessions",
+      "location": "IIT Roorkee",
+      "date_iso": "2025-05-01",
+      "date_display": "To be confirmed",
+      "summary": "Engaged research scholars and faculty at IIT Roorkee on wireless communication patents and 6G research topics.",
+      "image": "images/events/iit-roorkee.webp",
+      "image_alt": "Addressing researchers at IIT Roorkee",
+      "source_url": "https://hnnoix.com/about-ceo/"
+    },
+    {
+      "id": "bfgi-convocation",
+      "title": "Guest of Honour at BFGI Convocation Programme",
+      "category": "Academic sessions",
+      "location": "Punjab",
+      "date_iso": "2025-04-01",
+      "date_display": "To be confirmed",
+      "summary": "Addressed graduating students as Guest of Honour at the Baba Farid Group of Institutions convocation ceremony.",
+      "image": "images/events/bfgi-convocation.webp",
+      "image_alt": "Guest of Honour at BFGI convocation programme",
+      "source_url": "https://hnnoix.com/about-ceo/"
+    },
+    {
+      "id": "uem-jaipur",
+      "title": "Chief Guest at UEM Jaipur — Viksit Bharat @ 2047",
+      "category": "Academic sessions",
+      "location": "Jaipur, Rajasthan",
+      "date_iso": "2024-09-01",
+      "date_display": "To be confirmed",
+      "summary": "Spoke on indigenous IP creation and deep-tech research at UEM Jaipur's Viksit Bharat @ 2047 programme.",
+      "image": "images/events/uem-jaipur.webp",
+      "image_alt": "Chief guest at UEM Jaipur Viksit Bharat @ 2047",
+      "source_url": "https://hnnoix.com/about-ceo/"
+    },
+    {
+      "id": "aicte-colleges",
+      "title": "Addressing AICTE-Affiliated Colleges Nationwide",
+      "category": "Academic sessions",
+      "location": "India",
+      "date_iso": "2025-03-01",
+      "date_display": "To be confirmed",
+      "summary": "Conducted nationwide technical addresses across AICTE-affiliated colleges on 5G/6G engineering and patent awareness.",
+      "image": "images/events/aicte-colleges.webp",
+      "image_alt": "Addressing AICTE-affiliated institutions across India",
+      "source_url": "https://hnnoix.com/about-ceo/"
+    },
+    {
+      "id": "national-ip-awards",
+      "title": "At the National IP Awards Ceremony",
+      "category": "Industry & media",
+      "location": "India",
+      "date_iso": "2025-02-01",
+      "date_display": "To be confirmed",
+      "summary": "Represented HNNOIX's deep-tech patent work at the National Intellectual Property Awards forum.",
+      "image": "images/events/national-ip-awards.webp",
+      "image_alt": "At the National IP Awards ceremony",
+      "source_url": "https://hnnoix.com/about-ceo/"
+    },
+    {
+      "id": "cpu-kota-bfgi-mous",
+      "title": "6G Invention & IP Centres — CPU Kota & BFGI Partnerships",
+      "category": "R&D centres & MoUs",
+      "location": "Kota, Rajasthan & Punjab",
+      "date_iso": "2025-01-01",
+      "date_display": "To be confirmed",
+      "summary": "Established 6G Invention & IP Centre partnerships with Career Point University (Kota) and Baba Farid Group of Institutions (Punjab).",
+      "image": "images/events/cpu-kota.webp",
+      "image_alt": "HNNOIX CPU Kota and academic collaboration MoU coverage",
+      "source_url": "https://hnnoix.com/inip-centers/"
+    }
+  ],
+  "media_highlights": [
+    {
+      "title": "DD News Prime Time — India's 6G Technology Roadmap",
+      "outlet": "DD News",
+      "date_display": "21 Oct 2026",
+      "url": "https://hnnoix.com/hnnoix-ceo-hargovind-bansal-invited-to-dd-news-prime-time-to-discuss-indias-technology-roadmap-following-pms-imc-2026-vision/"
+    },
+    {
+      "title": "News18 Rajasthan Digital Programme & Exclusive Interview",
+      "outlet": "News18",
+      "date_display": "2025",
+      "url": "https://hnnoix.com/hnnoix-recognized-at-news18-awarded-by-honble-minister-shri-manji-bhagmar-ji/"
+    },
+    {
+      "title": "Top 10 Most Promising 5G Tech Startups in India",
+      "outlet": "CIOTechOutlook",
+      "date_display": "14 Feb 2025",
+      "url": "https://hnnoix.com/hnnoix-recognized-as-one-of-top-10-most-promising-5g-tech-startups-in-india-by-ciotechoutlook-magazine/"
+    },
+    {
+      "title": "YourStory / TechSparks Bengaluru Selection via iStart Rajasthan",
+      "outlet": "YourStory / iStart Rajasthan",
+      "date_display": "21 Oct 2026",
+      "url": "https://hnnoix.com/hnnoix-selected-by-istart-rajasthan-to-represent-rajasthan-at-techsparks-bengaluru-yourstory/"
+    },
+    {
+      "title": "Rajasthan Press Conference on 6G Standard Essential Patents",
+      "outlet": "Regional Print & Digital Press",
+      "date_display": "09 Nov 2025",
+      "url": "https://hnnoix.com/hnnoix-announces-6g-seps-roadmap-in-rajasthan-press-conference-to-strengthen-indias-global-technology-leadership/"
+    },
+    {
+      "title": "Bapatla 6G Invention & IP Centres Media Coverage",
+      "outlet": "ACT News, Andhra Pradesh",
+      "date_display": "04 Dec 2025",
+      "url": "https://hnnoix.com/hnnoix-inaugurated-its-2-6g-rd-centers-in-andhra-pradesh/"
+    }
+  ],
+  "moments": [
+    {"image": "images/events/imc-pm.webp", "caption": "HNNOIX 6G mission presented at India Mobile Congress 2025", "alt": "HNNOIX presentation at IMC 2025"},
+    {"image": "images/events/iit-jammu.webp", "caption": "6G & AI technical session at IIT Jammu", "alt": "HNNOIX 6G session at IIT Jammu"},
+    {"image": "images/events/iit-patna.webp", "caption": "6G SEP talk and guidance at IIT Patna", "alt": "HNNOIX engagement at IIT Patna"},
+    {"image": "images/events/iit-roorkee.webp", "caption": "Addressing research scholars at IIT Roorkee", "alt": "Addressing researchers at IIT Roorkee"},
+    {"image": "images/events/bapatla-bec.webp", "caption": "6G R&D Centre inauguration in Bapatla, Andhra Pradesh", "alt": "Bapatla 6G R&D Centre inauguration"},
+    {"image": "images/events/kargil.webp", "caption": "6G workshop at University of Ladakh, Kargil Campus", "alt": "6G workshop in Kargil, Ladakh"},
+    {"image": "images/events/lakshadweep.webp", "caption": "6G SEP outreach at Kadmat Island, Lakshadweep", "alt": "6G outreach in Lakshadweep"},
+    {"image": "images/events/bfgi-convocation.webp", "caption": "Guest of Honour at BFGI convocation programme", "alt": "BFGI convocation address"},
+    {"image": "images/events/uem-jaipur.webp", "caption": "Chief Guest at UEM Jaipur Viksit Bharat @ 2047", "alt": "UEM Jaipur event"},
+    {"image": "images/events/national-ip-awards.webp", "caption": "National IP Awards forum participation", "alt": "National IP Awards ceremony"}
+  ]
+}

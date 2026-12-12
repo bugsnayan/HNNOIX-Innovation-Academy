@@ -1,0 +1,133 @@
+{
+  "seo": {
+    "title": "About Us – HNNOIX | Research, IP & 6G Innovation",
+    "description": "HNNOIX is an Indian patent-first 6G and AI innovation company focused on research, intellectual property creation, global standards, and industry commercialisation."
+  },
+  "intro": {
+    "eyebrow": "About Us",
+    "heading": "Inventing, Patenting and Commercialising the Future of 6G and AI",
+    "description": "HNNOIX is India's patent-first 6G and AI innovation company advancing next-generation connectivity through IP, standards and partnerships.",
+    "primary_cta": {"label": "Explore Programmes", "url": "/#programmes"},
+    "secondary_cta": {"label": "Contact Us", "url": "/contact"}
+  },
+  "at_a_glance": [
+    {"icon": "file-text", "label": "Patents Filed / Granted", "value_num": 300, "suffix": "+", "value": "300+"},
+    {"icon": "globe", "label": "International IP Jurisdictions", "value_num": 16, "suffix": "+", "value": "16+"},
+    {"icon": "briefcase", "label": "Years of Innovation & Impact", "value_num": 17, "suffix": "+", "value": "17+"}
+  ],
+  "at_a_glance_source_url": "https://hnnoix.com/about-us/",
+  "highlights": [
+    {
+      "icon": "shield-check",
+      "title": "Patent-First Innovation",
+      "summary": "Research structured around rigorous invention disclosure and standards-relevant intellectual property."
+    },
+    {
+      "icon": "globe",
+      "title": "Global Standards Contribution",
+      "summary": "Active technical participation in 3GPP, ITU and TSDSI working groups shaping future telecom standards."
+    },
+    {
+      "icon": "microscope",
+      "title": "Research to Impact",
+      "summary": "Translating laboratory prototypes and engineering ideas into testable, deployable systems."
+    },
+    {
+      "icon": "compass",
+      "title": "Building India's 6G Leadership",
+      "summary": "Developing long-term domestic capability across 6G architecture, AI-native RF, and edge networks."
+    }
+  ],
+  "who_we_are": {
+    "eyebrow": "Who We Are",
+    "heading": "Building Technologies That Matter",
+    "summary": "HNNOIX bridges the gap between invention and real-world deployment, turning original engineering concepts into documented intellectual property and standards-aligned technologies. Our technical work spans:",
+    "areas": [
+      "AI-Native 6G Architecture",
+      "AI-Native RF & Spectrum",
+      "6G Energy Saving Networks",
+      "6G MDT & SON Networks",
+      "Future 6G Use Cases",
+      "Healthcare Innovation"
+    ]
+  },
+  "innovation_model": {
+    "eyebrow": "Our Innovation Model",
+    "heading": "From Idea to Global Impact",
+    "steps": [
+      {"step": "01", "title": "Research", "detail": "Problem framing across wireless, AI and applied engineering domains."},
+      {"step": "02", "title": "Invention", "detail": "Original technical mechanisms designed to solve measurable system constraints."},
+      {"step": "03", "title": "Patent Creation", "detail": "Structured drafting, prior-art analysis and multi-jurisdiction IP protection."},
+      {"step": "04", "title": "Standards Contribution", "detail": "Technical submissions aligned with international telecom standardisation."},
+      {"step": "05", "title": "Commercialisation", "detail": "Technology transfer, licensing and proof-of-concept validation with partners."},
+      {"step": "06", "title": "Industry Adoption", "detail": "Enabling enterprise, OEM and infrastructure deployment at scale."}
+    ]
+  },
+  "why_hnnoix": {
+    "eyebrow": "Why HNNOIX",
+    "heading": "What Makes Us Different",
+    "cards": [
+      {
+        "title": "Patent-First Approach",
+        "detail": "Every research initiative begins with clear problem definition and a strong intellectual property foundation."
+      },
+      {
+        "title": "Deep-Tech Expertise",
+        "detail": "Focused on foundational AI and wireless architectures shaping the next decade of connectivity."
+      },
+      {
+        "title": "Standards Participation",
+        "detail": "Contributing directly to international telecommunications and artificial intelligence standards bodies."
+      }
+    ]
+  },
+  "ecosystem": {
+    "eyebrow": "Industry, Research & IP Ecosystem",
+    "heading": "Accelerating Innovation Through Collaboration",
+    "cards": [
+      {
+        "title": "Industry Partnerships",
+        "detail": "Collaborating with enterprises, OEMs, telecom operators and technology teams to validate and deploy solutions."
+      },
+      {
+        "title": "IP & Commercialisation",
+        "detail": "Supporting structured licensing, technology transfer and practical industrial adoption of protected IP."
+      },
+      {
+        "title": "Research Collaborations",
+        "detail": "Partnering with universities, national institutes and R&D centres through joint 6G labs and workshops."
+      },
+      {
+        "title": "Inventor Ecosystem",
+        "detail": "Training students, faculty and engineers through structured invention programmes without outcome guarantees."
+      }
+    ]
+  },
+  "standards_badges": [
+    {"name": "3GPP", "image": "images/about/badge-3gpp.webp", "alt": "3GPP member organisation logo"},
+    {"name": "ITU", "image": "images/about/badge-itu.webp", "alt": "International Telecommunication Union logo"},
+    {"name": "TSDSI", "image": "images/about/badge-tsdsi.webp", "alt": "Telecommunications Standards Development Society, India logo"},
+    {"name": "Bharat 6G Alliance", "image": "images/about/badge-b6ga.webp", "alt": "Bharat 6G Alliance logo"},
+    {"name": "TCoE India", "image": "images/about/badge-tcoe.webp", "alt": "Telecom Centres of Excellence India logo"}
+  ],
+  "pillars": {
+    "vision": {
+      "label": "Our Vision",
+      "text": "To position India as a global leader in AI-native 6G innovation and future technologies."
+    },
+    "mission": {
+      "label": "Our Mission",
+      "text": "To invent, protect and commercialise breakthrough technologies with lasting societal and economic impact."
+    },
+    "values": {
+      "label": "Our Values",
+      "items": ["Innovation", "Integrity", "Excellence", "Collaboration", "Nation Building"]
+    }
+  },
+  "closing_banner": {
+    "heading": "Ready to Build Foundational Technology Skills?",
+    "summary": "Explore our structured 3-month programmes for school learners, college students, faculty researchers and industry engineers.",
+    "cta_label": "Register Now",
+    "cta_url": "/#programmes"
+  }
+}

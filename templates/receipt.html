@@ -7,6 +7,13 @@
 <section class="card-panel narrow-panel receipt-sheet">
   <div class="admin-header">
     <div>
+      <img
+        src="{{ url_for('static', filename='images/brand/hnnoix-logo.webp') }}"
+        width="640"
+        height="156"
+        alt="HNNOIX – India Innovates World Celebrates"
+        style="height: 36px; width: auto; display: block; margin-bottom: 10px;"
+      />
       <span class="badge">Official Fee Receipt</span>
       <h1 class="mono" style="margin-top: 8px;">{{ receipt.receipt_number }}</h1>
       <p class="muted-text">{{ org_name }} &bull; {{ org_address }}</p>

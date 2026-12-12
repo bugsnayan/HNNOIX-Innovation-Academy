@@ -2,7 +2,8 @@
 <html lang="en">
 <body style="font-family: Arial, sans-serif; color: #0F172A; line-height: 1.5; max-width: 580px; margin: 0 auto; padding: 24px;">
   <div style="border-bottom: 2px solid #0B2545; padding-bottom: 12px; margin-bottom: 20px;">
-    <strong style="font-size: 18px; color: #0B2545;">{{ org_name }}</strong>
+    {% if logo_url %}<img src="{{ logo_url }}" height="36" alt="HNNOIX – India Innovates World Celebrates" style="display: block; height: 36px; width: auto; margin-bottom: 6px;" />{% endif %}
+    <strong style="font-size: 15px; color: #0B2545;">{{ org_name }}</strong>
   </div>
   <h2 style="margin: 0 0 12px; font-size: 18px; color: #15803D;">Payment Confirmed</h2>
   <p>We have received your programme fee payment for <strong>{{ programme }}</strong>.</p>

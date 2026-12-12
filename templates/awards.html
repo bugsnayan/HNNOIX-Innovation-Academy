@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% from "_back_btn.html" import back_button %}
+{% from "_icons.html" import lucide_icon %}
+{% from "_marquee.html" import render_marquee %}
+
+{% block title %}{{ awards.seo.title }}{% endblock %}
+{% block meta_description %}{{ awards.seo.description }}{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}" />
+{% endblock %}
+
+{% block header_progress %}
+<div class="scroll-progress-track"><div class="scroll-progress-bar" id="scroll-progress-bar" aria-hidden="true"></div></div>
+{% endblock %}
+
+{% block content %}
+<div class="page-top-actions">
+  {{ back_button(variant='circle', accent='navy', href=url_for('public.index'), history_back=true) }}
+</div>
+
+<section class="inst-hero-card reveal-scale">
+  <span class="meta-label">{{ awards.intro.eyebrow }}</span>
+  <h1>{{ awards.intro.heading }}</h1>
+  <p class="hero-copy">{{ awards.intro.summary }}</p>
+</section>
+
+<!-- Verified Counter Row -->
+<section class="section-block" aria-labelledby="awards-counts-heading">
+  <h2 id="awards-counts-heading" class="sr-only">Verified Recognition Totals</h2>
+  <div class="inst-grid-3">
+    <div class="inst-stat-tile reveal-up" style="--reveal-delay: 0ms;">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+        <span class="inst-icon-box">{{ lucide_icon('award', 18) }}</span>
+        <span class="inst-stat-value tabular" data-count-to="{{ awards.gallery|length }}">{{ awards.gallery|length }}</span>
+      </div>
+      <span class="inst-stat-label">Verified Recognition Photographs</span>
+    </div>
+    <div class="inst-stat-tile reveal-up" style="--reveal-delay: 80ms;">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+        <span class="inst-icon-box">{{ lucide_icon('newspaper', 18) }}</span>
+        <span class="inst-stat-value tabular" data-count-to="{{ awards.media_clippings|length }}">{{ awards.media_clippings|length }}</span>
+      </div>
+      <span class="inst-stat-label">Press &amp; Media Clippings</span>
+    </div>
+    <div class="inst-stat-tile reveal-up" style="--reveal-delay: 160ms;">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+        <span class="inst-icon-box">{{ lucide_icon('landmark', 18) }}</span>
+        <span class="inst-stat-value tabular" data-count-to="{{ verified_events_count }}">{{ verified_events_count }}</span>
+      </div>
+      <span class="inst-stat-label">Documented Events &amp; Milestones</span>
+    </div>
+  </div>
+</section>
+
+<!-- Highlight pillars (2x2 grid) -->
+<section class="section-block" aria-labelledby="highlights-heading">
+  <h2 id="highlights-heading" class="sr-only">Recognition Categories</h2>
+  <div class="inst-grid-2">
+    {% for h in awards.highlights_grid %}
+    <article class="inst-card reveal-up" style="--reveal-delay: {{ loop.index0 * 80 }}ms;">
+      <div class="inst-icon-box">{{ lucide_icon(h.icon, 20) }}</div>
+      <h3>{{ h.title }}</h3>
+      <p class="muted-text">{{ h.detail }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Two opposite-direction auto-scrolling image strips -->
+{{ render_marquee('recognition', 'Recognition', awards.gallery, reverse=false, aria_label='Awards and honours image strip') }}
+{{ render_marquee('media-strip', 'In the media', awards.media_clippings, reverse=true, aria_label='Press clippings and television appearances strip') }}
+
+<!-- a) Recognition gallery with shared keyboard-accessible lightbox -->
+<section class="section-block" aria-labelledby="gallery-heading">
+  <div class="section-head">
+    <span class="meta-label">Photographic Record</span>
+    <h2 id="gallery-heading">Recognition Gallery</h2>
+    <span class="section-underline" aria-hidden="true"></span>
+    <p class="muted-text">Click or press Enter on any photograph to view full size.</p>
+  </div>
+
+  <div class="inst-grid-3 gallery-grid" id="recognition-gallery">
+    {% for item in awards.gallery %}
+    <figure class="gallery-item-card is-latest-card reveal-up" style="--reveal-delay: {{ (loop.index0 % 3) * 80 }}ms;">
+      {% if loop.index0 < 3 %}
+      <span class="latest-ribbon">Latest</span>
+      {% endif %}
+      <button
+        type="button"
+        class="gallery-thumb-btn"
+        data-gallery-index="{{ loop.index0 }}"
+        data-full-src="{{ url_for('static', filename=item.image) }}"
+        data-caption="{{ item.caption if item.caption_confirmed else '' }}"
+        data-alt="{{ item.alt }}"
+        aria-label="Enlarge photograph: {{ item.caption if item.caption_confirmed else item.alt }}"
+      >
+        <img
+          src="{{ url_for('static', filename=item.image) }}"
+          width="900"
+          height="675"
+          alt="{{ item.alt }}"
+          loading="lazy"
+        />
+      </button>
+      {% if item.caption_confirmed %}
+      <figcaption class="gallery-caption">{{ item.caption }}</figcaption>
+      {% endif %}
+    </figure>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- b) HNNOIX in the media (with filter chips & Latest ribbon on 3 most recent items) -->
+<section class="section-block" aria-labelledby="media-heading">
+  <div class="section-head">
+    <span class="meta-label">Press &amp; Television Coverage</span>
+    <h2 id="media-heading">HNNOIX in the Media</h2>
+    <span class="section-underline" aria-hidden="true"></span>
+  </div>
+
+  <div class="filter-chip-row" role="group" aria-label="Filter media coverage by format">
+    {% for mcat in awards.media_categories %}
+    <button
+      type="button"
+      class="filter-chip{% if loop.first %} is-active{% endif %}"
+      data-media-filter="{{ mcat }}"
+      aria-pressed="{{ 'true' if loop.first else 'false' }}"
+    >{{ mcat }}</button>
+    {% endfor %}
+  </div>
+
+  <div class="inst-grid-3" id="media-grid">
+    {% for clip in awards.media_clippings %}
+    <article
+      class="media-clip-card is-latest-card reveal-up"
+      style="--reveal-delay: {{ (loop.index0 % 3) * 80 }}ms;"
+      data-media-type="{{ clip.get('media_type', 'Print Press') }}"
+    >
+      {% if loop.index0 < 3 %}
+      <span class="latest-ribbon">Latest</span>
+      {% endif %}
+      <div class="media-clip-media">
+        <img
+          src="{{ url_for('static', filename=clip.image) }}"
+          width="900"
+          height="675"
+          alt="{{ clip.alt }}"
+          loading="lazy"
+        />
+      </div>
+      <div class="media-clip-body">
+        <div class="event-meta-row">
+          <span class="event-tag">{{ clip.outlet }}</span>
+          <span class="event-date">{{ clip.date }}</span>
+        </div>
+        <h3>{{ clip.title }}</h3>
+        <p class="event-location">{{ clip.place }}</p>
+        <p class="event-summary">{{ clip.description }}</p>
+        {% if clip.source_url %}
+        <a href="{{ clip.source_url }}" target="_blank" rel="noopener" class="event-read-more">View source &nearr;</a>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{% include "_lightbox.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/motion.js') }}" defer></script>
+<script>
+  (function () {
+    // Wire gallery grid triggers into shared accessible lightbox
+    var galleryButtons = Array.prototype.slice.call(document.querySelectorAll(".gallery-thumb-btn"));
+    if (galleryButtons.length) {
+      var gallerySlides = galleryButtons.map(function (btn) {
+        return {
+          src: btn.getAttribute("data-full-src"),
+          alt: btn.getAttribute("data-alt") || "Recognition photograph",
+          caption: btn.getAttribute("data-caption") || "",
+        };
+      });
+      galleryButtons.forEach(function (btn, idx) {
+        btn.addEventListener("click", function () {
+          if (typeof window.hnnoixOpenLightbox === "function") {
+            window.hnnoixOpenLightbox(gallerySlides, idx, btn);
+          }
+        });
+      });
+    }
+
+    // Media filter chips
+    var mediaChips = Array.prototype.slice.call(document.querySelectorAll("[data-media-filter]"));
+    var mediaCards = Array.prototype.slice.call(document.querySelectorAll("#media-grid .media-clip-card"));
+    if (mediaChips.length && mediaCards.length) {
+      mediaChips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          var selected = chip.getAttribute("data-media-filter") || "All";
+          mediaChips.forEach(function (b) {
+            var act = b === chip;
+            b.setAttribute("aria-pressed", act ? "true" : "false");
+            if (act) b.classList.add("is-active");
+            else b.classList.remove("is-active");
+          });
+          mediaCards.forEach(function (card) {
+            var matches = selected === "All" || card.getAttribute("data-media-type") === selected;
+            card.hidden = !matches;
+            if (matches) card.classList.add("is-visible");
+          });
+        });
+      });
+    }
+  })();
+</script>
+{% endblock %}

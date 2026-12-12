@@ -6,6 +6,7 @@ Preserves all existing routes:
 """
 
 import json
+import re
 import secrets
 from datetime import datetime, timezone
 from flask import (
@@ -21,6 +22,7 @@ from flask import (
 
 from category_themes import get_category_theme, load_category_themes
 from config import Config
+from content_loader import load_content
 from db import (
     generate_registration_id,
     get_junior_fee_map,
@@ -28,6 +30,7 @@ from db import (
     get_session,
 )
 from models import (
+    ContactMessage,
     Coupon,
     PaymentOrder,
     Programme,
@@ -43,8 +46,13 @@ from schemas.registration import (
     TECH_INTERESTS,
     validate_registration_payload,
 )
+from services.audit_service import get_client_ip
 from services.captcha_service import get_captcha_token_from_request, verify_captcha
-from services.email_service import send_registration_email
+from services.email_service import (
+    resolve_contact_destination,
+    send_contact_emails,
+    send_registration_email,
+)
 from services.fee_service import calculate_fee_summary
 from services.otp_service import is_otp_verified, send_otp, verify_otp
 from services.payment_service import (
@@ -199,6 +207,204 @@ def terms_page():
 @public_bp.route("/refund-policy")
 def refund_policy_page():
     return render_template("policy_refund.html")
+
+
+@public_bp.route("/about")
+def about_redirect():
+    return redirect(url_for("public.about_us"), code=301)
+
+
+@public_bp.route("/about-us")
+def about_us():
+    about_cfg = load_content("about")
+    ceo_cfg = load_content("about_ceo")
+    latest_events = ceo_cfg.get("events", [])[:3]
+    return render_template("about.html", about=about_cfg, latest_events=latest_events)
+
+
+@public_bp.route("/about-ceo")
+def about_ceo():
+    ceo_cfg = load_content("about_ceo")
+    return render_template("about_ceo.html", ceo=ceo_cfg)
+
+
+@public_bp.route("/awards")
+def awards():
+    awards_cfg = load_content("awards")
+    ceo_cfg = load_content("about_ceo")
+    return render_template(
+        "awards.html",
+        awards=awards_cfg,
+        verified_events_count=len(ceo_cfg.get("events", [])),
+    )
+
+
+_CONTACT_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+_URL_ONLY_RE = re.compile(r"(https?://\S+|www\.\S+)", re.IGNORECASE)
+
+
+@public_bp.route("/contact", methods=["GET", "POST"])
+def contact():
+    contact_cfg = load_content("contact")
+    valid_interests = contact_cfg.get("interest_options", [])
+    pre_interest = (request.args.get("interest") or "").strip()
+    if pre_interest not in valid_interests:
+        pre_interest = ""
+
+    form_data = {
+        "full_name": "",
+        "email": "",
+        "phone": "",
+        "organisation": "",
+        "interest": pre_interest or (valid_interests[0] if valid_interests else "General Enquiry"),
+        "message": "",
+        "consent": False,
+    }
+    errors = {}
+    banner_error = None
+    success_info = None
+    http_status = 200
+
+    if request.method == "POST":
+        # Honeypot check (bots filling hidden "website" field)
+        if (request.form.get("website") or "").strip():
+            return (
+                render_template(
+                    "contact.html",
+                    contact=contact_cfg,
+                    form_data=form_data,
+                    errors={},
+                    banner_error="Your submission could not be accepted.",
+                    success_info=None,
+                    captcha_enabled=Config.CAPTCHA_ENABLED,
+                    captcha_site_key=Config.CAPTCHA_SITE_KEY,
+                ),
+                400,
+            )
+
+        form_data = {
+            "full_name": (request.form.get("full_name") or "").strip(),
+            "email": (request.form.get("email") or "").strip().lower(),
+            "phone": (request.form.get("phone") or "").strip(),
+            "organisation": (request.form.get("organisation") or "").strip(),
+            "interest": (request.form.get("interest") or "").strip(),
+            "message": (request.form.get("message") or "").strip(),
+            "consent": (request.form.get("consent") or "").lower() in ("on", "true", "yes", "1"),
+        }
+
+        allowed, retry_after = check_rate_limit("contact_submit", limit=5, window_seconds=3600)
+        if not allowed:
+            banner_error = (
+                f"Too many messages submitted from this network. Please retry after {retry_after} seconds."
+            )
+            return (
+                render_template(
+                    "contact.html",
+                    contact=contact_cfg,
+                    form_data=form_data,
+                    errors={},
+                    banner_error=banner_error,
+                    success_info=None,
+                    captcha_enabled=Config.CAPTCHA_ENABLED,
+                    captcha_site_key=Config.CAPTCHA_SITE_KEY,
+                ),
+                429,
+            )
+
+        if Config.CAPTCHA_ENABLED:
+            token = get_captcha_token_from_request()
+            ok, cap_err = verify_captcha(token)
+            if not ok:
+                errors["captcha"] = cap_err or "Verification failed. Please try again."
+
+        if len(form_data["full_name"]) < 2 or len(form_data["full_name"]) > 120:
+            errors["full_name"] = "Enter your full name (2 to 120 characters)."
+
+        if not _CONTACT_EMAIL_RE.match(form_data["email"]) or len(form_data["email"]) > 180:
+            errors["email"] = "Enter a valid email address."
+
+        if form_data["phone"]:
+            digits = re.sub(r"\D", "", form_data["phone"])
+            if len(digits) < 8 or len(digits) > 15:
+                errors["phone"] = "Enter a valid contact number (8 to 15 digits) or leave blank."
+
+        if len(form_data["organisation"]) > 180:
+            errors["organisation"] = "Organisation or institution name must be 180 characters or fewer."
+
+        if form_data["interest"] not in valid_interests:
+            errors["interest"] = "Select a valid inquiry category."
+
+        max_len = int(contact_cfg.get("form", {}).get("message_max_length", 1500))
+        msg_text = form_data["message"]
+        if len(msg_text) < 15:
+            errors["message"] = "Please provide a brief description (at least 15 characters)."
+        elif len(msg_text) > max_len:
+            errors["message"] = f"Message must not exceed {max_len} characters."
+        else:
+            stripped_urls = _URL_ONLY_RE.sub("", msg_text)
+            if len(re.sub(r"[^A-Za-z0-9]", "", stripped_urls)) < 5:
+                errors["message"] = "Please describe your inquiry in text rather than links only."
+
+        if not form_data["consent"]:
+            errors["consent"] = "Please confirm consent so we can respond to your inquiry."
+
+        if errors:
+            http_status = 400
+            banner_error = "Please check the highlighted fields below."
+        else:
+            routed_to = resolve_contact_destination(form_data["interest"])
+            date_tag = datetime.now(timezone.utc).strftime("%Y%m%d")
+            ref_code = f"CNT-{date_tag}-{secrets.token_hex(3).upper()}"
+            db = get_session()
+            try:
+                contact_msg = ContactMessage(
+                    reference_code=ref_code,
+                    full_name=form_data["full_name"],
+                    email=form_data["email"],
+                    phone=form_data["phone"] or None,
+                    organisation=form_data["organisation"] or None,
+                    interest=form_data["interest"],
+                    message=msg_text,
+                    routed_to=routed_to,
+                    consent_given=True,
+                    email_delivery_status="pending",
+                    status="New",
+                    ip_address=get_client_ip(),
+                )
+                db.add(contact_msg)
+                db.flush()
+                notif_status, _ = send_contact_emails(db, contact_msg)
+                db.commit()
+                success_info = {
+                    "reference_code": ref_code,
+                    "routed_to": routed_to,
+                    "email_delivery_status": notif_status,
+                }
+                form_data = {
+                    "full_name": "",
+                    "email": "",
+                    "phone": "",
+                    "organisation": "",
+                    "interest": valid_interests[0] if valid_interests else "General Enquiry",
+                    "message": "",
+                    "consent": False,
+                }
+            finally:
+                db.close()
+
+    return (
+        render_template(
+            "contact.html",
+            contact=contact_cfg,
+            form_data=form_data,
+            errors=errors,
+            banner_error=banner_error,
+            success_info=success_info,
+            captcha_enabled=Config.CAPTCHA_ENABLED,
+            captcha_site_key=Config.CAPTCHA_SITE_KEY,
+        ),
+        http_status,
+    )
 
 
 # ---------------------------------------------------------------------------

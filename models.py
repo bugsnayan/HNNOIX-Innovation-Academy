@@ -336,3 +336,26 @@ class PolicySetting(Base):
     version = Column(Integer, nullable=False, default=1)
     updated_by_email = Column(String(180), nullable=True)
     updated_at = Column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
+
+
+class ContactMessage(Base):
+    """Public Contact Us inquiries persisted for staff triage and audit."""
+
+    __tablename__ = "contact_messages"
+
+    id = Column(Integer, primary_key=True)
+    reference_code = Column(String(24), unique=True, nullable=False, index=True)
+    full_name = Column(String(140), nullable=False)
+    email = Column(String(180), nullable=False, index=True)
+    phone = Column(String(30), nullable=True)
+    organisation = Column(String(180), nullable=True)
+    interest = Column(String(80), nullable=False, index=True)
+    message = Column(Text, nullable=False)
+    routed_to = Column(String(180), nullable=False)
+    consent_given = Column(Boolean, nullable=False, default=True)
+    email_delivery_status = Column(String(40), nullable=False, default="pending")
+    status = Column(String(30), nullable=False, default="New", index=True)
+    admin_notes = Column(Text, nullable=True)
+    ip_address = Column(String(64), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now, index=True)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)

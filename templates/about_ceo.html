@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+{% from "_back_btn.html" import back_button %}
+{% from "_icons.html" import lucide_icon %}
+{% from "_marquee.html" import render_marquee %}
+
+{% block title %}{{ ceo.seo.title }}{% endblock %}
+{% block meta_description %}{{ ceo.seo.description }}{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}" />
+{% endblock %}
+
+{% block header_progress %}
+<div class="scroll-progress-track"><div class="scroll-progress-bar" id="scroll-progress-bar" aria-hidden="true"></div></div>
+{% endblock %}
+
+{% block content %}
+<div class="page-top-actions">
+  {{ back_button(variant='circle', accent='navy', href=url_for('public.index'), history_back=true) }}
+</div>
+
+<!-- a) CEO Hero with subtle parallax & rotating roles -->
+<section class="ceo-hero-card reveal-scale">
+  <div class="ceo-hero-copy">
+    <span class="meta-label">{{ ceo.hero.eyebrow }}</span>
+    <h1>{{ ceo.hero.name }}</h1>
+    <p class="ceo-role-line">{{ ceo.hero.role }}</p>
+    {% if ceo.hero.rotating_roles %}
+    <p class="ceo-role-rotator">
+      <span>Focus:</span>
+      <span
+        class="ceo-role-word"
+        data-role-rotator
+        data-roles="{{ ceo.hero.rotating_roles | join('|') }}"
+      >{{ ceo.hero.rotating_roles[0] }}</span>
+    </p>
+    {% endif %}
+    <p class="hero-copy">{{ ceo.hero.summary }}</p>
+    <div class="inst-cta-row">
+      <a href="{{ ceo.hero.cta_url }}" target="_blank" rel="noopener" class="btn btn-primary">{{ ceo.hero.cta_label }} &nearr;</a>
+      <a href="#events" class="btn btn-secondary">Browse Events &amp; Talks</a>
+    </div>
+  </div>
+  <div class="ceo-portrait-stage" data-portrait-stage>
+    <span class="ceo-float-badge ceo-float-badge--patent" aria-hidden="true">{{ lucide_icon('file-text', 18) }}</span>
+    <span class="ceo-float-badge ceo-float-badge--globe" aria-hidden="true">{{ lucide_icon('globe', 18) }}</span>
+    <div class="ceo-hero-photo img-zoom-frame" data-parallax-hero>
+      <img
+        src="{{ url_for('static', filename=ceo.hero.portrait) }}"
+        width="800"
+        height="1000"
+        alt="{{ ceo.hero.portrait_alt }}"
+      />
+    </div>
+  </div>
+</section>
+
+<!-- b) By the numbers (Interactive 3D flip tiles + animated scroll counters; visible without JS) -->
+<section class="section-block" id="by-the-numbers" aria-labelledby="ceo-numbers-heading">
+  <div class="section-head">
+    <span class="meta-label">Portfolio &amp; Experience</span>
+    <h2 id="ceo-numbers-heading">By the Numbers</h2>
+    <span class="section-underline" aria-hidden="true"></span>
+  </div>
+  <div class="inst-grid-2 ceo-stats-grid">
+    {% for st in ceo.stats %}
+    <button
+      type="button"
+      class="stat-flip-card reveal-up"
+      style="--reveal-delay: {{ loop.index0 * 80 }}ms;"
+      data-stat-flip
+      aria-pressed="false"
+    >
+      <span class="stat-flip-inner">
+        <span class="stat-flip-face stat-flip-front">
+          <span class="stat-flip-head">
+            <span class="inst-icon-box">{{ lucide_icon(st.icon, 18) }}</span>
+            {% if st.is_counter %}
+            <span
+              class="inst-stat-value tabular"
+              data-count-to="{{ st.value_num }}"
+              data-count-suffix="{{ st.suffix }}"
+            >{{ st.value }}</span>
+            {% else %}
+            <span class="inst-stat-value">{{ st.value }}</span>
+            {% endif %}
+          </span>
+          <span class="inst-stat-label">{{ st.label }}</span>
+        </span>
+        <span class="stat-flip-face stat-flip-back">
+          <span class="stat-back-title" aria-hidden="true">{{ st.label }}</span>
+          <span class="stat-back-copy">{{ st.back_detail }}</span>
+        </span>
+      </span>
+    </button>
+    {% endfor %}
+  </div>
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 12px;">
+    <a href="#credentials-heading" class="credential-source-link" style="margin-top: 0;">See credentials &darr;</a>
+    {% if ceo.stats_source_url %}
+    <a href="{{ ceo.stats_source_url }}" target="_blank" rel="noopener" class="credential-source-link" style="margin-top: 0;">Source &nearr;</a>
+    {% endif %}
+  </div>
+</section>
+
+<!-- c) What the CEO does -->
+<section class="section-block" aria-labelledby="what-ceo-heading">
+  <div class="section-head">
+    <span class="meta-label">Mandate &amp; Focus</span>
+    <h2 id="what-ceo-heading">What the CEO Does</h2>
+    <span class="section-underline" aria-hidden="true"></span>
+  </div>
+  <div class="inst-grid-3">
+    {% for card in ceo.what_ceo_does %}
+    <article class="inst-card reveal-up" style="--reveal-delay: {{ loop.index0 * 80 }}ms;">
+      <div class="inst-icon-box">{{ lucide_icon(card.icon, 20) }}</div>
+      <h3>{{ card.title }}</h3>
+      <p class="muted-text">{{ card.detail }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# d) Career journey: only renders confirmed timeline milestones; unconfirmed entries remain hidden #}
+{% set visible_timeline = ceo.career_timeline | rejectattr('hidden', 'equalto', true) | list %}
+{% if visible_timeline %}
+<section class="section-block" aria-labelledby="timeline-heading">
+  <div class="section-head">
+    <span class="meta-label">Leadership Trajectory</span>
+    <h2 id="timeline-heading">Career journey: from global leadership to building India's 6G future</h2>
+    <span class="section-underline" aria-hidden="true"></span>
+  </div>
+  <ol class="career-timeline">
+    <div class="career-timeline-rail" aria-hidden="true">
+      <div class="career-timeline-rail-fill"></div>
+    </div>
+    {% for entry in visible_timeline %}
+    <li class="career-milestone {{ 'reveal-left' if loop.index is odd else 'reveal-right' }}">
+      <span class="career-milestone-period">{{ entry.period }}</span>
+      <h3>{{ entry.role }}</h3>
+      <p class="muted-text">{{ entry.organisation }} &mdash; {{ entry.detail }}</p>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+<!-- e) Credentials & Leadership Roles -->
+<section class="section-block" aria-labelledby="credentials-heading">
+  <div class="section-head">
+    <span class="meta-label">Leadership &amp; Standardisation</span>
+    <h2 id="credentials-heading">Credentials &amp; Leadership Roles</h2>
+    <span class="section-underline" aria-hidden="true"></span>
+  </div>
+
+  {% for grp in ceo.credential_groups %}
+  {% if not grp.hidden %}
+  <div class="credential-group">
+    <h3 class="credential-group-title">{{ grp.title }}</h3>
+    <div class="inst-grid-2">
+      {% for item in grp['items'] %}
+      {% if not item.hidden %}
+      <article class="credential-card reveal-up" style="--reveal-delay: {{ loop.index0 * 60 }}ms;">
+        <div class="inst-icon-box">{{ lucide_icon(item.icon, 18) }}</div>
+        <div class="credential-card-content">
+          <h4>{{ item.title }}</h4>
+          <p class="muted-text">{{ item.detail }}</p>
+          {% if item.source_url %}
+          <a href="{{ item.source_url }}" target="_blank" rel="noopener" class="credential-source-link">Source &nearr;</a>
+          {% endif %}
+        </div>
+      </article>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  {% endfor %}
+
+  <p class="muted-text credential-footnote">{{ ceo.credentials_note }}</p>
+</section>
+
+<!-- f) Moments auto-scrolling strip -->
+{% if ceo.moments %}
+{{ render_marquee('ceo-moments', 'Moments', ceo.moments, reverse=false, aria_label='CEO event moments image strip') }}
+{% endif %}
+
+<!-- g) Events & Engagements (id="events") -->
+<section id="events" class="section-block" aria-labelledby="events-heading">
+  <div class="section-head">
+    <span class="meta-label">Outreach &amp; Milestones</span>
+    <h2 id="events-heading">Events &amp; Engagements</h2>
+    <span class="section-underline" aria-hidden="true"></span>
+    <p class="muted-text">Verified academic lectures, standards memberships, government briefings and media milestones.</p>
+  </div>
+
+  <div class="filter-chip-row" role="group" aria-label="Filter events by category">
+    {% for cat in ceo.event_categories %}
+    <button
+      type="button"
+      class="filter-chip{% if loop.first %} is-active{% endif %}"
+      data-event-filter="{{ cat }}"
+      aria-pressed="{{ 'true' if loop.first else 'false' }}"
+    >{{ cat }}</button>
+    {% endfor %}
+  </div>
+
+  <p class="muted-text events-count-note" id="events-count-note" aria-live="polite">
+    Showing {{ ceo.events|length }} verified events
+  </p>
+
+  <div class="inst-grid-3" id="events-grid">
+    {% for ev in ceo.events %}
+    <article
+      class="event-card reveal-up"
+      style="--reveal-delay: {{ (loop.index0 % 3) * 80 }}ms;"
+      data-event-category="{{ ev.category }}"
+      data-event-index="{{ loop.index0 }}"
+    >
+      <div class="event-card-media{% if ev.is_logo %} is-logo{% endif %}">
+        <img
+          src="{{ url_for('static', filename=ev.image) }}"
+          width="900"
+          height="600"
+          alt="{{ ev.image_alt }}"
+          loading="lazy"
+        />
+      </div>
+      <div class="event-card-body">
+        <div class="event-meta-row">
+          <span class="event-tag">{{ ev.category }}</span>
+          {% if ev.date_display and ev.date_display != 'To be confirmed' %}
+          <span class="event-date">{{ ev.date_display }}</span>
+          {% endif %}
+        </div>
+        <h3>{{ ev.title }}</h3>
+        <p class="event-location">{{ ev.location }}</p>
+        <p class="event-summary">{{ ev.summary }}</p>
+        <a href="{{ ev.source_url }}" target="_blank" rel="noopener" class="event-read-more">Read more &rarr;</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="events-more-wrap" id="events-more-wrap" hidden>
+    <button type="button" class="btn btn-secondary" id="show-more-events-btn">Show more events</button>
+  </div>
+</section>
+
+<!-- h) In the media -->
+<section class="section-block inst-panel reveal-fade" aria-labelledby="ceo-media-heading">
+  <div class="section-head-split">
+    <div>
+      <span class="meta-label">Press &amp; Broadcast</span>
+      <h2 id="ceo-media-heading">In the Media</h2>
+      <span class="section-underline" aria-hidden="true"></span>
+    </div>
+    <a href="{{ url_for('public.awards') }}" class="btn btn-secondary">Awards &amp; Press Gallery &rarr;</a>
+  </div>
+  <ul class="media-text-list">
+    {% for m in ceo.media_highlights[:6] %}
+    <li>
+      <div>
+        <a href="{{ m.url }}" target="_blank" rel="noopener" class="media-link-title">{{ m.title }} &nearr;</a>
+        <span class="media-link-meta">{{ m.outlet }}{% if m.date_display %} &bull; {{ m.date_display }}{% endif %}</span>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% include "_lightbox.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/motion.js') }}" defer></script>
+<script>
+  (function () {
+    var chips = Array.prototype.slice.call(document.querySelectorAll("[data-event-filter]"));
+    var cards = Array.prototype.slice.call(document.querySelectorAll("#events-grid .event-card"));
+    var moreWrap = document.getElementById("events-more-wrap");
+    var moreBtn = document.getElementById("show-more-events-btn");
+    var countNote = document.getElementById("events-count-note");
+    if (!chips.length || !cards.length) return;
+
+    var currentCategory = "All";
+    var expanded = false;
+    var PAGE_LIMIT = 9;
+
+    function renderEvents() {
+      var matching = cards.filter(function (c) {
+        return currentCategory === "All" || c.getAttribute("data-event-category") === currentCategory;
+      });
+      var visibleCount = 0;
+
+      cards.forEach(function (card) {
+        var matches = currentCategory === "All" || card.getAttribute("data-event-category") === currentCategory;
+        if (!matches) {
+          card.hidden = true;
+          return;
+        }
+        visibleCount += 1;
+        card.hidden = !expanded && visibleCount > PAGE_LIMIT;
+        if (!card.hidden) {
+          card.classList.add("is-visible");
+        }
+      });
+
+      var shown = expanded ? matching.length : Math.min(matching.length, PAGE_LIMIT);
+      if (countNote) {
+        countNote.textContent = "Showing " + shown + " of " + matching.length + " events";
+      }
+      if (moreWrap && moreBtn) {
+        var hasOverflow = !expanded && matching.length > PAGE_LIMIT;
+        moreWrap.hidden = !hasOverflow;
+        if (hasOverflow) {
+          moreBtn.textContent = "Show more events (" + (matching.length - PAGE_LIMIT) + " remaining)";
+        }
+      }
+    }
+
+    chips.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        currentCategory = chip.getAttribute("data-event-filter") || "All";
+        expanded = false;
+        chips.forEach(function (btn) {
+          var isSelected = btn === chip;
+          btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+          if (isSelected) btn.classList.add("is-active");
+          else btn.classList.remove("is-active");
+        });
+        renderEvents();
+      });
+    });
+
+    if (moreBtn) {
+      moreBtn.addEventListener("click", function () {
+        expanded = true;
+        renderEvents();
+      });
+    }
+
+    renderEvents();
+  })();
+</script>
+{% endblock %}

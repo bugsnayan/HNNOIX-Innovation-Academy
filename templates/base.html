@@ -4,7 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <meta name="description" content="{% block meta_description %}HNNOIX Innovation Academy – Inventor Registration Portal, leadership, awards, programmes and enquiries.{% endblock %}" />
+  <meta property="og:title" content="{% block og_title %}{{ org_name }} – Inventor Registration{% endblock %}" />
+  <meta property="og:description" content="HNNOIX Innovation Academy – Inventor Registration Portal, institutional overview, leadership, awards and enquiries." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="{{ url_for('static', filename='images/brand/hnnoix-logo.png', _external=True) }}" />
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/brand/favicon.png') }}" />
   <title>{% block title %}{{ org_name }} – Inventor Registration{% endblock %}</title>
+  <script>document.documentElement.classList.add("js");</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -33,30 +40,112 @@
     .table-responsive { overflow-x: auto; max-width: 100%; }
   </style>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block head_extra %}{% endblock %}
 </head>
 <body{% if theme %} data-theme="{{ theme.slug }}" style="--color-accent: {{ theme.accent.hex }}; --color-accent-hover: {{ theme.accent.hover_hex }}; --color-accent-soft: {{ theme.accent.soft_hex }}; --color-accent-ink: {{ theme.accent.ink_hex }}; --color-accent-secondary: {{ theme.accent.secondary_hex }};"{% endif %}>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
+  {% set ep = request.endpoint or '' %}
   <header class="site-header">
     <div class="container header-inner">
       <a href="{{ url_for('public.index') }}" class="brand">
-        <span class="brand-mark" aria-hidden="true">HNX</span>
-        <div>
+        <span class="brand-logo-badge">
+          <img
+            src="{{ url_for('static', filename='images/brand/hnnoix-logo.webp') }}"
+            width="640"
+            height="156"
+            alt="HNNOIX – India Innovates World Celebrates"
+            class="brand-logo-img"
+          />
+        </span>
+        <span class="brand-text">
           <span class="brand-title">{{ org_name }}</span>
-          <span class="brand-subtitle">Inventor Registration Portal &bull; HDBI Module 2</span>
-        </div>
+          <span class="brand-subtitle">Innovation Portal</span>
+        </span>
       </a>
+
       <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="{{ url_for('public.index') }}">Programmes</a>
-        <a href="{{ url_for('admin.dashboard') }}">Staff Portal</a>
+        <a
+          href="{{ url_for('public.index') }}"
+          class="nav-item{% if ep == 'public.index' %} is-active{% endif %}"
+          {% if ep == 'public.index' %}aria-current="page"{% endif %}
+        >Home</a>
+        <a
+          href="{{ url_for('public.about_us') }}"
+          class="nav-item{% if ep == 'public.about_us' %} is-active{% endif %}"
+          {% if ep == 'public.about_us' %}aria-current="page"{% endif %}
+        >About Us</a>
+        <a
+          href="{{ url_for('public.about_ceo') }}"
+          class="nav-item{% if ep == 'public.about_ceo' %} is-active{% endif %}"
+          {% if ep == 'public.about_ceo' %}aria-current="page"{% endif %}
+        >About CEO</a>
+        <a
+          href="{{ url_for('public.awards') }}"
+          class="nav-item{% if ep == 'public.awards' %} is-active{% endif %}"
+          {% if ep == 'public.awards' %}aria-current="page"{% endif %}
+        >Awards</a>
+        <a
+          href="{{ url_for('public.index') }}#programmes"
+          class="nav-item js-programmes-link{% if ep == 'public.register' %} is-active{% endif %}"
+          {% if ep == 'public.register' %}aria-current="page"{% endif %}
+        >Programmes</a>
+        <a
+          href="{{ url_for('public.contact') }}"
+          class="nav-item{% if ep == 'public.contact' %} is-active{% endif %}"
+          {% if ep == 'public.contact' %}aria-current="page"{% endif %}
+        >Contact Us</a>
+        <a
+          href="{{ url_for('admin.dashboard') }}"
+          class="nav-item nav-staff-portal{% if ep.startswith('admin.') %} is-active{% endif %}"
+          {% if ep.startswith('admin.') %}aria-current="page"{% endif %}
+        >Staff Portal</a>
         {% if staff_user is defined and staff_user %}
         <form method="POST" action="{{ url_for('admin.logout') }}" class="inline-form">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-          <button type="submit" class="nav-logout-btn">Sign Out ({{ staff_user.role }})</button>
+          <button type="submit" class="nav-logout-btn">Sign Out</button>
+        </form>
+        {% endif %}
+      </nav>
+
+      <button
+        type="button"
+        class="nav-hamburger"
+        id="nav-hamburger-btn"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Open navigation menu"
+      >
+        <svg class="nav-icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" x2="20" y1="6" y2="6" />
+          <line x1="4" x2="20" y1="12" y2="12" />
+          <line x1="4" x2="20" y1="18" y2="18" />
+        </svg>
+        <svg class="nav-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="mobile-nav-drawer" id="mobile-nav-drawer" hidden>
+      <nav class="container mobile-nav-list" aria-label="Mobile Navigation">
+        <a href="{{ url_for('public.index') }}" class="mobile-nav-item{% if ep == 'public.index' %} is-active{% endif %}" {% if ep == 'public.index' %}aria-current="page"{% endif %}>Home</a>
+        <a href="{{ url_for('public.about_us') }}" class="mobile-nav-item{% if ep == 'public.about_us' %} is-active{% endif %}" {% if ep == 'public.about_us' %}aria-current="page"{% endif %}>About Us</a>
+        <a href="{{ url_for('public.about_ceo') }}" class="mobile-nav-item{% if ep == 'public.about_ceo' %} is-active{% endif %}" {% if ep == 'public.about_ceo' %}aria-current="page"{% endif %}>About CEO</a>
+        <a href="{{ url_for('public.awards') }}" class="mobile-nav-item{% if ep == 'public.awards' %} is-active{% endif %}" {% if ep == 'public.awards' %}aria-current="page"{% endif %}>Awards</a>
+        <a href="{{ url_for('public.index') }}#programmes" class="mobile-nav-item js-programmes-link{% if ep == 'public.register' %} is-active{% endif %}" {% if ep == 'public.register' %}aria-current="page"{% endif %}>Programmes</a>
+        <a href="{{ url_for('public.contact') }}" class="mobile-nav-item{% if ep == 'public.contact' %} is-active{% endif %}" {% if ep == 'public.contact' %}aria-current="page"{% endif %}>Contact Us</a>
+        <a href="{{ url_for('admin.dashboard') }}" class="mobile-nav-item mobile-nav-staff{% if ep.startswith('admin.') %} is-active{% endif %}" {% if ep.startswith('admin.') %}aria-current="page"{% endif %}>Staff Portal</a>
+        {% if staff_user is defined and staff_user %}
+        <form method="POST" action="{{ url_for('admin.logout') }}" class="mobile-nav-logout-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="mobile-nav-item mobile-nav-logout-btn">Sign Out ({{ staff_user.role }})</button>
         </form>
         {% endif %}
       </nav>
     </div>
+    {% block header_progress %}{% endblock %}
   </header>
 
   <main id="main-content" class="container main-content">
@@ -65,29 +154,99 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div>
-        <strong>{{ org_name }}</strong> &bull; {{ org_address }}
+      <div class="footer-brand">
+        <span class="footer-logo-badge">
+          <img
+            src="{{ url_for('static', filename='images/brand/hnnoix-logo.webp') }}"
+            width="640"
+            height="156"
+            alt="HNNOIX – India Innovates World Celebrates"
+            class="footer-logo-img"
+            loading="lazy"
+          />
+        </span>
+        <div>
+          <strong>{{ org_name }}</strong> &bull; {{ org_address }}
+        </div>
       </div>
-      <div class="footer-links">
+      <nav class="footer-links" aria-label="Footer Navigation">
+        <a href="{{ url_for('public.about_us') }}">About Us</a>
+        <a href="{{ url_for('public.about_ceo') }}">About CEO</a>
+        <a href="{{ url_for('public.awards') }}">Awards &amp; Achievements</a>
+        <a href="{{ url_for('public.contact') }}">Contact Us</a>
         <a href="{{ url_for('public.privacy_policy') }}">Privacy Policy</a>
         <a href="{{ url_for('public.terms_page') }}">Terms</a>
         <a href="{{ url_for('public.refund_policy_page') }}">Refund Policy</a>
         <a href="{{ url_for('public.track_registration_page') }}">Track Application</a>
-      </div>
+      </nav>
     </div>
   </footer>
 
   <script>
-    document.addEventListener("click", function (e) {
-      var backLink = e.target.closest("a.js-history-back");
-      if (!backLink) return;
-      try {
-        if (document.referrer && new URL(document.referrer).origin === window.location.origin && window.history.length > 1) {
-          e.preventDefault();
-          window.history.back();
+    (function () {
+      document.addEventListener("click", function (e) {
+        var backLink = e.target.closest("a.js-history-back");
+        if (backLink) {
+          try {
+            if (document.referrer && new URL(document.referrer).origin === window.location.origin && window.history.length > 1) {
+              e.preventDefault();
+              window.history.back();
+              return;
+            }
+          } catch (err) {}
         }
-      } catch (err) {}
-    });
+
+        var progLink = e.target.closest("a.js-programmes-link");
+        if (progLink && window.location.pathname === "/") {
+          var targetEl = document.getElementById("programmes");
+          if (targetEl) {
+            e.preventDefault();
+            var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            targetEl.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+          }
+        }
+      });
+
+      var btn = document.getElementById("nav-hamburger-btn");
+      var drawer = document.getElementById("mobile-nav-drawer");
+      if (!btn || !drawer) return;
+
+      function setDrawerOpen(open) {
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        btn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+        drawer.hidden = !open;
+        if (!open) {
+          btn.classList.remove("is-open");
+        } else {
+          btn.classList.add("is-open");
+        }
+      }
+
+      btn.addEventListener("click", function () {
+        var isOpen = btn.getAttribute("aria-expanded") === "true";
+        setDrawerOpen(!isOpen);
+      });
+
+      drawer.addEventListener("click", function (e) {
+        if (e.target.closest("a")) {
+          setDrawerOpen(false);
+        }
+      });
+
+      document.addEventListener("click", function (e) {
+        if (btn.getAttribute("aria-expanded") !== "true") return;
+        if (!e.target.closest(".site-header")) {
+          setDrawerOpen(false);
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") {
+          setDrawerOpen(false);
+          btn.focus();
+        }
+      });
+    })();
   </script>
   {% block scripts %}{% endblock %}
 </body>

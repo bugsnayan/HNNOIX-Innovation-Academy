@@ -1,0 +1,23 @@
+{
+  "seo": {
+    "default_title_suffix": "HNNOIX Innovation Academy",
+    "default_description": "HNNOIX Innovation Academy registration portal, institutional overview, leadership, awards and enquiries."
+  },
+  "brand": {
+    "name": "HNNOIX Innovation Academy",
+    "company_legal_name": "HNNOIX India Private Limited",
+    "tagline": "India Innovates World Celebrates",
+    "logo_path": "images/brand/hnnoix-logo.webp",
+    "og_image_path": "images/brand/hnnoix-logo.png",
+    "favicon_path": "images/brand/favicon.png"
+  },
+  "navigation": [
+    {"id": "home", "label": "Home", "endpoint": "public.index", "url": "/"},
+    {"id": "about", "label": "About Us", "endpoint": "public.about_us", "url": "/about-us"},
+    {"id": "about_ceo", "label": "About CEO", "endpoint": "public.about_ceo", "url": "/about-ceo"},
+    {"id": "awards", "label": "Awards", "endpoint": "public.awards", "url": "/awards"},
+    {"id": "programmes", "label": "Programmes", "endpoint": "public.register", "url": "/#programmes"},
+    {"id": "contact", "label": "Contact Us", "endpoint": "public.contact", "url": "/contact"},
+    {"id": "staff", "label": "Staff Portal", "endpoint": "admin.dashboard", "url": "/admin", "variant": "outlined"}
+  ]
+}
