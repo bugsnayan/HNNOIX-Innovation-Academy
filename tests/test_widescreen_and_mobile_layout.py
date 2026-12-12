@@ -105,3 +105,163 @@ def test_responsive_image_srcset_and_sizes_present(client):
     reg_html = client.get("/register/junior").data.decode("utf-8")
     assert "hero-sm.webp 800w" in reg_html
     assert "hero.webp 1600w" in reg_html
+
+
+def test_registration_intro_and_gallery_equal_heights_no_overflow(live_srv):
+    """At 1440px and 1920px, intro feature cards and 3-image gallery cards share equal heights with zero child overflow."""
+    categories = ["junior", "college", "faculty", "professional"]
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        for width in (1440, 1920):
+            page = browser.new_page(viewport={"width": width, "height": 1080})
+            for cat in categories:
+                page.goto(f"{live_srv}/register/{cat}", wait_until="domcontentloaded")
+                metrics = page.evaluate(
+                    """() => {
+                      const vw = window.innerWidth;
+                      const hdr = document.querySelector('.site-header').getBoundingClientRect();
+                      const h1 = document.querySelector('#category-hero-title').getBoundingClientRect();
+                      const who = document.querySelector('.who-panel');
+                      const gal = document.querySelector('.gallery-section');
+                      const whoR = who.getBoundingClientRect();
+                      const galR = gal.getBoundingClientRect();
+
+                      const childOverflows = [];
+                      for (const box of [who, gal]) {
+                        const pr = box.getBoundingClientRect();
+                        for (const el of box.querySelectorAll('*')) {
+                          const r = el.getBoundingClientRect();
+                          if (r.width === 0 && r.height === 0) continue;
+                          if (r.right > pr.right + 1.5 || r.left < pr.left - 1.5) {
+                            childOverflows.push({
+                              parent: box.className,
+                              tag: el.tagName,
+                              cls: el.className,
+                              elRight: Math.round(r.right),
+                              parentRight: Math.round(pr.right),
+                            });
+                          }
+                        }
+                      }
+
+                      const featHeights = Array.from(document.querySelectorAll('.what-do-card')).map(
+                        e => Math.round(e.getBoundingClientRect().height)
+                      );
+                      const imgHeights = Array.from(document.querySelectorAll('.gallery-figure')).map(
+                        e => Math.round(e.getBoundingClientRect().height)
+                      );
+                      return {
+                        overflowX: document.documentElement.scrollWidth > vw,
+                        hdrBottom: Math.round(hdr.bottom),
+                        h1Top: Math.round(h1.top),
+                        stacked: galR.top >= whoR.bottom - 1,
+                        childOverflows,
+                        featHeights,
+                        imgHeights,
+                      };
+                    }"""
+                )
+                assert not metrics["overflowX"], f"Horizontal overflow on /register/{cat} at {width}px"
+                assert metrics["h1Top"] >= metrics["hdrBottom"], f"Hero H1 hidden behind sticky header on {cat}@{width}: {metrics}"
+                assert metrics["stacked"], f"Intro card and gallery should stack cleanly on {cat}@{width}: {metrics}"
+                assert not metrics["childOverflows"], f"Elements overflowed parent box on {cat}@{width}: {metrics['childOverflows']}"
+                assert len(metrics["featHeights"]) == 3 and max(metrics["featHeights"]) - min(metrics["featHeights"]) <= 1, (
+                    f"Feature cards unequal height on {cat}@{width}: {metrics['featHeights']}"
+                )
+                assert len(metrics["imgHeights"]) == 3 and max(metrics["imgHeights"]) - min(metrics["imgHeights"]) <= 1, (
+                    f"Gallery cards unequal height on {cat}@{width}: {metrics['imgHeights']}"
+                )
+            page.close()
+        browser.close()
+
+
+def test_about_ceo_events_grid_pagination_and_filters(live_srv):
+    """At 1440px and 1920px, /about-ceo events grid fills complete rows, aligns heights, centers Show more, and adds remaining/20 cards."""
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        for width in (1440, 1920):
+            page = browser.new_page(viewport={"width": width, "height": 1080})
+            page.goto(f"{live_srv}/about-ceo", wait_until="domcontentloaded")
+            page.wait_for_timeout(150)
+
+            init = page.evaluate(
+                """() => {
+                  const grid = document.getElementById('events-grid');
+                  const cards = Array.from(grid.querySelectorAll('.event-card'));
+                  const vis = cards.filter(c => !c.hidden);
+                  const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length;
+                  const btn = document.getElementById('show-more-events-btn');
+                  const br = btn.getBoundingClientRect();
+                  const gr = grid.getBoundingClientRect();
+                  const heights = [...new Set(vis.map(c => Math.round(c.getBoundingClientRect().height)))];
+                  const btnCenter = (br.left + br.right) / 2;
+                  const gridCenter = (gr.left + gr.right) / 2;
+                  return {
+                    total: cards.length,
+                    shown: vis.length,
+                    cols,
+                    heights,
+                    btnText: btn.textContent.trim(),
+                    centerDiff: Math.abs(btnCenter - gridCenter),
+                    overflowX: document.documentElement.scrollWidth > window.innerWidth,
+                  };
+                }"""
+            )
+            assert not init["overflowX"]
+            assert init["cols"] == 4
+            assert init["shown"] == 12 and init["shown"] % init["cols"] == 0
+            assert len(init["heights"]) == 1, f"Cards in rows should share uniform height: {init['heights']}"
+            assert init["centerDiff"] <= 2, f"Show more button not horizontally centered: {init}"
+
+            # Click button via keyboard Enter -> reveals remaining 16 (min(20, 28 - 12)) and focuses first new card
+            btn = page.locator("#show-more-events-btn")
+            btn.focus()
+            btn.press("Enter")
+            page.wait_for_timeout(260)
+
+            after = page.evaluate(
+                """() => {
+                  const grid = document.getElementById('events-grid');
+                  const vis = Array.from(grid.querySelectorAll('.event-card')).filter(c => !c.hidden);
+                  const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length;
+                  const heights = [...new Set(vis.map(c => Math.round(c.getBoundingClientRect().height)))];
+                  const btnHidden = document.getElementById('show-more-events-btn').hidden;
+                  const allShownText = document.getElementById('events-all-shown').textContent.trim();
+                  const activeIsNew = document.activeElement && document.activeElement.classList.contains('event-card');
+                  return {
+                    shown: vis.length,
+                    cols,
+                    heights,
+                    btnHidden,
+                    allShownText,
+                    activeIsNew,
+                    note: document.getElementById('events-count-note').textContent.trim(),
+                  };
+                }"""
+            )
+            assert after["shown"] == init["total"] == 28
+            assert after["shown"] % after["cols"] == 0
+            assert len(after["heights"]) == 1
+            assert after["btnHidden"] is True
+            assert after["allShownText"] == "All events shown"
+            assert after["activeIsNew"] is True
+            assert after["note"] == "Showing 28 of 28 events"
+
+            # Filter chip resets count accurately
+            page.click('[data-event-filter="Academic sessions"]')
+            filtered_count = page.evaluate(
+                "Array.from(document.querySelectorAll('#events-grid .event-card')).filter(c => !c.hidden).length"
+            )
+            assert filtered_count == 11
+            page.close()
+
+        # Verify without JavaScript: all 28 events remain visible
+        nojs_ctx = browser.new_context(viewport={"width": 1440, "height": 1080}, java_script_enabled=False)
+        nojs_page = nojs_ctx.new_page()
+        nojs_page.goto(f"{live_srv}/about-ceo", wait_until="domcontentloaded")
+        nojs_visible = nojs_page.evaluate(
+            "Array.from(document.querySelectorAll('#events-grid .event-card')).filter(c => getComputedStyle(c).display !== 'none').length"
+        )
+        assert nojs_visible == 28
+        nojs_ctx.close()
+        browser.close()

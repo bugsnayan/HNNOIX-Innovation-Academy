@@ -72,7 +72,7 @@ img {
 }
 
 html {
-  scroll-padding-top: 84px;
+  scroll-padding-top: 88px;
 }
 
 body {
@@ -1597,7 +1597,7 @@ select {
     display: none !important;
   }
   html {
-  scroll-padding-top: 84px;
+  scroll-padding-top: 88px;
 }
 
 body {
@@ -2173,6 +2173,14 @@ body {
   background-color: var(--color-primary);
   min-height: 240px;
   margin-bottom: 22px;
+  scroll-margin-top: 88px;
+}
+
+#category-hero-title,
+.theme-intro-grid,
+.wizard-steps,
+#registration-form {
+  scroll-margin-top: 88px;
 }
 
 .category-hero-img {
@@ -2378,7 +2386,7 @@ body {
 
 .sticky-summary-rail {
   position: sticky;
-  top: 16px;
+  top: 88px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-top: 3px solid var(--color-accent);
@@ -2563,6 +2571,73 @@ body[data-theme] input[type="checkbox"] {
   }
 }
 
+@media (min-width: 768px) {
+  .theme-intro-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-bottom: 36px;
+  }
+
+  .who-panel {
+    min-width: 0;
+    padding: 20px;
+  }
+
+  .who-summary {
+    max-width: 70ch;
+  }
+
+  .what-do-grid {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .what-do-card {
+    min-width: 0;
+    padding: 20px;
+    height: 100%;
+  }
+
+  .what-do-card > div {
+    min-width: 0;
+  }
+
+  .what-do-card p {
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  .gallery-section {
+    min-width: 0;
+  }
+
+  .gallery-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .gallery-figure {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: var(--radius-lg);
+  }
+
+  .gallery-figure figcaption {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    min-height: 54px;
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (max-width: 960px) {
   .reg-workspace {
     grid-template-columns: 1fr;
@@ -2571,6 +2646,9 @@ body[data-theme] input[type="checkbox"] {
     position: static;
     order: -1;
   }
+}
+
+@media (max-width: 767px) {
   .what-do-grid,
   .gallery-strip {
     grid-template-columns: 1fr;
@@ -2988,20 +3066,87 @@ body[data-theme] input[type="checkbox"] {
   color: #ffffff;
 }
 
+.events-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+@media (min-width: 768px) {
+  .events-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+  }
+}
+
+@media (min-width: 1024px) {
+  .events-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1400px) {
+  .events-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .events-count-note {
-  font-size: 0.86rem;
-  margin: 0 0 16px;
+  font-size: 0.88rem;
+  margin: 0;
+  text-align: center;
+}
+
+.events-all-shown {
+  font-size: 0.92rem;
+  font-weight: 600;
+  margin: 0;
 }
 
 .event-card,
 .media-clip-card {
   display: flex;
   flex-direction: column;
+  height: 100%;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   overflow: hidden;
   min-width: 0;
+  scroll-margin-top: 88px;
+}
+
+.event-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.event-card-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface-muted);
+  color: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .event-card.is-newly-revealed {
+    animation: eventBatchFadeIn 200ms ease-out both;
+  }
+}
+
+@keyframes eventBatchFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .event-card-media,
@@ -3070,7 +3215,13 @@ body[data-theme] input[type="checkbox"] {
 .event-card-body h3,
 .media-clip-body h3 {
   font-size: 1.02rem;
+  line-height: 1.35;
   margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .event-location {
@@ -3078,16 +3229,19 @@ body[data-theme] input[type="checkbox"] {
   font-weight: 600;
   color: var(--color-muted);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .event-summary {
   font-size: 0.9rem;
+  line-height: 1.5;
   color: var(--color-muted);
   margin: 0;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .event-read-more {
@@ -3104,8 +3258,13 @@ body[data-theme] input[type="checkbox"] {
 }
 
 .events-more-wrap {
-  margin-top: 22px;
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
   text-align: center;
+  width: 100%;
 }
 
 .media-text-list {
@@ -3644,20 +3803,27 @@ body[data-theme] input[type="checkbox"] {
   }
 
   .theme-intro-grid {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
+    margin-bottom: 36px;
+  }
+
+  .gallery-figure figcaption {
+    font-size: 0.9rem;
+    padding: 10px 14px;
+    min-height: 60px;
   }
 
   .reg-workspace {
-    grid-template-columns: minmax(0, 1fr) clamp(320px, 24vw, 440px);
+    grid-template-columns: minmax(0, 880px) clamp(320px, 24vw, 440px);
+    justify-content: space-between;
     gap: 28px;
   }
 
   .registration-form {
     width: 100%;
     max-width: 880px;
-    margin-inline: auto;
+    margin-inline: 0;
   }
 
   /* Step 4: Institutional Pages Full-Bleed Heroes, Auto-Fit Grids & Contact */

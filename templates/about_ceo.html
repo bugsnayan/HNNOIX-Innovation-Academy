@@ -205,19 +205,25 @@
     {% endfor %}
   </div>
 
-  <p class="muted-text events-count-note" id="events-count-note" aria-live="polite">
-    Showing {{ ceo.events|length }} verified events
-  </p>
+  {% set sorted_events = ceo.events | sort(attribute='date_iso', reverse=True) %}
+  {% set cat_icons = {
+    'Academic sessions': 'graduation-cap',
+    'Government & policy': 'landmark',
+    'Industry & media': 'newspaper',
+    'R&D centres & MoUs': 'cpu'
+  } %}
 
-  <div class="inst-grid-3" id="events-grid">
-    {% for ev in ceo.events %}
+  <div class="events-grid" id="events-grid">
+    {% for ev in sorted_events %}
     <article
       class="event-card reveal-up"
-      style="--reveal-delay: {{ (loop.index0 % 3) * 80 }}ms;"
+      style="--reveal-delay: {{ (loop.index0 % 4) * 60 }}ms;"
       data-event-category="{{ ev.category }}"
+      data-event-date="{{ ev.date_iso }}"
       data-event-index="{{ loop.index0 }}"
     >
-      <div class="event-card-media{% if ev.is_logo %} is-logo{% endif %}">
+      <div class="event-card-media{% if ev.is_logo %} is-logo{% endif %}{% if not ev.image %} is-placeholder{% endif %}">
+        {% if ev.image %}
         <img
           src="{{ url_for('static', filename=ev.image) }}"
           width="900"
@@ -225,6 +231,11 @@
           alt="{{ ev.image_alt }}"
           loading="lazy"
         />
+        {% else %}
+        <div class="event-card-placeholder" aria-hidden="true">
+          {{ lucide_icon(cat_icons.get(ev.category, 'award'), 28) }}
+        </div>
+        {% endif %}
       </div>
       <div class="event-card-body">
         <div class="event-meta-row">
@@ -242,8 +253,14 @@
     {% endfor %}
   </div>
 
+  <p class="empty-state" id="events-empty-msg" hidden>No events found in this category.</p>
+
   <div class="events-more-wrap" id="events-more-wrap" hidden>
-    <button type="button" class="btn btn-secondary" id="show-more-events-btn">Show more events</button>
+    <button type="button" class="btn btn-secondary" id="show-more-events-btn">Show 20 more events</button>
+    <p class="muted-text events-all-shown" id="events-all-shown" hidden>All events shown</p>
+    <p class="muted-text events-count-note" id="events-count-note" aria-live="polite">
+      Showing {{ sorted_events|length }} of {{ sorted_events|length }} events
+    </p>
   </div>
 </section>
 
@@ -276,71 +293,139 @@
 <script src="{{ url_for('static', filename='js/motion.js') }}" defer></script>
 <script>
   (function () {
+    var grid = document.getElementById("events-grid");
     var chips = Array.prototype.slice.call(document.querySelectorAll("[data-event-filter]"));
     var cards = Array.prototype.slice.call(document.querySelectorAll("#events-grid .event-card"));
     var moreWrap = document.getElementById("events-more-wrap");
     var moreBtn = document.getElementById("show-more-events-btn");
+    var allShownMsg = document.getElementById("events-all-shown");
+    var emptyMsg = document.getElementById("events-empty-msg");
     var countNote = document.getElementById("events-count-note");
-    if (!chips.length || !cards.length) return;
+    if (!grid || !chips.length || !cards.length) return;
 
+    var INITIAL_LIMIT = 12;
+    var STEP_INCREMENT = 20;
     var currentCategory = "All";
-    var expanded = false;
-    var PAGE_LIMIT = 9;
+    var currentLimit = INITIAL_LIMIT;
+    var hasExpanded = false;
+    var resizeTimer = null;
 
-    function renderEvents() {
+    function getColumnCount() {
+      var tpl = window.getComputedStyle(grid).gridTemplateColumns || "";
+      var count = tpl.split(" ").filter(function (s) { return s.trim().length > 0; }).length;
+      return count > 0 ? count : 1;
+    }
+
+    function computeEffectiveLimit(requestedLimit, totalMatching) {
+      if (totalMatching === 0) return 0;
+      if (totalMatching < 20 && !hasExpanded && currentCategory === "All") {
+        return totalMatching;
+      }
+      if (requestedLimit >= totalMatching) {
+        return totalMatching;
+      }
+      var cols = getColumnCount();
+      if (cols <= 1) return requestedLimit;
+      var snapped = Math.floor(requestedLimit / cols) * cols;
+      return Math.max(cols, snapped);
+    }
+
+    function renderEvents(revealStartIdx) {
       var matching = cards.filter(function (c) {
         return currentCategory === "All" || c.getAttribute("data-event-category") === currentCategory;
       });
+      var total = matching.length;
+      var limit = computeEffectiveLimit(currentLimit, total);
       var visibleCount = 0;
+      var firstNewCard = null;
 
       cards.forEach(function (card) {
+        card.classList.remove("is-newly-revealed");
         var matches = currentCategory === "All" || card.getAttribute("data-event-category") === currentCategory;
         if (!matches) {
           card.hidden = true;
           return;
         }
         visibleCount += 1;
-        card.hidden = !expanded && visibleCount > PAGE_LIMIT;
-        if (!card.hidden) {
+        var shouldHide = visibleCount > limit;
+        card.hidden = shouldHide;
+        if (!shouldHide) {
           card.classList.add("is-visible");
+          if (typeof revealStartIdx === "number" && visibleCount - 1 >= revealStartIdx) {
+            card.classList.add("is-newly-revealed");
+            if (!firstNewCard) firstNewCard = card;
+          }
         }
       });
 
-      var shown = expanded ? matching.length : Math.min(matching.length, PAGE_LIMIT);
-      if (countNote) {
-        countNote.textContent = "Showing " + shown + " of " + matching.length + " events";
+      var shown = Math.min(total, limit);
+      if (emptyMsg) {
+        emptyMsg.hidden = total > 0;
       }
-      if (moreWrap && moreBtn) {
-        var hasOverflow = !expanded && matching.length > PAGE_LIMIT;
-        moreWrap.hidden = !hasOverflow;
-        if (hasOverflow) {
-          moreBtn.textContent = "Show more events (" + (matching.length - PAGE_LIMIT) + " remaining)";
+
+      if (moreWrap && moreBtn && countNote) {
+        if (total === 0) {
+          moreWrap.hidden = true;
+        } else {
+          moreWrap.hidden = false;
+          var remaining = Math.max(0, total - shown);
+          countNote.textContent = "Showing " + shown + " of " + total + " events";
+
+          if (remaining > 0) {
+            var nextBatch = Math.min(STEP_INCREMENT, remaining);
+            moreBtn.hidden = false;
+            moreBtn.textContent = "Show " + nextBatch + " more events";
+            if (allShownMsg) allShownMsg.hidden = true;
+          } else {
+            moreBtn.hidden = true;
+            if (allShownMsg) {
+              allShownMsg.hidden = !(hasExpanded && total >= 20);
+            }
+          }
         }
+      }
+
+      if (firstNewCard) {
+        firstNewCard.setAttribute("tabindex", "-1");
+        firstNewCard.focus({ preventScroll: false });
       }
     }
 
     chips.forEach(function (chip) {
       chip.addEventListener("click", function () {
         currentCategory = chip.getAttribute("data-event-filter") || "All";
-        expanded = false;
+        currentLimit = INITIAL_LIMIT;
+        hasExpanded = false;
         chips.forEach(function (btn) {
           var isSelected = btn === chip;
           btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
           if (isSelected) btn.classList.add("is-active");
           else btn.classList.remove("is-active");
         });
-        renderEvents();
+        renderEvents(null);
       });
     });
 
     if (moreBtn) {
       moreBtn.addEventListener("click", function () {
-        expanded = true;
-        renderEvents();
+        var matching = cards.filter(function (c) {
+          return currentCategory === "All" || c.getAttribute("data-event-category") === currentCategory;
+        });
+        var prevShown = computeEffectiveLimit(currentLimit, matching.length);
+        hasExpanded = true;
+        currentLimit = prevShown + STEP_INCREMENT;
+        renderEvents(prevShown);
       });
     }
 
-    renderEvents();
+    window.addEventListener("resize", function () {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(function () {
+        renderEvents(null);
+      }, 120);
+    });
+
+    renderEvents(null);
   })();
 </script>
 {% endblock %}
