@@ -95,6 +95,8 @@
         {% if ct and ct.card_image %}
         <img
           src="{{ ct.card_image }}"
+          srcset="{{ ct.card_image | replace('/card.webp', '/card-sm.webp') }} 400w, {{ ct.card_image }} 800w"
+          sizes="(max-width: 639px) 92vw, (max-width: 1099px) 46vw, 25vw"
           alt="{{ ct.card_alt }}"
           width="800"
           height="533"

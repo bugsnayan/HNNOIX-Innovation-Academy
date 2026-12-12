@@ -41,6 +41,11 @@
   --radius-lg: 8px;
   --transition-fast: 160ms ease;
 
+  /* Responsive Page Container Tokens (Mobile/Tablet defaults preserved) */
+  --page-pad: 20px;
+  --page-max: 1180px;
+  --bleed-inset: var(--page-pad);
+
   /* Editorial Scale Tokens */
   --text-h1: clamp(26px, 2.6vw, 34px);
   --text-section: clamp(22px, 2vw, 28px);
@@ -112,9 +117,9 @@ summary:focus-visible {
 .container {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1180px;
+  max-width: var(--page-max);
   margin-inline: auto;
-  padding-inline: 20px;
+  padding-inline: var(--page-pad);
 }
 
 .nbr {
@@ -703,10 +708,10 @@ h3 {
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1100px) {
   .category-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    gap: 20px;
   }
 }
 
@@ -902,7 +907,6 @@ h3 {
 .card-cta {
   width: 100%;
   max-width: 100%;
-}
   margin-top: 0;
   min-height: 42px;
   display: inline-flex;
@@ -1709,6 +1713,11 @@ body {
   color: #ffffff;
 }
 
+.admin-workspace {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .admin-topbar {
   display: flex;
   justify-content: space-between;
@@ -1764,14 +1773,21 @@ body {
   margin-bottom: 10px;
 }
 
+.bulk-toolbar .split-actions {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .bulk-toolbar select {
   width: auto;
+  max-width: 100%;
   padding: 6px 10px;
   font-size: 0.84rem;
 }
 
 .column-toggles {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   font-size: 0.82rem;
   color: var(--color-muted);
@@ -3553,4 +3569,165 @@ body[data-theme] input[type="checkbox"] {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* ==========================================================================
+   Widescreen Responsive System (>= 1024px only; preserves Mobile/Tablet)
+   ========================================================================== */
+
+@media (min-width: 1024px) {
+  :root {
+    --page-pad: clamp(24px, 4vw, 72px);
+    --page-max: 100%;
+    --bleed-inset: var(--page-pad);
+    --text-h1: clamp(28px, 2.4vw, 40px);
+    --text-section: clamp(22px, 1.8vw, 30px);
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  body {
+    font-size: clamp(1rem, 0.95vw, 1.09rem);
+  }
+
+  /* Step 2: Home Full-Bleed Hero & Proportional Wide Grids */
+  .hero-band--video {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    margin-top: -12px;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    padding: 36px var(--bleed-inset) 44px;
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 420px);
+    column-gap: 44px;
+  }
+
+  .hero-band--video h1 {
+    max-width: 24ch;
+  }
+
+  .hero-band--video .lead-text {
+    max-width: 65ch;
+  }
+
+  .three-col-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .trust-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  /* Step 3: Registration Full-Bleed Hero & Two-Column Widescreen Workspace */
+  .category-hero {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  .category-hero-scrim {
+    padding: 28px var(--bleed-inset);
+  }
+
+  .category-hero-top {
+    max-width: 68ch;
+  }
+
+  .theme-intro-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 24px;
+  }
+
+  .reg-workspace {
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 24vw, 440px);
+    gap: 28px;
+  }
+
+  .registration-form {
+    width: 100%;
+    max-width: 880px;
+    margin-inline: auto;
+  }
+
+  /* Step 4: Institutional Pages Full-Bleed Heroes, Auto-Fit Grids & Contact */
+  .inst-hero-card,
+  .ceo-hero-card,
+  .inst-closing-banner {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    padding: 24px var(--bleed-inset);
+  }
+
+  .inst-hero-card h1 {
+    max-width: 960px;
+  }
+
+  .inst-hero-card .hero-copy,
+  .ceo-hero-card .hero-copy,
+  .inst-lead,
+  .who-summary {
+    max-width: 66ch;
+  }
+
+  .inst-grid-2,
+  .inst-grid-3 {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .inst-step-flow,
+  .inst-tick-grid {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+  }
+
+  .contact-workspace {
+    grid-template-columns: minmax(0, 880px) minmax(320px, 1fr);
+    gap: 32px;
+  }
+
+  /* Step 5: Policy Docs (75ch body inside full-width frame), Track & Admin */
+  .policy-doc h1,
+  .policy-doc h2,
+  .policy-doc p,
+  .policy-doc li {
+    max-width: 75ch;
+  }
+
+  .page-intro p {
+    max-width: 70ch;
+  }
+
+  .admin-shell {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (min-width: 1680px) {
+  .inst-step-flow {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1921px) {
+  :root {
+    --page-max: 1760px;
+    --bleed-inset: max(var(--page-pad), calc((100vw - 1760px) / 2 + var(--page-pad)));
+  }
 }

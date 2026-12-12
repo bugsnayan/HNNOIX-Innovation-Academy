@@ -472,6 +472,23 @@ html.js .section-underline:not(.is-visible) {
   }
 }
 
+@media (min-width: 1024px) {
+  .marquee-section {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+  }
+  .marquee-top-bar {
+    padding-inline: var(--bleed-inset);
+  }
+  .marquee-viewport {
+    border-radius: 0;
+  }
+  .marquee-track {
+    padding-left: var(--bleed-inset);
+  }
+}
+
 /* 9c. CSS 3D Card Tilts, CEO Portrait Depth, Stat Tile Flips & Stairs */
 @media (hover: hover) and (pointer: fine) {
   .inst-card,
